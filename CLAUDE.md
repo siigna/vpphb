@@ -30,6 +30,7 @@ plan with its "Ask" stop points, and the leaf-gw lessons from ordering at JLC.
 
 ## Layout
 
+- `board/ORDER.md`, `board/BRINGUP.md`: JLC options and placement-preview table; bench bring-up with pass criteria.
 - `SPEC.md`: the approved spec (Phase 1). Its "Proposed changes" P1, P4-P8 and P11 are
   the only intended differences from upstream; `board/checks/equivalence.py`
   encodes them. A new design change means a SPEC entry plus a CHANGES entry.
@@ -47,7 +48,7 @@ plan with its "Ask" stop points, and the leaf-gw lessons from ordering at JLC.
 - `port/`: `BRIEF.md` (plan, decisions in §6) and `facts/` (upstream netlist,
   BOM, DRC/ERC summary, the recovered review).
 - `3D models/`: upstream STEP, render, and the case (`Case/*.3mf`), which is kept and checked against the board by `board/checks/enclosure.py`. A stdlib 3MF reader is in `m3f.py`; the meshes are in different frames, and the check registers them on the two screw holes.
-- The README still describes the old dual-input design and says "camera harness" (SPEC P10, not fixed yet).
+- README: upstream's text, with the technical description updated to the built design (SPEC P10).
 
 ## Design in one paragraph
 

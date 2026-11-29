@@ -1,15 +1,23 @@
 # Volvo/Polestar Passthrough Harness Box
 
-A small automotive ADAS harness pass-through box designed in KiCad, built for **Volvo/Polestar** vehicles. It sits inline on the camera/VCU harness and provides a fail-safe electrical bypass plus signal switching, protected against automotive power-rail transients and ESD.
+A small automotive harness pass-through box designed in KiCad, built for **Volvo/Polestar** CMA vehicles (XC40 / C40 / Polestar 2). It sits inline on the **VCU1 connector (4/338.EB)** and lets a comma device intercept Mid 1 CAN. It has a fail-safe copper bypass and is protected against automotive power-rail transients and ESD.
 
 ![Assembled board render, showing the VCU and CAR Harness connectors](3D%20models/Passthrough_HarnessBox_Final.png)
 
-- **Board:** 73.0 × 43.0 mm, 4-layer (F.Cu / In1.Cu=GND / In2.Cu / B.Cu), 25 components, 73 nets
-- **Power inputs:** VBAT and VOBD, each TVS-protected (SMAJ16A) and OR'd through Schottky diodes (STPS2H100ZFY) into a combined VIN rail
-- **Fail-safe passthrough:** a DPDT relay (Omron G5V-2-H1 DC12) wired so the normally-closed contacts connect CAMERA↔VCU when the box is unpowered, and open when VIN is applied. The coil sits directly across VIN/GND, so the high-sensitivity `-H1` variant is used: 150 mW instead of 500 mW, and a 180% max coil voltage (21.6 V) that tolerates a running alternator rail
-- **Signal switching:** two DG419 SPDT analog switches route CAMERA/VCU signal pairs under control of an `SBU 1` logic input
-- **Protection:** PESD1CAN ESD diodes on signal lines at the connectors
-- **Connectors:** JAE MX34032NF4 (32-pin automotive, ×2) for the harness pass-through, plus a USB-C and Molex connector
+> This branch (`leaf-gw-port`) reworks the design. The schematic is code (`board/schematic`), the board is built from upstream's layout (`board/layout`), and every check is mutation-tested. See [`SPEC.md`](SPEC.md) for the design and its sources, [`board/ORDER.md`](board/ORDER.md) for ordering, and [`board/BRINGUP.md`](board/BRINGUP.md) for the bench steps. The render above is upstream's.
+
+- **Board:** 82.2 × 43.2 mm, 4-layer (F.Cu / In1 GND / In2 GND + power / B.Cu).
+- **Connectors:**
+  - J3 / J4 are JAE MX34032NF4, for the VCU side through a plug-to-plug pigtail and the car-harness side.
+  - J1 is USB-C to the comma device.
+  - J2 is a Molex 212528-0400 for comma power from the OBD port. It is the box's only power and ground; the VCU connector has no chassis ground.
+- **Fail-safe passthrough:** a DPDT relay (Omron G5V-2-H1 DC12) with its coil on ignition (+15). With the ignition off or the box unpowered, its normally-closed contacts join the Mid 1 CAN pair in copper.
+- **Signal switching:** with the ignition on, two DG419LE switches (IN = SBU1) either rejoin the bus or split it and terminate each side with 120 Ω, as comma's own harness box does.
+- **Protection:**
+  - **VIN:** SMAJ16A TVS on VIN.
+  - **Switch supply:** a 1 kΩ + 16 V zener clamp keeps the switches' supply under their 18 V maximum.
+  - **Q1:** a 5.6 V zener on Q1's gate.
+  - **ESD:** PESD1CAN diodes on every CAN pair.
 
 ## Support
 
@@ -21,4 +29,4 @@ Licensed under the [CERN Open Hardware Licence Version 2 - Strongly Reciprocal](
 
 ## Disclaimer
 
-This is a community hardware design shared as-is, with no warranty. It is designed specifically for Volvo/Polestar vehicles — using it on other platforms is unverified. **Use at your own risk.** Review the design review's blockers before fabricating or installing in a vehicle.
+This is a community hardware design shared as-is, with no warranty. It is designed specifically for Volvo/Polestar vehicles — using it on other platforms is unverified. **Use at your own risk.** Review the open questions in [SPEC.md](SPEC.md) and follow [board/BRINGUP.md](board/BRINGUP.md) on the bench before fabricating or installing in a vehicle.

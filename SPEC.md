@@ -201,7 +201,7 @@ VRWM 24 V, Cd 11 pF typ / 17 pF max per line. OK.
 | P7 | **Accepted:** add VCU-side termination when split (U2 NO → 120 Ω → VCU_P_C), as HB's optional R6 | Without it, the comma's side is unterminated when split | HB |
 | P8 | Put USB-C shell pads S2–S4 on GND | Only S1 is on GND now | DX07 footprint |
 | P9 | Fill MPN/LCSC on every BOM line (table below) | Review blocker 1 | |
-| P10 | Fix the README to match the built design | It describes parts that aren't there | |
+| P10 | **Done:** README describes the built design | It described parts that aren't there | |
 | P11 | **Accepted (Claude's call, delegated 2026-11-28):** K1's coil and CR1 move from VIN to IGN (+15) | Comma power on J2 is likely always on, so a coil on VIN would stay energized while parked (12.5 mA, about 0.3 Ah/day), and the bus would be copper only with the box unplugged. On +15, ignition off means copper. This is leaf-gw's rule, and it still holds after P3 was withdrawn. The coil sees raw +15 (not behind D9); it is rated 21.6 V continuous | K046-E1-06 p2, VIDA |
 | — | D1 GND via, duplicate vias, silk off-edge, In2 stackup, fiducials | Layout blockers: Phase 3 | DRC, review |
 
@@ -319,4 +319,11 @@ CAMERA_N.
    - **2 (fiducials):** not added, because JLC's rails carry fiducials when
      JLC panelizes. Decide at order time.
 4. Enclosure: done. Upstream's case is kept and checked against the board (see "Enclosure"), 7 mutations. O10 (D9 under the boss edge) is open.
-5. Order docs and bring-up.
+5. Order docs and bring-up: written. `board/ORDER.md` covers every JLC option
+   with its reason, the placement-preview table and the pigtail;
+   `board/BRINGUP.md` is the bench steps with pass criteria. **Before ordering
+   (ask the user):**
+   - independent design-review rounds (leaf-gw's lesson);
+   - O10;
+   - who builds the pigtail (O9);
+   - the upload itself.

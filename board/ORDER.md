@@ -1,0 +1,110 @@
+# Ordering the board (JLCPCB)
+
+Everything JLCPCB needs is generated in `out/fab/` by `layout/fab.py` and
+checked by `check_layout.sh`. Only order from a commit where
+`nix flake check` passes. Shape from leaf-gw's ORDER.md.
+
+> Bench first; car testing is your call (see `../SPEC.md`). Nothing here has
+> been uploaded or ordered.
+
+## Files
+
+| upload step | file |
+|---|---|
+| PCB (Gerber) | `out/fab/harness_box-gerbers.zip` |
+| Assembly: BOM | `out/fab/harness_box-bom.csv` |
+| Assembly: pick and place (CPL) | `out/fab/harness_box-cpl.csv` |
+
+`out/fab/harness_box-cpl-corrections.csv` records what `fab.py` changed in
+each part's rotation and position, and where each number came from. It is
+for checking, not for upload.
+
+## PCB options
+
+| option | choose | why |
+|---|---|---|
+| Base material | FR-4, TG155 if offered | margin for a hot cabin |
+| Layers | 4 | F.Cu / In1 GND plane / In2 GND pour + power / B.Cu |
+| Dimensions | 82.2 × 43.2 mm (read from the Gerbers) | |
+| PCB qty | 5 | bring-up and spares |
+| Thickness | **1.6 mm** | the case clamps 1.65 mm between its seat and the lid's bosses (`checks/enclosure.py`) |
+| Specify stackup (impedance) | no | upstream's traces (0.2 mm) weren't drawn for a stackup; CAN at 500 kbit/s doesn't need one. FlexRay (pins 27–30, 10 Mbit/s) only passes through: see "Risks" |
+| Impedance control | no requirement | as above |
+| Solder mask / silkscreen | green / white (or any) | |
+| Surface finish | **ENIG** | J1 (USB-C, 0.5 mm pitch) wants a flat pad; HASL can bridge or leave it uneven |
+| Outer / inner copper | 1 oz / 0.5 oz | |
+| Via covering | tented | drawn tented; vias are 0.3 / 0.6 mm (the standard option) |
+| Min track / spacing | standard | narrowest track 0.187 mm, clearance setting 0.14 mm, both inside JLC's 4-layer minimums |
+| Board outline tolerance | ±0.2 mm (regular) | the case leaves 0.4–0.9 mm round the board |
+| Mark on PCB (order number) | remove it, or specify a location | |
+| Confirm production file | **yes** | approve JLC's processed files: catches a misread layer |
+| Electrical test | flying probe, full | |
+| Gold fingers, castellated, edge plating, etc. | no | not used |
+
+## Assembly options
+
+| option | choose | why |
+|---|---|---|
+| PCBA type | Standard | J1–J4 and K1 are through-hole (J1 hybrid); Economic doesn't place them |
+| Assembly side | top | every part is on the top |
+| PCBA qty | 2 to start, or 5 | |
+| Edge rails / fiducials | added by JLCPCB | the board has none of its own (review blocker 2, deliberately left to JLC) |
+| Depanel boards and edge rails | **yes** | leftover tabs can keep the board out of the case |
+| Confirm parts placement | **yes** | check the table below in JLC's preview |
+| Parts selection | by customer | every BOM line has an LCSC number |
+| Conformal coating | no | |
+| Through-hole parts | assembled by JLCPCB | or leave J1–J4/K1 off and hand-solder them (32 + 32 + 16 + 4 + 8 pins) |
+
+### At the BOM step
+
+- **J3, J4 (JAE MX34032NF4, C5359473):** JLC had 2 in stock on 2026-11-28,
+  and each board needs 2. Use JLC's global sourcing (SPEC.md O5), or leave
+  them off and hand-solder.
+- **J2 (Molex 212528-0400, C5354889):** 20 in stock.
+- Everything else was well stocked on 2026-11-28 (`out/parts.csv`).
+- If a part is out of stock, stop and swap it in `schematic/parts.py`. Don't
+  let JLC substitute.
+
+### At the placement preview (and the placement confirmation)
+
+These rotations come from package rules, not from each part's own JLC
+footprint. Every polarized part needs its mark checked:
+
+| ref | part | rotation added | check in the preview |
+|---|---|---|---|
+| U1, U2 | DG419LE, SOIC-8 | 270 | pin-1 dot on pad 1: right column (K1 side), bottom end |
+| Q1 | DMN3200U, SOT-23 | 180 | single lead (drain, pin 3) on our pad 3 |
+| D1–D3, D8 | PESD1CAN, SOT-23 | 180 | single lead (pin 3, GND) on our pad 3 |
+| D9 | SMAJ16A, SMA | 0 | cathode band on the left pad (pad 1, VIN) |
+| CR1 | 1N4148W, SOD-123 | 0 | cathode band on the top pad (pad 1, IGN, level with K1.16) |
+| D6 | BZT52C16, SOD-123 | 0 | cathode band on the bottom pad (pad 1, VSW, toward C1) |
+| D7 | BZT52C5V6, SOD-123 | 0 | cathode band on the top pad (pad 1, Q1 gate) |
+| J1 | USB-C DX07 | 0, offset to pad centre | body over its pads, opening at the board edge |
+| J2 | Molex 212528-0400 | 0, offset to pad centre | latch side as the silkscreen outline |
+| J3, J4 | MX34032NF4 | 0, offset to pad centre | mating face over the board edge, pegs in their holes |
+| K1 | G5V-2-H1 | 0, offset to pad centre | pin-1 mark on our pad 1 |
+
+C1, C2 and the resistors are unpolarized. When a part is wrong, ask JLC to
+correct it in the confirmation. Then add the fix to `layout/fab.py`
+CORRECTIONS with its source, so the next order gets it right.
+
+## The pigtail (J3 ↔ VCU1)
+
+This is not from JLC. It's a plug-to-plug cable, pin n to pin n (SPEC.md
+"Pigtail"). BOM per cable:
+
+- 2 × JAE MX34032SF4
+- 42 × M34S75C4F2 crimps
+- 21 × 0.35 mm² wires
+
+The used positions are 2, 4, 11–13 and 19–32. Crimp to the cavity numbers on
+JAE's SF4 drawing (SJ114408). Keep the cable short, and twist 19/20, 21/22,
+27/28 and 29/30 as pairs. Who builds it is open (O9).
+
+## Risks to know before paying
+
+- **FlexRay (27–30) is not impedance-controlled.** It passes through the
+  pigtail, J3, about 60 mm of upstream's board traces and J4. Bench-test it
+  or check it in the car before relying on it.
+- **CPL rotations are unverified.** The table above is the check.
+- **D9 under the lid boss (O10).** Decide before printing the case.
