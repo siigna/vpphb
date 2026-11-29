@@ -85,8 +85,7 @@ camera-connector pinout.
 HB uses the same part as comma-power: pin 1 CAN3_L, pin 2 CAN3_H, pin 3 GND,
 pin 4 VIN. This box uses only pins 3 (GND) and 4 (VIN). **Open O2:** the Molex
 drawing hasn't been fetched (the download timed out), so the pin positions are
-unverified. **Open O3:** what plugs into J2 in your install? It is the box's
-only power input, and the only source of the comma's VBUS.
+unverified. **O3 resolved by P3:** J2 is no longer the box's only power input.
 
 ## Blocks
 

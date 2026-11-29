@@ -270,3 +270,5 @@ nix develop ~/src/github/esc-argot/leaf-gw#hardware --command bash -c '
   it; the dual VBAT/VOBD + STPS2H100ZFY + Phoenix J5/J6 text in the README and
   the old review is stale. Fix the README; revisit only if Phase 1 finds a
   reason the box needs a second source.
+  **Reversed at Phase 1 exit:** Phase 1 found that comma's harness box also feeds VIN
+  from harness 12 V and IGN through STPS2H100ZFY, so the user accepted SPEC P3.
