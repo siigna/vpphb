@@ -61,7 +61,11 @@ for checking, not for upload.
 - **J3, J4 (JAE MX34032NF4, C5359473):** JLC had 2 in stock, and each board
   needs 2. **Decided 2026-11-29: global-source the shortfall for all 5
   boards** (8 short at $17.32 each, about $139 plus JLC's sourcing fee and lead
-  time).
+  time). The BOM step won't proceed with a shortfall: order the shortfall
+  first (JLCPCB Parts → Parts Manager / global sourcing, C5359473 × 8) into
+  your private parts library, then at the BOM step set the J3/J4 line to use
+  your own parts. The alternatives are "do not place" plus hand-soldering, or
+  PCBA qty 1 using the 2 in stock.
 - **CR1, D10:** C81598 (Semtech 1N4148W, Basic). The original C83528 read 0 in
   JLC's assembly stock.
 - **J2 (Molex 212528-0400, C5354889):** 20 in stock.
