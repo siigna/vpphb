@@ -18,11 +18,11 @@ The box is derived from comma's open harness box
 ([`harness/v3/Harness_Box.pdf`](https://github.com/commaai/hardware/blob/master/harness/v3/Harness_Box.pdf),
 cited below as **HB**). Its switch, SBU and ignition circuits match HB part for
 part. What this box adds is K1, a mechanical relay that gives a copper bypass
-when the box is unpowered.
+when the ignition is off or the box is unpowered (P11).
 
 > Bench only until the user decides otherwise. The camera bus carries the
 > lane-keeping path. The K1 bypass is the only fail-safe, and it covers power
-> loss only (see Requirement 1).
+> loss or ignition off only, not a comma crash (see Requirement 1).
 
 ## Requirements
 
