@@ -131,6 +131,13 @@ def check_vin_path(b, nl=None):
     return f
 
 
+def check_batt_path(b, nl=None):
+    """Review round 2: the VCU's +30 (pin 26) passes J3.26 -> J4.26 with a path
+    at least 1.0 mm wide (upstream's alone was 0.2 mm, about 0.7 A)."""
+    w = widest(b, "PASS_26", ("J3", "26"), ("J4", "26"))
+    return [] if w >= 1.0 else [f"+30 J3.26 -> J4.26: widest path {w:.2f} mm, under 1.0"]
+
+
 def check_thermal(b, nl=None):
     """Review round 1: through-hole GND pads get thermal reliefs (four solid
     planes starve the joint); SMD pads stay solid."""
@@ -181,7 +188,7 @@ def check_silk(b, nl=None):
     return f
 
 
-CHECKS = [check_parity, check_plane, check_return_vias, check_vin_path, check_thermal, check_new_gnd_vias, check_silk]
+CHECKS = [check_parity, check_plane, check_return_vias, check_vin_path, check_batt_path, check_thermal, check_new_gnd_vias, check_silk]
 
 
 def run(b, nl):

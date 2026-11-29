@@ -208,3 +208,24 @@ def link(b, ref, num):
             add_track(b, net, K.In2_Cu, a, e2, W_IN2)
         return f"{ref}.{num} ({net}): via at ({v[0]:.1f}, {v[1]:.1f}), {len(path) - 1} In2 segments to ({path[-1][0]:.1f}, {path[-1][1]:.1f})"
     raise SystemExit(f"link: no route from {ref}.{num} ({net}) over In2")
+
+
+def tht_link(b, a, z, width):
+    """A wide In2 path between two through-hole pads of one net (both present on
+    In2), in parallel with whatever copper already joins them. a, z: (ref, pad)."""
+    pads = {(f.GetReference(), p.GetNumber()): p for f in b.GetFootprints() for p in f.Pads()}
+    pa, pz = pads[a], pads[z]
+    net = pa.GetNetname()
+    assert net and net == pz.GetNetname(), (a, z)
+    obs = obstacles(b, net, K.In2_Cu)
+    e = b.GetBoardEdgesBoundingBox()
+    box = (u(e.GetLeft()) + 1, u(e.GetTop()) + 1, u(e.GetRight()) - 1, u(e.GetBottom()) - 1)
+    s = (u(pa.GetPosition().x), u(pa.GetPosition().y))
+    g = (u(pz.GetPosition().x), u(pz.GetPosition().y))
+    path = astar(obs, s, [g], box, width / 2)
+    if path is None:
+        raise SystemExit(f"link: no {width} mm In2 path {a} -> {z} ({net})")
+    path = simplify(path)
+    for p, q in zip(path, path[1:]):
+        add_track(b, net, K.In2_Cu, p, q, width)
+    return f"{a[0]}.{a[1]} -> {z[0]}.{z[1]} ({net}): {len(path) - 1} In2 segments at {width} mm"

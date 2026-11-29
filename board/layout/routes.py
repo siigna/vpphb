@@ -49,3 +49,10 @@ LINKS = [
     ("R2", "1"),    # SBU1 -> its vias
     ("R11", "1"),   # SBU1
 ]
+
+# Wide In2 paths in parallel with upstream's copper (review round 2): the VCU's
+# +30 feed (pin 26) passes through on upstream's 0.2 mm F.Cu track (about 0.7 A
+# at a 10 C rise) and the VCU's draw there is unknown. (from, to, width mm)
+THT_LINKS = [
+    (("J3", "26"), ("J4", "26"), 1.0),
+]

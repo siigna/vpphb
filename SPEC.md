@@ -312,7 +312,10 @@ suite) ran before ordering.
   - the full J1 table and ESD per pair;
   - the coil and IN gating;
   - mutations that assert why they fail.
-- **Open, as data we don't have (still, after round 2):** the VCU's current on pin 26 (+30). It
+- **The VCU's current on pin 26 (+30), unknown:** closed by design. A 1.0 mm
+  In2 path now runs J3.26 → J4.26 (`routes.THT_LINKS`, `link.tht_link`) in
+  parallel with upstream's 0.2 mm F.Cu track; `layout.check_batt_path`
+  requires it. It
   passes through on upstream's 0.2 mm track, which is fine to about 0.7 A at
   a 10 °C rise.
 

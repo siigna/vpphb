@@ -122,6 +122,11 @@ class LayoutMutations(unittest.TestCase):
                 t.SetWidth(K.FromMM(0.2))
         self.assertTrue(any("VIN" in m for m in layout.check_vin_path(self.b, self.nl)))
 
+    def test_batt_path_gone(self):
+        for t in [t for t in self.b.GetTracks() if t.GetNetname() == "PASS_26" and t.GetLayer() == K.In2_Cu]:
+            self.b.Delete(t)  # back to upstream's 0.2 mm track alone
+        self.assertTrue(any("+30" in m for m in layout.check_batt_path(self.b, self.nl)))
+
     def test_thermal_reverted(self):
         next(z for z in self.b.Zones() if z.GetNetname() == "GND").SetPadConnection(K.ZONE_CONNECTION_FULL)
         self.bites(layout.check_thermal)

@@ -590,6 +590,8 @@ def build(out, work, route=True):
     lay_routes(b)
     for ref, num in routes.LINKS:
         print("  link", link.link(b, ref, num))
+    for a, z, w in routes.THT_LINKS:
+        print("  link", link.tht_link(b, a, z, w))
     z = gnd_zone(b)
     if route:
         autoroute(b, work)
