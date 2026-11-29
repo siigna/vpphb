@@ -11,7 +11,12 @@ it, and stays under CERN-OHL-S-2.0.
 
 The switch, SBU and ignition circuits match comma's open harness box
 (`harness/v3/Harness_Box.pdf`, <https://github.com/commaai/hardware>). The
-OR-ing, ground and comma-power changes in SPEC.md (P1-P3) follow it.
+comma-power change in SPEC.md (P1) follows it.
+
+## Volvo VCU1 pinout
+
+The 4/338.EB pin functions in SPEC.md come from Volvo VIDA wiring data, through
+Paper's reference design (paper5590/openpilot) and its T-harness wiki.
 
 ## Code copied from leaf-gw (MIT)
 
