@@ -249,6 +249,7 @@ dissipates 52 mW per resistor, within the ESR03's 250 mW.
   It has none now; R5 terminates the comma's VCU side.
 - **O8:** resolved: the footprint matches SJ114407; the pigtail is pin n to n.
 - **O9:** who builds the pigtail.
+- **O10:** the lid boss and D9's pad (see "Enclosure"): accept, sand, or notch.
 
 ## Automated checks
 
@@ -268,6 +269,38 @@ Netlist checks (`board/checks`, Phase 2):
 Layout checks: ported from leaf-gw. Each check gets a mutation that must make it
 fail.
 
+## Enclosure (Phase 4)
+
+Upstream's case (`3D models/Case/Top.3mf`, `Bottom.3mf`) is kept. It fits the
+new board; `board/checks/enclosure.py` checks this from the meshes. How the
+case holds the board:
+- **Screws:** two M3s go through the lid's bosses (Ø7.0, bore Ø3.4) and the
+  board's Ø3.2 NPTH holes at (129.5, 76) and (155, 100) into the tray's floor
+  holes. The two pairs of holes register within 0.1 mm.
+- **Clamp:** the board sits on the tray's seat, which is the end ledges plus
+  conical pedestals round the floor holes, at 5.45 mm. The bosses press its top
+  face. Rim 23.4 − boss 16.3 − seat 5.45 = 1.65 mm, against the 1.62 mm board.
+- **Fit and clearance:**
+  - The outline fits inside the inner wall with 0.4–0.9 mm to spare.
+  - No through-hole lead lands on the seat.
+  - 2.5 mm is free below the board, and 17.3 mm from its top to the lid.
+  - Every part SPEC.md added is an SMD at most 1.35 mm tall and clears the
+    bosses.
+- **Not checked:** part heights, because the 3D models aren't in the repo.
+
+**Upstream's own, unchanged: the boss at (155, 100) reaches 0.093 mm onto D9's
+pad-2 corner.** The pad edge is 3.407 mm from the boss axis and the boss
+radius is 3.5 mm, so the lid clamps down partly on that solder fillet. The
+check allows exactly this (≤ 0.1 mm, that pad only). **Open O10**, with three
+fixes:
+- (a) Accept it.
+- (b) File or sand about 0.3 mm off the boss's rim on the D9 side after
+  printing.
+- (c) Notch the boss in the mesh (needs a mesh boolean).
+
+Moving D9 isn't an option: clearing the boss by 0.3 mm puts pad 1 into
+CAMERA_N.
+
 ## Phases
 
 0. Scope: done (`port/BRIEF.md` §6).
@@ -285,5 +318,5 @@ fail.
    - **Duplicate vias:** removed.
    - **2 (fiducials):** not added, because JLC's rails carry fiducials when
      JLC panelizes. Decide at order time.
-4. Enclosure.
+4. Enclosure: done. Upstream's case is kept and checked against the board (see "Enclosure"), 7 mutations. O10 (D9 under the boss edge) is open.
 5. Order docs and bring-up.

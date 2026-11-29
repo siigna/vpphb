@@ -46,7 +46,7 @@ plan with its "Ask" stop points, and the leaf-gw lessons from ordering at JLC.
   `.kicad_prl` is per-user editor state; don't commit it.
 - `port/`: `BRIEF.md` (plan, decisions in §6) and `facts/` (upstream netlist,
   BOM, DRC/ERC summary, the recovered review).
-- `3D models/`: upstream STEP, render, and the case (`Case/*.3mf`).
+- `3D models/`: upstream STEP, render, and the case (`Case/*.3mf`), which is kept and checked against the board by `board/checks/enclosure.py`. A stdlib 3MF reader is in `m3f.py`; the meshes are in different frames, and the check registers them on the two screw holes.
 - The README still describes the old dual-input design and says "camera harness" (SPEC P10, not fixed yet).
 
 ## Design in one paragraph
@@ -82,7 +82,7 @@ nix develop .#hardware --command bash -c 'cd board/checks && python3 test_mutati
 Layout (Phase 3):
 
 ```bash
-nix develop .#hardware --command ./board/check_layout.sh             # DRC, layout checks + mutations, fab outputs, CPL frame
+nix develop .#hardware --command ./board/check_layout.sh             # DRC, layout + enclosure checks and mutations, fab outputs, CPL frame
 nix develop .#hardware --command ./board/check_layout.sh --update    # rewrite board/out/fab from the committed board
 nix develop .#hardware --command ./board/check_layout.sh --rebuild   # also a fresh freerouting build (~2-8 min)
 nix develop .#hardware --command bash -c 'cd board/layout && kicad-python build.py'   # rebuild board/layout/harness_box.kicad_pcb

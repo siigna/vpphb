@@ -48,6 +48,10 @@ stage "layout checks: parity, GND plane and In2 pour, D1 return via, no via in p
 stage "mutation tests (the layout checks bite)"
 (cd checks && kicad-python test_layout_mutations.py "$here/$pcb" 2>&1 | grep -v "Debug:" | tail -3; exit "${PIPESTATUS[0]}") || fail=1
 
+stage "upstream's case (3D models/Case) vs the board, and its mutations"
+(cd checks && kicad-python enclosure.py "$here/$pcb") || fail=1
+(cd checks && kicad-python test_enclosure_mutations.py "$here/$pcb" 2>&1 | grep -v "Debug:" | tail -3; exit "${PIPESTATUS[0]}") || fail=1
+
 stage "fab outputs match the board (byte for byte)"
 (cd layout && kicad-python fab.py "$tmp/fab" >/dev/null) || fail=1
 for f in "$tmp"/fab/*.csv "$tmp"/fab/*.zip "$tmp"/fab/gerbers/*; do
