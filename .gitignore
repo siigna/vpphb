@@ -10,3 +10,8 @@ __pycache__/
 
 # KiCad per-user editor state
 *.kicad_prl
+
+# SKiDL scratch output when board.py runs outside check.sh
+*.erc
+*_sklib.py
+board/*.log

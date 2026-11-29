@@ -4,8 +4,17 @@ Everything JLCPCB needs is generated in `out/fab/` by `layout/fab.py` and
 checked by `check_layout.sh`. Only order from a commit where
 `nix flake check` passes. Shape from leaf-gw's ORDER.md.
 
-> Bench first; car testing is your call (see `../SPEC.md`). Nothing here has
-> been uploaded or ordered.
+After any schematic or board change, regenerate and recheck the outputs from the
+repo root:
+- `nix develop .#hardware --command ./board/check.sh --update` (netlist, BOM)
+- `nix develop .#hardware --command ./board/check_layout.sh --update` (Gerbers,
+  BOM, CPL)
+- `nix develop .#hardware --command ./board/layout/render.sh` (the colour
+  previews; no check compares them with the board)
+
+> Bench first; car testing is your call (see `../SPEC.md`). Status
+> (2026-11-29): 10 × MX34032NF4 ordered into JLC's private parts library; the
+> board order itself is in progress.
 
 ## Files
 
@@ -25,7 +34,7 @@ for checking, not for upload.
 |---|---|---|
 | Base material | FR-4, TG155 if offered | margin for a hot cabin |
 | Layers | 4 | F.Cu / In1 GND plane / In2 GND pour + power / B.Cu |
-| Dimensions | 82.0 × 43.0 mm (the outline's centreline; JLC reads it from the Gerbers) | |
+| Dimensions | 82.0 × 43.0 mm (JLC reads it from the Gerbers) | the outline's centreline. KiCad reports 82.2 × 43.2, which includes the 0.2 mm outline line (the README's figure) |
 | PCB qty | 5 | bring-up and spares |
 | Thickness | **1.6 mm** | the case clamps 1.65 mm between its seat and the lid's bosses (`checks/enclosure.py`) |
 | Specify stackup (impedance) | no | upstream's traces (0.2 mm) weren't drawn for a stackup; CAN at 500 kbit/s doesn't need one. FlexRay (pins 27–30, 10 Mbit/s) only passes through: see "Risks" |
@@ -34,7 +43,7 @@ for checking, not for upload.
 | Surface finish | **ENIG** | J1 (USB-C, 0.5 mm pitch) wants a flat pad; HASL can bridge or leave it uneven |
 | Outer / inner copper | 1 oz / **1 oz** | VIN to the comma (up to ~1.5 A) runs on In2. Its trunk narrows to 0.7 mm for 6 mm (a CAMERA_P via) and 0.4–0.5 mm at J1's VBUS fan-out: about 25–30 °C rise at 1.5 A on 0.5 oz, roughly half that on 1 oz (IPC-2152 estimate, review round 2) |
 | Via covering | **Plugged** (JLC often no longer offers "Tented" for 4-layer) | the Gerbers draw every via covered by mask; plugged matches that. Not filled-and-capped (that's for via-in-pad; this board has none, `check_return_vias`), and not untented. Vias are 0.3 / 0.6 mm (the standard option) |
-| Min via hole size / diameter | **0.3 mm** (e.g. "0.3mm/(0.4/0.45mm)", no extra cost) | all 61 vias are 0.3 mm drill / 0.6 mm pad, none smaller; the smaller options cost extra for nothing. (J1's 0.45 mm holes are component holes, not vias) |
+| Min via hole size / diameter | **0.3 mm** (e.g. "0.3mm/(0.4/0.45mm)", no extra cost) | all 116 vias are 0.3 mm drill / 0.6 mm pad, none smaller; the smaller options cost extra for nothing. (J1's 0.45 mm holes are component holes, not vias) |
 | Min track / spacing | standard | narrowest track 0.187 mm, clearance setting 0.14 mm, both inside JLC's 4-layer minimums |
 | Board outline tolerance | ±0.2 mm (regular) | the case leaves 0.4–0.9 mm round the board |
 | Mark on PCB (order number) | remove it (option fee), or let JLC place it | "specify a location" needs a `JLCJLCJLCJLC` text on the board, which it doesn't have |
@@ -58,16 +67,18 @@ for checking, not for upload.
 
 ### At the BOM step
 
-- **J3, J4 (JAE MX34032NF4, C5359473):** JLC had 2 in stock, and each board
-  needs 2. **Decided 2026-11-29: global-source the shortfall for all 5
-  boards**. 10 ordered into the private parts library on 2026-11-29 (all 5
-  boards from own stock). The BOM step won't proceed with a shortfall: order the shortfall
-  first (JLCPCB Parts → Parts Manager / global sourcing, C5359473 × 8) into
-  your private parts library, then at the BOM step set the J3/J4 line to use
-  your own parts. The alternatives are "do not place" plus hand-soldering, or
-  PCBA qty 1 using the 2 in stock.
+- **J3, J4 (JAE MX34032NF4, C5359473):** JLC stocks only 2, and each board needs
+  2.
+  - **Status:** 10 were ordered into the private parts library (2026-11-29),
+    enough for all 5 boards. When they arrive, set the J3/J4 line at the BOM
+    step to use your own parts.
+  - **Why it matters:** the BOM step won't proceed with a shortfall.
+  - **For a later order:** buy the shortfall into the private library first
+    (JLCPCB Parts → Parts Manager / global sourcing). Otherwise, choose "do not
+    place" and hand-solder, or order PCBA qty 1 using JLC's stock.
 - **CR1, D10:** C81598 (Semtech 1N4148W, Basic). The original C83528 read 0 in
-  JLC's assembly stock.
+  JLC's assembly stock. JLC flags this line with "multiple types of parts, one
+  matched". The two prefixes (CR, D) are one part: confirm the match.
 - **J2 (Molex 212528-0400, C5354889):** 20 in stock.
 - Everything else was well stocked on 2026-11-28 (`out/parts.csv`).
 - If a part is out of stock, stop and swap it in `schematic/parts.py`. Don't
@@ -104,13 +115,26 @@ This is not from JLC. It's a plug-to-plug cable, pin n to pin n (SPEC.md
 "Pigtail"). BOM per cable:
 
 - 2 × JAE MX34032SF4
-- 42 × M34S75C4F2 crimps
-- 21 × 0.35 mm² wires
+- 38 × M34S75C4F2 crimps
+- 19 wires: 16 × 0.35 mm², 3 × 0.5 mm² (positions 11–13)
 
-The used positions are 2, 4, 11–13 and 19–32. Crimp to the cavity numbers on
+The used positions are 2, 4, 11–13 and 19–32 (19 of the 32). Crimp to the cavity numbers on
 JAE's SF4 drawing (SJ114408). Keep the cable short, and twist 19/20, 21/22,
 27/28 and 29/30 as pairs. A cable supplier builds it from `PIGTAIL.md`, which
 is self-contained: send that file, with the length filled in.
+
+## Other cables
+
+- **J2:** comma power from the OBD-II port. J2 is the Micro-Fit+ 212528-0400
+  that comma's own harness box uses for comma power; the pinout is verified
+  against Molex's drawing (SPEC.md O2).
+- **J1:** the comma device's USB-C harness cable.
+
+## After the order
+
+Compare JLC's production files (the zip they return for confirmation) with
+`out/fab/gerbers/`, layer by layer. This was leaf-gw's lesson: it catches a
+misread layer, or a mark left on.
 
 ## Risks to know before paying
 

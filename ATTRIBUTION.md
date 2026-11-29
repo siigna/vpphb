@@ -26,7 +26,7 @@ These files are copied or adapted from leaf-gw (Stephen Bouche,
 license, reproduced below:
 
 - `board/checks/netlist.py` (copied)
-- `board/checks/bom.py`, `board/schematic/board.py`, `board/check.sh`, `flake.nix`,
+- `board/checks/bom.py`, `board/schematic/board.py`, `board/check.sh`, `board/check_layout.sh`, `flake.nix`,
   `board/layout/fab.py`, `board/layout/colors.py`, `board/layout/render.sh` (adapted)
 
 ```text

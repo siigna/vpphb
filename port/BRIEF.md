@@ -11,8 +11,14 @@ and pushed to their fork, `siigna/vpphb` (remote `origin`).
 
 ## Ground rules
 
+> **Historical (2026-11-28).** This brief started the work. The current design
+> is SPEC.md: it resolves §2's open problems and records every later decision.
+> Since then: J3 is the VCU side and J4 the car harness (SPEC O11); the coil is
+> on +15 through D10/Q2 (P11-P12); the branch is `board-as-code`; and
+> `PART_CORRECTIONS` (§3) is `CORRECTIONS` in `board/layout/fab.py`.
+
 - **This is someone else's repo** (`github.com/jericho-adler/volvo-polestar-passthrough-harness-box`).
-  Work on the local `leaf-gw-port` branch. Never push to upstream. Publishing
+  Work on the `board-as-code` branch (was `leaf-gw-port`). Never push to upstream. Publishing
   (a fork, a PR) is the user's call: ask first.
 - **License:** upstream is **CERN-OHL-S-2.0**, which is strongly reciprocal.
   A modified design that is distributed must stay CERN-OHL-S and ship its

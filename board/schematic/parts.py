@@ -1,9 +1,11 @@
 """Every part on the board, with its JLCPCB/LCSC sourcing (SPEC.md "BOM / LCSC").
 
 Upstream parts keep upstream's symbols and footprints (extracted into
-`PCB Files/`), except J1-J4, whose footprints live in
-`board/footprints/harness_box.pretty`: upstream's, minus the silkscreen that
-overhangs the board edge (port/tools/trim_edge_silk.py). LCSC numbers and stock are from JLCPCB's parts search on
+`PCB Files/`), except J1-J4 and D9, whose footprints live in
+`board/footprints/harness_box.pretty`: J1-J4 are upstream's minus the
+silkscreen that overhangs the board edge (port/tools/trim_edge_silk.py); D9's
+adds a cathode band (upstream's had none). CR1/D10 keep upstream's symbol,
+named 1N4148W-7-F; the part is now Semtech's 1N4148W (C81598). LCSC numbers and stock are from JLCPCB's parts search on
 2026-11-28. `jlc` is "basic" (no setup fee) or "extended".
 """
 

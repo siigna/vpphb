@@ -37,7 +37,7 @@
 
       checks = forAll (pkgs: {
         # Schematic (SPEC.md phase 2): SKiDL ERC, out/ up to date, equivalence
-        # with upstream + P1-P8, safety-net, BOM, footprint and mutation tests.
+        # with upstream + P1, P4-P8, P11-P14, safety-net, BOM, footprint and mutation tests.
         board-schematic = pkgs.runCommand "harness-box-board-schematic"
           ({ nativeBuildInputs = [ (boardPython pkgs) ] ++ kicadTools pkgs; } // boardEnv pkgs) ''
           cp -r ${./.} src && chmod -R u+w src

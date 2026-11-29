@@ -20,8 +20,8 @@ VCU's sensor-ground output, not ground.
 
 | check | pass |
 |---|---|
-| D9, CR1, D6, D7 cathode bands | on pad 1, as ORDER.md's placement table |
-| U1, U2 pin-1 dots; Q1, D1–D3, D8 orientation | as ORDER.md |
+| D9, CR1, D6, D7, D10 cathode bands | on pad 1, as ORDER.md's placement table |
+| U1, U2 pin-1 dots; Q1–Q4, D1–D3, D8 orientation | as ORDER.md |
 | no solder bridges on J1 (0.5 mm pitch) | by eye, or with a loupe |
 
 ## 2. Unpowered (meter, nothing connected)

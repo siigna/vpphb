@@ -10,9 +10,9 @@ position is wired pin n to pin n.**
 | item | part | qty | note |
 |---|---|---|---|
 | plug housing | JAE MX34032SF4 | 2 | the mate of MX34032NF4 (JAE drawing SJ114408 / SJ114407) |
-| terminal | JAE M34S75C4F2 | 42 | 21 positions × 2 ends. **Supplier: confirm this terminal for the wire sizes below, from JAE's MX34 catalogue** |
-| wire | automotive thin-wall (FLRY-B or equivalent), sizes below | 21 | |
-| cavity plugs | per JAE MX34, if the series uses them | 11 per end | for the unused positions |
+| terminal | JAE M34S75C4F2 | 38 | 19 positions × 2 ends. **Supplier: confirm this terminal for the wire sizes below, from JAE's MX34 catalogue** |
+| wire | automotive thin-wall (FLRY-B or equivalent), sizes below | 19 | 16 × 0.35 mm², 3 × 0.5 mm² |
+| cavity plugs | per JAE MX34, if the series uses them | 13 per end | for the unused positions |
 
 ### Sourcing (checked 2026-11-29)
 
@@ -26,7 +26,9 @@ position is wired pin n to pin n.**
 ## Wiring (both ends identical, pin n to pin n)
 
 The colours copy the vehicle's own (VIDA), so the cable reads like the car's
-harness. Another colour scheme is fine if this table is marked up to match.
+harness. VIDA repeats some: 19/20 and 21/22 are both BN/GN and BN/WH, and 23
+and 32 are both GN/YE. So **label every wire with its position number at both
+ends.** Another colour scheme is fine if this table is marked up to match.
 
 | pos | signal | wire | colour | pair |
 |---|---|---|---|---|
@@ -66,7 +68,7 @@ Positions 1, 3, 5–10 and 14–18 are empty; plug them if the series has plugs.
 
 ## Acceptance (100 % of cables)
 
-1. **Continuity:** each used position n, end to end, < 0.1 Ω.
+1. **Continuity:** each of the 19 used positions n, end to end, < 0.1 Ω.
 2. **Isolation:** every used position against every other, > 10 MΩ at
    ≥ 50 V DC. No position connects to an empty cavity.
 3. **Crimps:** pull force per JAE's MX34 terminal specification, on a

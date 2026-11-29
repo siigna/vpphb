@@ -1,8 +1,9 @@
 # Volvo/Polestar CMA harness box: spec
 
-**Status: approved 2026-11-28 (Phase 1 exit), revised the same day** when the
-VCU1 pinout arrived: P2 and P3 are withdrawn (see "Proposed changes"). Items
-marked **Open** still need a fact we don't have yet.
+**Status: approved 2026-11-28 (Phase 1 exit). Revised through 2026-11-29:** the
+VCU1 pinout withdrew P2/P3; design reviews 1 and 2 added P12–P15. "Proposed
+changes", "Design review, round 1/2" and "Open questions" carry the record.
+Items marked **Open** still need a fact we don't have yet.
 
 A passive comma-style harness box for Volvo CMA cars (XC40 / C40 / Polestar 2).
 It sits inline on the **VCU1 connector 4/338.EB** (Vehicle Computational Unit
@@ -31,12 +32,13 @@ when the ignition is off or the box is unpowered (P11).
 
 ## Requirements
 
-1. **Ignition off or unpowered = stock.** With IGN low (K1's coil is on IGN,
-   P11), K1's NC contacts join the VCU
-   and camera lines in copper, no termination is switched in, and every other
-   pin passes straight through. *Limit (accepted in Phase 0, option 1):* if the
-   comma hangs while the box is powered, the bus stays joined through U1/U2, not
-   through copper.
+1. **Ignition off or unpowered = stock.** With IGN low (K1's coil is on IGN
+   through D10 and Q2, P11/P12), K1's NC contacts join the VCU and car-harness
+   lines in copper, no termination is switched in (P14), and every other pin
+   passes straight through. *Limit (accepted in Phase 0, option 1):* if the
+   comma hangs while the ignition is on, the bus stays as the comma left it:
+   joined through U1/U2 if SBU1 was low, split if it was high. It is not copper
+   until the ignition goes off. P14 has a further limit at low +15.
 2. **comma-compatible.** J1's pinout, SBU loads and ignition signalling follow
    comma's OBD-C convention, so stock panda firmware works unmodified.
 3. **No car modification.** J4 takes the car's VCU1 harness plug; J3 reaches the
@@ -64,7 +66,7 @@ for pin positions.
 | B2 / B3 | CAN2_H / L (comma calls it "camera"; here **the car harness**, O11) | CAMERA_P / CAMERA_N | J4.20 / 19, K1 NC, U1 COM / U2 NC |
 | A11 / A10 | CAN1_H / L (radar) | RADAR_P / RADAR_N | J3/J4.22 / 21 pass-through |
 | B11 / B10 | CAN3_H / L (comma power) | COMMA_P / COMMA_N | J2.2 / J2.1 (P1) |
-| A8 | SBU1 (relay) | SBU 1 | U1/U2 IN, 240 Ω to GND |
+| A8 | SBU1 (relay) | SBU 1 | 240 Ω to GND (R2 + R3); through R11 to U1/U2 IN, which Q3 holds low with the ignition off (P14) |
 | B8 | SBU2 (ignition) | SBU 2 | R7 1 kΩ → Q1 drain |
 | A4 A9 B4 B9 | VIN | VIN | 12 V to the comma |
 | A1 A12 B1 B12, S1–S4 | GND | GND | S2–S4 added by P8 |
@@ -120,13 +122,14 @@ suggests this BOM per cable (inferred, verify against the JAE drawings):
 | qty | part |
 |---|---|
 | 2 | JAE MX34032SF4 (plug) |
-| 42 | JAE M34S75C4F2 crimp (21 positions × 2 ends) |
-| 21 | 0.35 mm² (22 AWG) wire, as short as the mounting allows |
+| 38 | JAE M34S75C4F2 crimp (19 positions × 2 ends) |
+| 19 | wire: 16 × 0.35 mm², 3 × 0.5 mm² (positions 11–13), as short as the mounting allows |
 
-The used positions are 2, 4, 11–13 and 19–32. Upstream's community found this
-cable hard to build; one builder had a cable supplier make 5. **Open O9:**
-make it yourself (JAE crimp tool) or have it made. FlexRay (27–30) runs through
-the pigtail and the box, so keep it short and keep the pairs twisted.
+The used positions are 2, 4, 11–13 and 19–32: 19 of the 32. Upstream's
+community found this cable hard to build; one builder had a cable supplier make
+5. **O9 resolved:** a cable supplier builds it from `board/PIGTAIL.md`. FlexRay
+(27–30) runs through the pigtail and the box, so keep it short and keep the
+pairs twisted.
 
 ### J2: Molex 212528-0400 (4-pin)
 
@@ -150,9 +153,10 @@ Datasheet K046-E1-06 p2/p4.
   0.6 V, max 21.6 V.
 - **Contacts:** 1 A at 24 VDC.
 - **Pinout:** coil 1–16, COM 4/13, NC 6/11, NO 8/9. It matches the netlist.
-- **Coil supply:** +15 (pin 25, P11), so ignition off means copper.
-- **CR1:** cathode to coil+, which is correct. The footprint's band on pad 1 is
-  still to check in Phase 3.
+- **Coil supply:** +15 (pin 25) through D10, returning through Q2, which is
+  gated by VIN/2 (P11, P12). So ignition off, or comma power off, means copper.
+- **CR1:** across the coil, cathode to coil+. `bom.check_footprint_geometry`
+  checks the footprint's band is on pad 1.
 
 ### Split switches U1/U2: Vishay DG419LE (DG419LEDY-T1-GE4)
 
@@ -186,7 +190,8 @@ Same circuit as HB: ignition pulls SBU2 low through 1 kΩ.
 - **D9:** standoff 16 V, VBR 17.8–19.7 V. Fine at 14.4 V.
 - **Load dump:** not rated against an unsuppressed load dump. Modern cars
   suppress centrally (unverified for CMA).
-- **VIN feeds:** U1/U2 (through R1/D6) and the comma's VBUS.
+- **VIN feeds:** U1/U2 (through R1/D6), the comma's VBUS, and the Q2/Q3 gate
+  dividers (R9/R10, R12/R13; about 0.26 mA).
 - **Not on VIN:** +15 (K1's coil, the Q1 sense) and +30 (copper only) are not
   behind D9.
 
@@ -275,21 +280,40 @@ dissipates 52 mW per resistor, within the ESR03's 250 mW.
 
 ## Automated checks
 
-Netlist checks (`board/checks`, Phase 2):
+Netlist checks (`board/check.sh`; 57 tests, each mutation asserting its reason):
 - **bypass:** K1 NC joins J3↔J4 19/20.
-- **coil supply:** the coil is on +15 only.
+- **coil supply:**
+  - coil+ only through a diode from +15;
+  - coil− only through an NMOS gated from VIN;
+  - CR1 across the coil;
+  - nothing under 47 kΩ loading +15 (P11–P13).
+- **IN gating:** U1/U2 IN reach SBU1 only through a resistor. They're held low
+  unless a FET driven from +15 releases them (P14).
 - **no bridge:** nothing else touches the VCU side.
 - **rejoin:** SBU1 low rejoins through U1/U2, and SBU1 has a path to GND.
 - **termination:** present only when split.
 - **pass-through:** includes 13 and 26, which never reach GND or VIN.
-- **protection:** D9; U1/U2 behind R1 + D6; the Q1 gate zener; no diode from
-  +15 into VIN.
-- **comma link.**
-- **BOM/footprints.**
-- **equivalence:** the netlist equals upstream plus P1, P4–P8 and P11.
+- **protection:**
+  - D9;
+  - U1/U2 behind R1 + D6, a BZT52C13 (P15);
+  - the Q1 gate zener;
+  - 2N7002 gates at most VIN/2;
+  - no diode from +15 into VIN.
+- **comma link:** the full J1 table, ESD per pair, and +15 → R6 → Q1.
+- **BOM/footprints:**
+  - every ref's exact MPN and LCSC;
+  - pads present;
+  - pad geometry against the drawings (K1, J2, J3/J4, U1/U2, SOT-23, the
+    diode bands).
+- **equivalence:** the netlist equals upstream plus P1, P4–P8 and P11–P14.
 
-Layout checks: ported from leaf-gw. Each check gets a mutation that must make it
-fail.
+Layout checks (`board/check_layout.sh`):
+- **DRC:** 0 violations and 0 unconnected, at every severity.
+- **Board:** parity, the In1/In2 GND planes, return vias, VIN path width, the
+  +30 path width, through-hole thermals, the new GND vias, and silk. That's 18
+  mutations.
+- **Enclosure:** 8 mutations.
+- **Fab outputs:** byte-identical, fab BOM = schematic BOM, and the CPL frame.
 
 ## Design review, round 1 (2026-11-29)
 
@@ -396,12 +420,12 @@ check now measures the boss's own sections.)
 
 0. Scope: done (`port/BRIEF.md` §6).
 1. Facts: this file. Libraries extracted (DRC 32→12, ERC 83→10).
-2. Schematic as SKiDL code, with checks: done (`board/`, `./board/check.sh`, 35 tests).
+2. Schematic as SKiDL code, with checks: done (`board/`, `./board/check.sh`, now 57 tests).
 3. Layout as code, with checks and fab outputs: done. `board/layout/build.py`
    patches upstream's board onto the netlist and runs freerouting for the rest.
    `./board/check_layout.sh` covers DRC (0 violations, 0 unconnected; upstream
-   had 32), parity, the plane, return vias, 12 mutations, and the fab outputs
-   and CPL frame. Review blockers:
+   had 32), the layout checks (18 mutations today), and the fab outputs and
+   CPL frame. Review blockers:
    - **3 (decoupling):** C1, C2.
    - **4 (D1 GND via):** upstream's Final already had one, 1.37 mm away.
    - **5 (In2):** GND pour on In2.
@@ -412,9 +436,9 @@ check now measures the boss's own sections.)
 4. Enclosure: done. Upstream's tray, plus upstream's lid with one boss relieved (O10), checked against the board (see "Enclosure"); 8 mutations.
 5. Order docs and bring-up: written. `board/ORDER.md` covers every JLC option
    with its reason, the placement-preview table and the pigtail;
-   `board/BRINGUP.md` is the bench steps with pass criteria. **Before ordering
-   (ask the user):**
-   - independent design-review rounds (leaf-gw's lesson; round 1 started
-     2026-11-29);
-   - who builds the pigtail (O9);
-   - the upload itself.
+   `board/BRINGUP.md` is the bench steps with pass criteria;
+   `board/PIGTAIL.md` is the cable spec. Design reviews 1 and 2 are done, O9
+   is resolved, and J3/J4 are ordered into JLC's private library. **Left:**
+   - the JLC upload, with the placement-preview check;
+   - the pigtail's length, measured in the car;
+   - the bench and car items O4, O6, O7.

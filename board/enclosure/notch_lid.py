@@ -3,7 +3,8 @@
     kicad-python notch_lid.py [OUT.3mf]   # default: 3D models/Case/Top_relief.3mf
 
 Upstream's lid boss at lid (33, 34), which is the board hole at (155, 100),
-reaches 0.093 mm onto D9's pad-2 corner. D9 can't move: that would put pad 1
+reaches D9's pad-2 corner within the bottom 0.3 mm, where solder stands (its
+tip is chamfered; enclosure.py measures the boss's own sections). D9 can't move: that would put pad 1
 into CAMERA_N. This cuts a flat on that boss's D9 side, at the tip only:
 - the face is 2.9 mm from the boss axis (radius 3.5 elsewhere), along lid +x,
   which is board -x, toward D9;

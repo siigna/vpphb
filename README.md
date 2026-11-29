@@ -4,7 +4,7 @@ A small automotive harness pass-through box designed in KiCad, built for **Volvo
 
 ![Assembled board render, showing the VCU and CAR Harness connectors](3D%20models/Passthrough_HarnessBox_Final.png)
 
-> This branch (`board-as-code`) reworks the design. The schematic is code (`board/schematic`), the board is built from upstream's layout (`board/layout`), and every check is mutation-tested. See [`SPEC.md`](SPEC.md) for the design and its sources, [`board/ORDER.md`](board/ORDER.md) for ordering, and [`board/BRINGUP.md`](board/BRINGUP.md) for the bench steps. The render above is upstream's.
+> This branch (`board-as-code`) reworks the design. The schematic is code (`board/schematic`), the board is built from upstream's layout (`board/layout`), and every check is mutation-tested. See [`SPEC.md`](SPEC.md) for the design and its sources, [`board/ORDER.md`](board/ORDER.md) for ordering, and [`board/BRINGUP.md`](board/BRINGUP.md) for the bench steps. The render above is upstream's; renders of this board in every JLC mask colour are in [`board/out/render/colors/`](board/out/render/colors/).
 
 - **Board:** 82.2 × 43.2 mm, 4-layer (F.Cu / In1 GND / In2 GND + power / B.Cu).
 - **Connectors:**
@@ -15,9 +15,9 @@ A small automotive harness pass-through box designed in KiCad, built for **Volvo
 - **Signal switching:** with the ignition on, two DG419LE switches (IN = SBU1) either rejoin the bus or split it and terminate each side with 120 Ω, as comma's own harness box does.
 - **Protection:**
   - **VIN:** SMAJ16A TVS on VIN.
-  - **Switch supply:** a 1 kΩ + 16 V zener clamp keeps the switches' supply under their 18 V maximum.
+  - **Switch supply:** a 1 kΩ + 13 V zener (BZT52C13) clamp keeps the switches' supply under their 18 V maximum.
   - **Q1:** a 5.6 V zener on Q1's gate.
-  - **ESD:** PESD1CAN diodes on every CAN pair.
+  - **ESD:** PESD1CAN diodes on the CAN pairs at the connectors (the comma's VCU-side pair on J1 A2/A3 has none of its own).
 
 ## Support
 

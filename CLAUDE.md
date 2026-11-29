@@ -32,16 +32,24 @@ plan with its "Ask" stop points, and the leaf-gw lessons from ordering at JLC.
 ## Layout
 
 - `board/ORDER.md`, `board/BRINGUP.md`, `board/PIGTAIL.md`: JLC options and placement-preview table; bench bring-up with pass criteria; the VCU1 pigtail spec for a cable supplier.
-- `SPEC.md`: the approved spec (Phase 1). Its "Proposed changes" P1, P4-P8 and P11 are
+- `SPEC.md`: the approved spec (Phase 1, revised by design reviews 1-2). Its "Proposed changes" P1, P4-P8 and P11-P15 are
   the only intended differences from upstream; `board/checks/equivalence.py`
-  encodes them. A new design change means a SPEC entry plus a CHANGES entry.
-- `board/layout/`: the board (`harness_box.kicad_pcb`, committed) and its build. `board/footprints/harness_box.pretty`: J1-J4 with the edge-overhanging silk trimmed. `board/out/fab/`: Gerbers, JLC BOM/CPL.
+  encodes the netlist ones (P15 is a value change, checked in `safety.py`). A
+  new design change means a SPEC entry plus an entry in `CHANGES` in
+  `board/checks/equivalence.py`.
+- `board/layout/`: the board (`harness_box.kicad_pcb`, committed) and its build. `board/footprints/harness_box.pretty`: J1-J4 with the edge-overhanging silk trimmed, and D9's SMAJ16A with a cathode band added. `board/out/fab/`: Gerbers, JLC BOM/CPL.
 - `board/schematic/`: the schematic as SKiDL code. Parts and LCSC numbers are in
   `parts.py`, plus one file per block. Upstream parts keep upstream's refs.
   `board/out/` is the generated netlist/BOM and is committed.
-- `board/checks/`: `equivalence.py` (upstream netlist + P1, P4-P8, P11), `safety.py`,
-  `bom.py`, `test_mutations.py`. The checks are written from SPEC/datasheet pin
-  numbers, never imported from the schematic code.
+- `board/checks/`:
+  - schematic: `equivalence.py` (upstream netlist + P1, P4-P8, P11-P14),
+    `safety.py`, `bom.py`, `test_mutations.py`;
+  - board: `layout.py`, `test_layout_mutations.py`;
+  - case: `enclosure.py` (+ `m3f.py`), `test_enclosure_mutations.py`;
+  - `netlist.py` is the netlist parser.
+
+  The checks are written from SPEC and datasheet pin numbers, never imported
+  from the schematic code.
 - `PCB Files/`: upstream's KiCad project, kept as the baseline. Its footprints
   and symbols were extracted into `My_Components.pretty`, `Footprints.pretty`
   and `*.kicad_sym` (with `port/tools/`), and the new board code uses them.
@@ -76,7 +84,7 @@ There is no MCU. The comma device does the man-in-the-middle in software.
 ```bash
 nix develop .#hardware --command ./board/check.sh            # build + all schematic checks
 nix develop .#hardware --command ./board/check.sh --update   # after editing board/schematic: rewrite board/out/
-nix flake check -L                                           # same, sandboxed (builds on steammachine)
+nix flake check -L                                           # check.sh and check_layout.sh, sandboxed (builds on steammachine)
 # one mutation test
 nix develop .#hardware --command bash -c 'cd board/checks && python3 test_mutations.py ../out/harness_box.net ../out/bom_jlcpcb.csv Mutations.test_relay_nc_no_swapped'
 ```
