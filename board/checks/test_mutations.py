@@ -281,6 +281,14 @@ class Mutations(unittest.TestCase):
         swap = lambda t: t.replace('(pad "1"', '(pad "TMP"').replace('(pad "3"', '(pad "1"').replace('(pad "TMP"', '(pad "3"')  # noqa: E731
         self.assertTrue(any("Q2" in m for m in self.with_footprint("Q2", swap)))
 
+    def test_j2_circuits_swapped(self):
+        swap = lambda t: t.replace('(pad "1"', '(pad "TMP"').replace('(pad "3"', '(pad "1"').replace('(pad "TMP"', '(pad "3"')  # noqa: E731
+        self.assertTrue(any("J2" in m for m in self.with_footprint("J2", swap)))
+
+    def test_j2_mirrored(self):
+        swap = lambda t: t.replace('(pad "1"', '(pad "TMP"').replace('(pad "2"', '(pad "1"').replace('(pad "TMP"', '(pad "2"')  # noqa: E731
+        self.assertTrue(any("J2" in m for m in self.with_footprint("J2", swap)))
+
     def test_diode_band_missing(self):
         import re as _re
         def strip(t):  # drop every line across the body: no cathode band left

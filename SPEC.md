@@ -132,8 +132,13 @@ the pigtail and the box, so keep it short and keep the pairs twisted.
 
 HB uses the same part for comma power: pin 1 CAN3_L, pin 2 CAN3_H, pin 3 GND,
 pin 4 VIN. With P1 this box uses all four. J2 is the box's only power and
-ground. **Open O2:** the Molex drawing hasn't been fetched (the download timed
-out), so the pin positions are unverified. **O3:** comma power, from the OBD
+ground. **O2 resolved (2026-11-29):** Molex's sales drawing (2125280000 rev C1,
+"PCB layout: 4 ckt header", component side) puts circuits 1 (right) and 2
+(left) on the row nearer the Ø3.00 peg, 3 above 1 and 4 above 2. The peg sits
+1.50 mm in from the left column and 4.30 mm past the 1–2 row. The footprint
+matches pad for pad, and `bom.check_footprint_geometry` now checks it. The
+drawing and Molex's STEP (which also places the tails on these pads) are kept
+outside git, in `~/src/datasheets/volvo-harness-box/`. **O3:** comma power, from the OBD
 port.
 
 ## Blocks
@@ -244,7 +249,7 @@ dissipates 52 mW per resistor, within the ESR03's 250 mW.
 ## Open questions
 
 - **O1:** resolved: VCU1 4/338.EB (VIDA).
-- **O2:** Molex 212528-0400 pin positions.
+- **O2:** resolved: J2's footprint matches Molex's drawing (see "J2").
 - **O3:** resolved: comma power (OBD) on J2, mandatory.
 - **O4:** SBU1 voltage from the comma, intercept on and off (bench).
 - **O5:** resolved: JLC global sourcing.

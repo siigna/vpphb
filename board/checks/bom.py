@@ -106,6 +106,14 @@ def pads_of(fp):
             for m in re.finditer(r'\(pad\s+"([^"]+)"[^(]*\(at\s+([-\d.]+)\s+([-\d.]+)', t)}
 
 
+def pads_with_holes(fp):
+    """[(pad number, (x, y))] for every pad, including unnumbered NPTH pegs."""
+    with open(footprint_file(fp)) as fh:
+        t = fh.read()
+    return [(m.group(1), (float(m.group(2)), float(m.group(3))))
+            for m in re.finditer(r'\(pad\s+"([^"]*)"[^(]*\(at\s+([-\d.]+)\s+([-\d.]+)', t)]
+
+
 def lines_of(fp):
     """F.SilkS / F.Fab line segments ((x0, y0), (x1, y1)) of a footprint."""
     with open(footprint_file(fp)) as fh:
@@ -186,6 +194,23 @@ def check_footprint_geometry(nl):
         mid = ((d["1"][0] + d["2"][0]) / 2, (d["1"][1] + d["2"][1]) / 2)
         if not any(cathode_side(seg, d["1"], d["2"], mid) for seg in lines_of(fp)):
             f.append(f"{ref}: no cathode mark on pad 1's side ({fp})")
+    # J2, Molex 212528-0400 (sales drawing 2125280000 rev C1, "PCB layout: 4 ckt
+    # header", component side): circuits 1 (right) and 2 (left) on the row
+    # nearer the Ø3.00 NPTH peg, 3 above 1 and 4 above 2, 3.00 mm pitch; the peg
+    # 1.50 mm in from the left column and 4.30 mm past the 1-2 row
+    j = pads_of(nl.comps["J2"]["footprint"])
+    peg = next((xy for n, xy in pads_with_holes(nl.comps["J2"]["footprint"]) if n == ""), None)
+    one, two, three, four = j["1"], j["2"], j["3"], j["4"]
+    away = (one[1] - three[1])  # +3 if the far row has smaller y
+    ok = (near(one[1], two[1]) and near(three[1], four[1]) and near(abs(away), 3.0)
+          and near(one[0], three[0]) and near(two[0], four[0]) and near(abs(one[0] - two[0]), 3.0))
+    if ok and peg is not None:
+        toward = (peg[1] - one[1]) * (1 if away > 0 else -1)  # the peg lies past the 1-2 row, away from 3-4
+        # component side, peg toward you: circuit 1 is to the right of 2
+        right = (one[0] - two[0]) * (1 if away > 0 else -1)
+        ok = near(toward, 4.30, 0.05) and near(abs(peg[0] - two[0]), 1.5, 0.05) and right > 0
+    if not ok or peg is None:
+        f.append("J2: pads 1-4 / the peg aren't where Molex's 212528-0400 drawing puts circuits 1-4")
     for ref in ("U1", "U2"):
         u = pads_of(nl.comps[ref]["footprint"])
         for a, b in (("1", "2"), ("2", "3"), ("3", "4"), ("8", "7"), ("7", "6"), ("6", "5")):
