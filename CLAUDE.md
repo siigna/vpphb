@@ -30,46 +30,41 @@ plan with its "Ask" stop points, and the leaf-gw lessons from ordering at JLC.
 
 ## Layout
 
-- `PCB Files/Passthrough_HarnessBox_Final.kicad_{sch,pcb,pro}`: the upstream
-  design, the source of truth. Single sheet. Footprints come from a
-  `My_Components` library that is **not in the repo**; they exist only embedded
-  in the `.kicad_pcb` (source of the 20 DRC/ERC footprint-link findings).
-  `.kicad_prl` is per-user editor state, not source.
-- `3D models/`: STEP + render, and the case as `Case/Top.3mf` / `Bottom.3mf`.
-- `port/facts/`: extracted facts the brief relies on: `netlist.txt` (every net
-  of the schematic), `bom_from_schematic.csv`, `drc_erc_summary.txt`, and the
-  upstream design review that the author deleted
-  (`design_review_2026-08-06.recovered.md`).
-- **README and the recovered review describe parts not in the schematic**
-  (VBAT/VOBD dual input, STPS2H100ZFY OR-ing, second SMAJ16A, Phoenix J5/J6).
-  Trust the netlist; ask the user which is the intent.
-
-## Design in one paragraph (from the netlist)
-
-J3 (CAR side) and J4 (camera side) are JAE MX34032NF4 connectors, mostly copper pass-through.
-K1 (Omron G5V-2-H1, coil straight across VIN/GND) NC contacts join VCU↔CAMERA
-when unpowered. When powered, the VCU lines go to J1 (USB-C to the comma device) and to two DG419
-switches (U1/U2, IN = SBU1). These rejoin the bus with SBU1 low, or split it and
-terminate the camera side with R4 when SBU1 is high. Q1 pulls SBU2 low on IGN.
-Power comes only from J2 (Molex, pin 4 VIN / pin 3 GND, D9 SMAJ16A). There is no MCU. The comma device does
-the man-in-the-middle in software.
+- `SPEC.md`: the approved spec (Phase 1). Its "Proposed changes" P1-P8 are
+  the only intended differences from upstream; `board/checks/equivalence.py`
+  encodes them. A new design change means a SPEC entry plus a CHANGES entry.
+- `board/schematic/`: the schematic as SKiDL code. Parts and LCSC numbers are in
+  `parts.py`, plus one file per block. Upstream parts keep upstream's refs.
+  `board/out/` is the generated netlist/BOM and is committed.
+- `board/checks/`: `equivalence.py` (upstream netlist + P1-P8), `safety.py`,
+  `bom.py`, `test_mutations.py`. The checks are written from SPEC/datasheet pin
+  numbers, never imported from the schematic code.
+- `PCB Files/`: upstream's KiCad project, kept as the baseline. Its footprints
+  and symbols were extracted into `My_Components.pretty`, `Footprints.pretty`
+  and `*.kicad_sym` (with `port/tools/`), and the new board code uses them.
+  `.kicad_prl` is per-user editor state; don't commit it.
+- `port/`: `BRIEF.md` (plan, decisions in §6) and `facts/` (upstream netlist,
+  BOM, DRC/ERC summary, the recovered review).
+- `3D models/`: upstream STEP, render, and the case (`Case/*.3mf`).
+- The README still describes the old dual-input design (SPEC P10, not fixed yet).
 
 ## Commands
 
-No build, lint or test pipeline exists yet (the brief plans `check.sh` /
-`check_layout.sh` in leaf-gw's shape). For now, regenerate facts with the leaf-gw
-hardware shell:
-
 ```bash
-nix develop ~/src/github/esc-argot/leaf-gw#hardware --command bash -c '
-  kicad-cli sch export netlist -o /tmp/net.net "PCB Files/Passthrough_HarnessBox_Final.kicad_sch"
-  kicad-cli pcb drc --severity-all --format json -o /tmp/drc.json "PCB Files/Passthrough_HarnessBox_Final.kicad_pcb"
-  kicad-cli sch erc --severity-all --format json -o /tmp/erc.json "PCB Files/Passthrough_HarnessBox_Final.kicad_sch"'
+nix develop .#hardware --command ./board/check.sh            # build + all schematic checks
+nix develop .#hardware --command ./board/check.sh --update   # after editing board/schematic: rewrite board/out/
+nix flake check -L                                           # same, sandboxed (builds on steammachine)
+# one mutation test
+nix develop .#hardware --command bash -c 'cd board/checks && python3 test_mutations.py ../out/harness_box.net ../out/bom_jlcpcb.csv Mutations.test_relay_nc_no_swapped'
 ```
 
-Baseline at upstream `1fdde83`: DRC 32 (20 lib footprint, 8 silk-edge, 4
-co-located vias), 0 unconnected. ERC 83 (53 lib symbol, 20 footprint link, 10
-pin-type on K1/CR1).
+`test_mutations.py` takes existing files as net, BOM, upstream netlist, and any
+other arg as a test name. The upstream-design test skips without the third file
+(`kicad-cli sch export netlist` of `PCB Files/`); `check.sh` makes one.
+
+Upstream DRC/ERC (`kicad-cli pcb drc` / `sch erc --severity-all` on
+`PCB Files/`): at `1fdde83` it was DRC 32 / ERC 83. With the extracted libraries
+it is DRC 12 (8 silk-edge, 4 co-located vias) / ERC 10 (K1/CR1 pin types).
 
 Long builds (freerouting) run on `ssh steammachine`. Wait on a done-marker
 file, never on `pgrep -f`. Clone outside reference repos (e.g. `commaai/panda`)

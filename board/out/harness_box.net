@@ -1,0 +1,1560 @@
+(export 
+  (version "D")
+  (design
+    (source "board.py")
+    (tool "SKiDL (2.2.1)")
+    (sheet
+      (number 1)
+      (name "/")
+      (tstamps "/")
+      (title_block
+        (title)
+        (company)
+        (rev)
+        (date)
+        (source "board.py")
+        (comment
+          (number "1")
+          (value ""))
+        (comment
+          (number "2")
+          (value ""))
+        (comment
+          (number "3")
+          (value ""))
+        (comment
+          (number "4")
+          (value ""))
+        (comment
+          (number "5")
+          (value ""))
+        (comment
+          (number "6")
+          (value ""))
+        (comment
+          (number "7")
+          (value ""))
+        (comment
+          (number "8")
+          (value ""))
+        (comment
+          (number "9")
+          (value "")))))
+  (components
+    (comp
+      (ref "C1")
+      (value "100nF 50V")
+      (description "Unpolarized capacitor")
+      (footprint "Capacitor_SMD:C_0603_1608Metric")
+      (fields
+        (field
+          (name "LCSC") "C14663")
+        (field
+          (name "MPN") "CC0603KRX7R9BB104")
+        (field
+          (name "Manufacturer") "YAGEO")
+        (field
+          (name "JLC") "basic")
+        (field
+          (name "Description") "Unpolarized capacitor")
+        (field
+          (name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "C1"))
+      (libsource
+        (lib "Device")
+        (part "C"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "b514d237-c153-5f6d-afe2-53badf97a864"))
+    (comp
+      (ref "C2")
+      (value "100nF 50V")
+      (description "Unpolarized capacitor")
+      (footprint "Capacitor_SMD:C_0603_1608Metric")
+      (fields
+        (field
+          (name "LCSC") "C14663")
+        (field
+          (name "MPN") "CC0603KRX7R9BB104")
+        (field
+          (name "Manufacturer") "YAGEO")
+        (field
+          (name "JLC") "basic")
+        (field
+          (name "Description") "Unpolarized capacitor")
+        (field
+          (name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "C2"))
+      (libsource
+        (lib "Device")
+        (part "C"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "507fddd0-e494-5270-a7e4-2511aa140519"))
+    (comp
+      (ref "CR1")
+      (value "1N4148W-7-F")
+      (description "")
+      (footprint "Footprints:SOD123_DIO")
+      (fields
+        (field
+          (name "LCSC") "C83528")
+        (field
+          (name "MPN") "1N4148W-7-F")
+        (field
+          (name "Manufacturer") "Diodes Inc")
+        (field
+          (name "JLC") "extended")
+        (field
+          (name "Description"))
+        (field
+          (name "Footprint") "Footprints:SOD123_DIO")
+        (field
+          (name "Datasheet") "1N4148W-7-F")
+        (field
+          (name "SKiDL Tag") "CR1"))
+      (libsource
+        (lib "2026-08-11_15-27-44")
+        (part "1N4148W-7-F"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "c0324460-7eb8-5f30-a528-2abaf283d1c6"))
+    (comp
+      (ref "D1")
+      (value "PESD1CAN")
+      (description "CAN bus ESD protetion diode")
+      (footprint "My_Components:PESD1CAN")
+      (fields
+        (field
+          (name "LCSC") "C15771")
+        (field
+          (name "MPN") "PESD1CAN,215")
+        (field
+          (name "Manufacturer") "Nexperia")
+        (field
+          (name "JLC") "extended")
+        (field
+          (name "Description") "CAN bus ESD protetion diode")
+        (field
+          (name "Footprint") "My_Components:PESD1CAN")
+        (field
+          (name "Datasheet") "kicad-embed://PESD1CAN.pdf")
+        (field
+          (name "SKiDL Tag") "D1"))
+      (libsource
+        (lib "My_Components")
+        (part "PESD1CAN"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "730dc923-5f42-5190-a58b-2dbed3a5d5b0"))
+    (comp
+      (ref "D2")
+      (value "PESD1CAN")
+      (description "CAN bus ESD protetion diode")
+      (footprint "My_Components:PESD1CAN")
+      (fields
+        (field
+          (name "LCSC") "C15771")
+        (field
+          (name "MPN") "PESD1CAN,215")
+        (field
+          (name "Manufacturer") "Nexperia")
+        (field
+          (name "JLC") "extended")
+        (field
+          (name "Description") "CAN bus ESD protetion diode")
+        (field
+          (name "Footprint") "My_Components:PESD1CAN")
+        (field
+          (name "Datasheet") "kicad-embed://PESD1CAN.pdf")
+        (field
+          (name "SKiDL Tag") "D2"))
+      (libsource
+        (lib "My_Components")
+        (part "PESD1CAN"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "06934a86-3c08-5320-b71c-96bf0d33127c"))
+    (comp
+      (ref "D3")
+      (value "PESD1CAN")
+      (description "CAN bus ESD protetion diode")
+      (footprint "My_Components:PESD1CAN")
+      (fields
+        (field
+          (name "LCSC") "C15771")
+        (field
+          (name "MPN") "PESD1CAN,215")
+        (field
+          (name "Manufacturer") "Nexperia")
+        (field
+          (name "JLC") "extended")
+        (field
+          (name "Description") "CAN bus ESD protetion diode")
+        (field
+          (name "Footprint") "My_Components:PESD1CAN")
+        (field
+          (name "Datasheet") "kicad-embed://PESD1CAN.pdf")
+        (field
+          (name "SKiDL Tag") "D3"))
+      (libsource
+        (lib "My_Components")
+        (part "PESD1CAN"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "a31abf81-24ee-5c50-91fe-d4cecac4e7dd"))
+    (comp
+      (ref "D4")
+      (value "SS210")
+      (description "Schottky diode")
+      (footprint "Diode_SMD:D_SMA")
+      (fields
+        (field
+          (name "LCSC") "C14996")
+        (field
+          (name "MPN") "SS210")
+        (field
+          (name "Manufacturer") "MDD")
+        (field
+          (name "JLC") "basic")
+        (field
+          (name "Description") "Schottky diode")
+        (field
+          (name "Footprint") "Diode_SMD:D_SMA")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "D4"))
+      (libsource
+        (lib "Device")
+        (part "D_Schottky"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "c682bab4-dac7-5b3c-8973-4e75b77a32cd"))
+    (comp
+      (ref "D5")
+      (value "SS210")
+      (description "Schottky diode")
+      (footprint "Diode_SMD:D_SMA")
+      (fields
+        (field
+          (name "LCSC") "C14996")
+        (field
+          (name "MPN") "SS210")
+        (field
+          (name "Manufacturer") "MDD")
+        (field
+          (name "JLC") "basic")
+        (field
+          (name "Description") "Schottky diode")
+        (field
+          (name "Footprint") "Diode_SMD:D_SMA")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "D5"))
+      (libsource
+        (lib "Device")
+        (part "D_Schottky"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "68f6c72b-a475-524d-bd7b-c1b998873b90"))
+    (comp
+      (ref "D6")
+      (value "BZT52C16")
+      (description "Zener diode")
+      (footprint "Diode_SMD:D_SOD-123")
+      (fields
+        (field
+          (name "LCSC") "C2105")
+        (field
+          (name "MPN") "BZT52C16")
+        (field
+          (name "Manufacturer") "CJ")
+        (field
+          (name "JLC") "extended")
+        (field
+          (name "Description") "Zener diode")
+        (field
+          (name "Footprint") "Diode_SMD:D_SOD-123")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "D6"))
+      (libsource
+        (lib "Device")
+        (part "D_Zener"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "1a26254c-0960-55b1-8a30-c368e56e3140"))
+    (comp
+      (ref "D7")
+      (value "BZT52C5V6")
+      (description "Zener diode")
+      (footprint "Diode_SMD:D_SOD-123")
+      (fields
+        (field
+          (name "LCSC") "C2119")
+        (field
+          (name "MPN") "BZT52C5V6")
+        (field
+          (name "Manufacturer") "CJ")
+        (field
+          (name "JLC") "extended")
+        (field
+          (name "Description") "Zener diode")
+        (field
+          (name "Footprint") "Diode_SMD:D_SOD-123")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "D7"))
+      (libsource
+        (lib "Device")
+        (part "D_Zener"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "5944a6f0-ac26-5cb9-8315-1252c3b3bcdb"))
+    (comp
+      (ref "D8")
+      (value "PESD1CAN")
+      (description "CAN bus ESD protetion diode")
+      (footprint "My_Components:PESD1CAN")
+      (fields
+        (field
+          (name "LCSC") "C15771")
+        (field
+          (name "MPN") "PESD1CAN,215")
+        (field
+          (name "Manufacturer") "Nexperia")
+        (field
+          (name "JLC") "extended")
+        (field
+          (name "Description") "CAN bus ESD protetion diode")
+        (field
+          (name "Footprint") "My_Components:PESD1CAN")
+        (field
+          (name "Datasheet") "kicad-embed://PESD1CAN.pdf")
+        (field
+          (name "SKiDL Tag") "D8"))
+      (libsource
+        (lib "My_Components")
+        (part "PESD1CAN"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "1a9e4bd4-e545-516e-b242-8c610b08a9c0"))
+    (comp
+      (ref "D9")
+      (value "SMAJ16A")
+      (description "Littelfuse uni-directional TVS diode, 16VDC")
+      (footprint "My_Components:SMAJ16A")
+      (fields
+        (field
+          (name "LCSC") "C74561")
+        (field
+          (name "MPN") "SMAJ16A")
+        (field
+          (name "Manufacturer") "Littelfuse")
+        (field
+          (name "JLC") "extended")
+        (field
+          (name "Description") "Littelfuse uni-directional TVS diode, 16VDC")
+        (field
+          (name "Footprint") "My_Components:SMAJ16A")
+        (field
+          (name "Datasheet") "kicad-embed://SMAJ36.pdf")
+        (field
+          (name "SKiDL Tag") "D9"))
+      (libsource
+        (lib "My_Components")
+        (part "SMAJ16A"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "181fe9e3-f81b-577a-9310-97d1057a1413"))
+    (comp
+      (ref "J1")
+      (value "DX07S024XJ1R1100")
+      (description "USB-C Connector 24 conductor, right angle, generic pins")
+      (footprint "My_Components:JAE DX07S024XJ1R1100")
+      (fields
+        (field
+          (name "LCSC") "C134113")
+        (field
+          (name "MPN") "DX07S024XJ1R1100")
+        (field
+          (name "Manufacturer") "JAE")
+        (field
+          (name "JLC") "extended")
+        (field
+          (name "Description") "USB-C Connector 24 conductor, right angle, generic pins")
+        (field
+          (name "Footprint") "My_Components:JAE DX07S024XJ1R1100")
+        (field
+          (name "Datasheet") "kicad-embed://JAE DX07S024XJ1 USB Connector.pdf")
+        (field
+          (name "SKiDL Tag") "J1"))
+      (libsource
+        (lib "My_Components")
+        (part "JAE DX07S024XJ1R1100 Generic"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "d7608689-a7d2-514c-aa16-0f8bde5cf213"))
+    (comp
+      (ref "J2")
+      (value "212528-0400")
+      (description "Molex connector - 4 conductor, right angle")
+      (footprint "My_Components:Molex 2125280400")
+      (fields
+        (field
+          (name "LCSC") "C5354889")
+        (field
+          (name "MPN") "2125280400")
+        (field
+          (name "Manufacturer") "Molex")
+        (field
+          (name "JLC") "extended")
+        (field
+          (name "Description") "Molex connector - 4 conductor, right angle")
+        (field
+          (name "Footprint") "My_Components:Molex 2125280400")
+        (field
+          (name "Datasheet") "kicad-embed://Molex 2125280000 connectors.pdf")
+        (field
+          (name "SKiDL Tag") "J2"))
+      (libsource
+        (lib "My_Components")
+        (part "Molex 2125280400"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "5e0b731b-c654-5cf6-8847-00f2f042255c"))
+    (comp
+      (ref "J3")
+      (value "MX34032NF4")
+      (description "automotive connector, 32 conductor, right angle")
+      (footprint "My_Components:JAE MX34032NF4")
+      (fields
+        (field
+          (name "LCSC") "C5359473")
+        (field
+          (name "MPN") "MX34032NF4")
+        (field
+          (name "Manufacturer") "JAE")
+        (field
+          (name "JLC") "extended")
+        (field
+          (name "Description") "automotive connector, 32 conductor, right angle")
+        (field
+          (name "Footprint") "My_Components:JAE MX34032NF4")
+        (field
+          (name "Datasheet") "kicad-embed://JAE MX34032NF4 connector.pdf")
+        (field
+          (name "SKiDL Tag") "J3"))
+      (libsource
+        (lib "My_Components")
+        (part "JAE MX34032NF4"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "feeefe1a-2e42-5bb8-adfa-cd7486f50a6d"))
+    (comp
+      (ref "J4")
+      (value "MX34032NF4")
+      (description "automotive connector, 32 conductor, right angle")
+      (footprint "My_Components:JAE MX34032NF4")
+      (fields
+        (field
+          (name "LCSC") "C5359473")
+        (field
+          (name "MPN") "MX34032NF4")
+        (field
+          (name "Manufacturer") "JAE")
+        (field
+          (name "JLC") "extended")
+        (field
+          (name "Description") "automotive connector, 32 conductor, right angle")
+        (field
+          (name "Footprint") "My_Components:JAE MX34032NF4")
+        (field
+          (name "Datasheet") "kicad-embed://JAE MX34032NF4 connector.pdf")
+        (field
+          (name "SKiDL Tag") "J4"))
+      (libsource
+        (lib "My_Components")
+        (part "JAE MX34032NF4"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "c449faf0-e5d1-5f09-ba34-b969c94251c8"))
+    (comp
+      (ref "K1")
+      (value "G5V-2-H1 DC12")
+      (description "Relay, DPDT (2 Form C), high-sensitivity 12 VDC coil (960 ohm, approx. 150 mW), THT, fully sealed")
+      (footprint "My_Components:Omron G5V-2-H1-DC12")
+      (fields
+        (field
+          (name "LCSC") "C128021")
+        (field
+          (name "MPN") "G5V-2-H1 DC12")
+        (field
+          (name "Manufacturer") "Omron")
+        (field
+          (name "JLC") "extended")
+        (field
+          (name "Description") "Relay, DPDT (2 Form C), high-sensitivity 12 VDC coil (960 ohm, approx. 150 mW), THT, fully sealed")
+        (field
+          (name "Footprint") "My_Components:Omron G5V-2-H1-DC12")
+        (field
+          (name "Datasheet") "https://omronfs.omron.com/en_US/ecb/products/pdf/en-g5v_2.pdf")
+        (field
+          (name "SKiDL Tag") "K1"))
+      (libsource
+        (lib "2026-08-07_12-56-36")
+        (part "G5V-2-H1_DC12"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "d0559bf8-db6d-5882-ad90-3869b64cfb1b"))
+    (comp
+      (ref "Q1")
+      (value "DMN3200U-7")
+      (description "Diodes Inc MOSFET 650mW 30Vdss")
+      (footprint "My_Components:DMN3200U-7")
+      (fields
+        (field
+          (name "LCSC") "C461018")
+        (field
+          (name "MPN") "DMN3200U-7")
+        (field
+          (name "Manufacturer") "Diodes Inc")
+        (field
+          (name "JLC") "extended")
+        (field
+          (name "Description") "Diodes Inc MOSFET 650mW 30Vdss")
+        (field
+          (name "Footprint") "My_Components:DMN3200U-7")
+        (field
+          (name "Datasheet") "kicad-embed://DMN3200U-7.pdf")
+        (field
+          (name "SKiDL Tag") "Q1"))
+      (libsource
+        (lib "My_Components")
+        (part "DMN3200U-7"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "9699dfdd-a6d3-59e3-8793-7f24db869fba"))
+    (comp
+      (ref "R1")
+      (value "1k")
+      (description "Rohm 1K 150V 250mw resistor, ESR series")
+      (footprint "My_Components:Rohm ESR03EZPJ102")
+      (fields
+        (field
+          (name "LCSC") "C253329")
+        (field
+          (name "MPN") "ESR03EZPJ102")
+        (field
+          (name "Manufacturer") "Rohm")
+        (field
+          (name "JLC") "extended")
+        (field
+          (name "Description") "Rohm 1K 150V 250mw resistor, ESR series")
+        (field
+          (name "Footprint") "My_Components:Rohm ESR03EZPJ102")
+        (field
+          (name "Datasheet") "kicad-embed://Rohm ESR series resistors.pdf")
+        (field
+          (name "SKiDL Tag") "R1"))
+      (libsource
+        (lib "My_Components")
+        (part "ESR03EZPJ102"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "91628e47-8f83-5ba1-abed-4cb134d83eea"))
+    (comp
+      (ref "R2")
+      (value "120")
+      (description "Rohm 120 ohm 150V 250mw resistor, ESR series")
+      (footprint "My_Components:Rohm ESR03EZPJ121")
+      (fields
+        (field
+          (name "LCSC") "C2846664")
+        (field
+          (name "MPN") "ESR03EZPJ121")
+        (field
+          (name "Manufacturer") "Rohm")
+        (field
+          (name "JLC") "extended")
+        (field
+          (name "Description") "Rohm 120 ohm 150V 250mw resistor, ESR series")
+        (field
+          (name "Footprint") "My_Components:Rohm ESR03EZPJ121")
+        (field
+          (name "Datasheet") "kicad-embed://Rohm ESR series resistors.pdf")
+        (field
+          (name "SKiDL Tag") "R2"))
+      (libsource
+        (lib "My_Components")
+        (part "ESR03EZPJ121"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "91c587b0-c855-58aa-84a9-2ba4ce88549e"))
+    (comp
+      (ref "R3")
+      (value "120")
+      (description "Rohm 120 ohm 150V 250mw resistor, ESR series")
+      (footprint "My_Components:Rohm ESR03EZPJ121")
+      (fields
+        (field
+          (name "LCSC") "C2846664")
+        (field
+          (name "MPN") "ESR03EZPJ121")
+        (field
+          (name "Manufacturer") "Rohm")
+        (field
+          (name "JLC") "extended")
+        (field
+          (name "Description") "Rohm 120 ohm 150V 250mw resistor, ESR series")
+        (field
+          (name "Footprint") "My_Components:Rohm ESR03EZPJ121")
+        (field
+          (name "Datasheet") "kicad-embed://Rohm ESR series resistors.pdf")
+        (field
+          (name "SKiDL Tag") "R3"))
+      (libsource
+        (lib "My_Components")
+        (part "ESR03EZPJ121"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "9000ab58-0faa-55db-ba96-c3a9c048b920"))
+    (comp
+      (ref "R4")
+      (value "120")
+      (description "Rohm 120 ohm 150V 250mw resistor, ESR series")
+      (footprint "My_Components:Rohm ESR03EZPJ121")
+      (fields
+        (field
+          (name "LCSC") "C2846664")
+        (field
+          (name "MPN") "ESR03EZPJ121")
+        (field
+          (name "Manufacturer") "Rohm")
+        (field
+          (name "JLC") "extended")
+        (field
+          (name "Description") "Rohm 120 ohm 150V 250mw resistor, ESR series")
+        (field
+          (name "Footprint") "My_Components:Rohm ESR03EZPJ121")
+        (field
+          (name "Datasheet") "kicad-embed://Rohm ESR series resistors.pdf")
+        (field
+          (name "SKiDL Tag") "R4"))
+      (libsource
+        (lib "My_Components")
+        (part "ESR03EZPJ121"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "a3a00a8b-c8d1-582e-9de2-300987de8d24"))
+    (comp
+      (ref "R5")
+      (value "120")
+      (description "Rohm 120 ohm 150V 250mw resistor, ESR series")
+      (footprint "My_Components:Rohm ESR03EZPJ121")
+      (fields
+        (field
+          (name "LCSC") "C2846664")
+        (field
+          (name "MPN") "ESR03EZPJ121")
+        (field
+          (name "Manufacturer") "Rohm")
+        (field
+          (name "JLC") "extended")
+        (field
+          (name "Description") "Rohm 120 ohm 150V 250mw resistor, ESR series")
+        (field
+          (name "Footprint") "My_Components:Rohm ESR03EZPJ121")
+        (field
+          (name "Datasheet") "kicad-embed://Rohm ESR series resistors.pdf")
+        (field
+          (name "SKiDL Tag") "R5"))
+      (libsource
+        (lib "My_Components")
+        (part "ESR03EZPJ121"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "29f79588-e279-5ce8-b215-982a9074cc1e"))
+    (comp
+      (ref "R6")
+      (value "1k")
+      (description "Rohm 1K 150V 250mw resistor, ESR series")
+      (footprint "My_Components:Rohm ESR03EZPJ102")
+      (fields
+        (field
+          (name "LCSC") "C253329")
+        (field
+          (name "MPN") "ESR03EZPJ102")
+        (field
+          (name "Manufacturer") "Rohm")
+        (field
+          (name "JLC") "extended")
+        (field
+          (name "Description") "Rohm 1K 150V 250mw resistor, ESR series")
+        (field
+          (name "Footprint") "My_Components:Rohm ESR03EZPJ102")
+        (field
+          (name "Datasheet") "kicad-embed://Rohm ESR series resistors.pdf")
+        (field
+          (name "SKiDL Tag") "R6"))
+      (libsource
+        (lib "My_Components")
+        (part "ESR03EZPJ102"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "380e2b43-9216-5117-9f41-94795d9c3e8a"))
+    (comp
+      (ref "R7")
+      (value "1k")
+      (description "Rohm 1K 150V 250mw resistor, ESR series")
+      (footprint "My_Components:Rohm ESR03EZPJ102")
+      (fields
+        (field
+          (name "LCSC") "C253329")
+        (field
+          (name "MPN") "ESR03EZPJ102")
+        (field
+          (name "Manufacturer") "Rohm")
+        (field
+          (name "JLC") "extended")
+        (field
+          (name "Description") "Rohm 1K 150V 250mw resistor, ESR series")
+        (field
+          (name "Footprint") "My_Components:Rohm ESR03EZPJ102")
+        (field
+          (name "Datasheet") "kicad-embed://Rohm ESR series resistors.pdf")
+        (field
+          (name "SKiDL Tag") "R7"))
+      (libsource
+        (lib "My_Components")
+        (part "ESR03EZPJ102"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "45fbc468-780f-56f4-b6ba-53310b6a0e74"))
+    (comp
+      (ref "R8")
+      (value "1k")
+      (description "Rohm 1K 150V 250mw resistor, ESR series")
+      (footprint "My_Components:Rohm ESR03EZPJ102")
+      (fields
+        (field
+          (name "LCSC") "C253329")
+        (field
+          (name "MPN") "ESR03EZPJ102")
+        (field
+          (name "Manufacturer") "Rohm")
+        (field
+          (name "JLC") "extended")
+        (field
+          (name "Description") "Rohm 1K 150V 250mw resistor, ESR series")
+        (field
+          (name "Footprint") "My_Components:Rohm ESR03EZPJ102")
+        (field
+          (name "Datasheet") "kicad-embed://Rohm ESR series resistors.pdf")
+        (field
+          (name "SKiDL Tag") "R8"))
+      (libsource
+        (lib "My_Components")
+        (part "ESR03EZPJ102"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "d4602b99-fd19-5b52-9a62-e3fbb9d2ed0c"))
+    (comp
+      (ref "U1")
+      (value "DG419LEDY-T1-GE4")
+      (description "Vishay analog switch")
+      (footprint "My_Components:Vishay DG419LEDY-T1-GE4")
+      (fields
+        (field
+          (name "LCSC") "C2673265")
+        (field
+          (name "MPN") "DG419LEDY-T1-GE4")
+        (field
+          (name "Manufacturer") "Vishay")
+        (field
+          (name "JLC") "extended")
+        (field
+          (name "Description") "Vishay analog switch")
+        (field
+          (name "Footprint") "My_Components:Vishay DG419LEDY-T1-GE4")
+        (field
+          (name "Datasheet") "kicad-embed://Vishay DG41xLE switch.pdf")
+        (field
+          (name "SKiDL Tag") "U1"))
+      (libsource
+        (lib "My_Components")
+        (part "Vishay DG419LEDY-T1-GE4"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "f8fce87b-acde-5341-b554-4e93a034d648"))
+    (comp
+      (ref "U2")
+      (value "DG419LEDY-T1-GE4")
+      (description "Vishay analog switch")
+      (footprint "My_Components:Vishay DG419LEDY-T1-GE4")
+      (fields
+        (field
+          (name "LCSC") "C2673265")
+        (field
+          (name "MPN") "DG419LEDY-T1-GE4")
+        (field
+          (name "Manufacturer") "Vishay")
+        (field
+          (name "JLC") "extended")
+        (field
+          (name "Description") "Vishay analog switch")
+        (field
+          (name "Footprint") "My_Components:Vishay DG419LEDY-T1-GE4")
+        (field
+          (name "Datasheet") "kicad-embed://Vishay DG41xLE switch.pdf")
+        (field
+          (name "SKiDL Tag") "U2"))
+      (libsource
+        (lib "My_Components")
+        (part "Vishay DG419LEDY-T1-GE4"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "7a03e947-39e7-5554-99eb-b5f6bb184fae")))
+  (nets
+    (net
+      (code 1)
+      (name "CAMERA_N")
+      (class "Default")
+      (node
+        (ref "D2")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J1")
+        (pin "B3")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J4")
+        (pin "19")
+        (pintype "PASSIVE"))
+      (node
+        (ref "K1")
+        (pin "6")
+        (pintype "PASSIVE"))
+      (node
+        (ref "R4")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U2")
+        (pin "2")
+        (pintype "PASSIVE")))
+    (net
+      (code 2)
+      (name "CAMERA_P")
+      (class "Default")
+      (node
+        (ref "D2")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J1")
+        (pin "B2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J4")
+        (pin "20")
+        (pintype "PASSIVE"))
+      (node
+        (ref "K1")
+        (pin "11")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U1")
+        (pin "1")
+        (pintype "PASSIVE")))
+    (net
+      (code 3)
+      (name "COMMA_N")
+      (class "Default")
+      (node
+        (ref "D1")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J1")
+        (pin "B10")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J2")
+        (pin "1")
+        (pintype "PASSIVE")))
+    (net
+      (code 4)
+      (name "COMMA_P")
+      (class "Default")
+      (node
+        (ref "D1")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J1")
+        (pin "B11")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J2")
+        (pin "2")
+        (pintype "PASSIVE")))
+    (net
+      (code 5)
+      (name "GND")
+      (class "Default")
+      (node
+        (ref "C1")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "C2")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "CR1")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "D1")
+        (pin "3")
+        (pintype "PASSIVE"))
+      (node
+        (ref "D2")
+        (pin "3")
+        (pintype "PASSIVE"))
+      (node
+        (ref "D3")
+        (pin "3")
+        (pintype "PASSIVE"))
+      (node
+        (ref "D6")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "D7")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "D8")
+        (pin "3")
+        (pintype "PASSIVE"))
+      (node
+        (ref "D9")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J1")
+        (pin "A1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J1")
+        (pin "A12")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J1")
+        (pin "B1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J1")
+        (pin "B12")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J1")
+        (pin "S1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J1")
+        (pin "S2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J1")
+        (pin "S3")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J1")
+        (pin "S4")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J2")
+        (pin "3")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J3")
+        (pin "13")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J4")
+        (pin "13")
+        (pintype "PASSIVE"))
+      (node
+        (ref "K1")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "Q1")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "R3")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "R8")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U1")
+        (pin "3")
+        (pintype "POWER-IN"))
+      (node
+        (ref "U1")
+        (pin "7")
+        (pintype "POWER-IN"))
+      (node
+        (ref "U2")
+        (pin "3")
+        (pintype "POWER-IN"))
+      (node
+        (ref "U2")
+        (pin "7")
+        (pintype "POWER-IN")))
+    (net
+      (code 6)
+      (name "Harness_12v")
+      (class "Default")
+      (node
+        (ref "D4")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J3")
+        (pin "26")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J4")
+        (pin "26")
+        (pintype "PASSIVE")))
+    (net
+      (code 7)
+      (name "IGN")
+      (class "Default")
+      (node
+        (ref "D5")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J3")
+        (pin "25")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J4")
+        (pin "25")
+        (pintype "PASSIVE"))
+      (node
+        (ref "R6")
+        (pin "1")
+        (pintype "PASSIVE")))
+    (net
+      (code 8)
+      (name "PASS_11")
+      (class "Default")
+      (node
+        (ref "J3")
+        (pin "11")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J4")
+        (pin "11")
+        (pintype "PASSIVE")))
+    (net
+      (code 9)
+      (name "PASS_12")
+      (class "Default")
+      (node
+        (ref "J3")
+        (pin "12")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J4")
+        (pin "12")
+        (pintype "PASSIVE")))
+    (net
+      (code 10)
+      (name "PASS_2")
+      (class "Default")
+      (node
+        (ref "J3")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J4")
+        (pin "2")
+        (pintype "PASSIVE")))
+    (net
+      (code 11)
+      (name "PASS_23")
+      (class "Default")
+      (node
+        (ref "J3")
+        (pin "23")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J4")
+        (pin "23")
+        (pintype "PASSIVE")))
+    (net
+      (code 12)
+      (name "PASS_24")
+      (class "Default")
+      (node
+        (ref "J3")
+        (pin "24")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J4")
+        (pin "24")
+        (pintype "PASSIVE")))
+    (net
+      (code 13)
+      (name "PASS_27")
+      (class "Default")
+      (node
+        (ref "J3")
+        (pin "27")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J4")
+        (pin "27")
+        (pintype "PASSIVE")))
+    (net
+      (code 14)
+      (name "PASS_28")
+      (class "Default")
+      (node
+        (ref "J3")
+        (pin "28")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J4")
+        (pin "28")
+        (pintype "PASSIVE")))
+    (net
+      (code 15)
+      (name "PASS_29")
+      (class "Default")
+      (node
+        (ref "J3")
+        (pin "29")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J4")
+        (pin "29")
+        (pintype "PASSIVE")))
+    (net
+      (code 16)
+      (name "PASS_30")
+      (class "Default")
+      (node
+        (ref "J3")
+        (pin "30")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J4")
+        (pin "30")
+        (pintype "PASSIVE")))
+    (net
+      (code 17)
+      (name "PASS_31")
+      (class "Default")
+      (node
+        (ref "J3")
+        (pin "31")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J4")
+        (pin "31")
+        (pintype "PASSIVE")))
+    (net
+      (code 18)
+      (name "PASS_32")
+      (class "Default")
+      (node
+        (ref "J3")
+        (pin "32")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J4")
+        (pin "32")
+        (pintype "PASSIVE")))
+    (net
+      (code 19)
+      (name "PASS_4")
+      (class "Default")
+      (node
+        (ref "J3")
+        (pin "4")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J4")
+        (pin "4")
+        (pintype "PASSIVE")))
+    (net
+      (code 20)
+      (name "Q1_D")
+      (class "Default")
+      (node
+        (ref "Q1")
+        (pin "3")
+        (pintype "PASSIVE"))
+      (node
+        (ref "R7")
+        (pin "2")
+        (pintype "PASSIVE")))
+    (net
+      (code 21)
+      (name "Q1_G")
+      (class "Default")
+      (node
+        (ref "D7")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "Q1")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "R6")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "R8")
+        (pin "1")
+        (pintype "PASSIVE")))
+    (net
+      (code 22)
+      (name "RADAR_N")
+      (class "Default")
+      (node
+        (ref "D8")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J1")
+        (pin "A10")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J3")
+        (pin "21")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J4")
+        (pin "21")
+        (pintype "PASSIVE")))
+    (net
+      (code 23)
+      (name "RADAR_P")
+      (class "Default")
+      (node
+        (ref "D8")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J1")
+        (pin "A11")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J3")
+        (pin "22")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J4")
+        (pin "22")
+        (pintype "PASSIVE")))
+    (net
+      (code 24)
+      (name "SBU1")
+      (class "Default")
+      (node
+        (ref "J1")
+        (pin "A8")
+        (pintype "PASSIVE"))
+      (node
+        (ref "R2")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U1")
+        (pin "6")
+        (pintype "INPUT"))
+      (node
+        (ref "U2")
+        (pin "6")
+        (pintype "INPUT")))
+    (net
+      (code 25)
+      (name "SBU1_MID")
+      (class "Default")
+      (node
+        (ref "R2")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "R3")
+        (pin "1")
+        (pintype "PASSIVE")))
+    (net
+      (code 26)
+      (name "SBU2")
+      (class "Default")
+      (node
+        (ref "J1")
+        (pin "B8")
+        (pintype "PASSIVE"))
+      (node
+        (ref "R7")
+        (pin "1")
+        (pintype "PASSIVE")))
+    (net
+      (code 27)
+      (name "U1_NO")
+      (class "Default")
+      (node
+        (ref "R4")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U1")
+        (pin "8")
+        (pintype "PASSIVE")))
+    (net
+      (code 28)
+      (name "U2_NO")
+      (class "Default")
+      (node
+        (ref "R5")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U2")
+        (pin "8")
+        (pintype "PASSIVE")))
+    (net
+      (code 29)
+      (name "VCU_N")
+      (class "Default")
+      (node
+        (ref "D3")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J3")
+        (pin "19")
+        (pintype "PASSIVE"))
+      (node
+        (ref "K1")
+        (pin "4")
+        (pintype "PASSIVE")))
+    (net
+      (code 30)
+      (name "VCU_N_C")
+      (class "Default")
+      (node
+        (ref "J1")
+        (pin "A3")
+        (pintype "PASSIVE"))
+      (node
+        (ref "K1")
+        (pin "8")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U2")
+        (pin "1")
+        (pintype "PASSIVE")))
+    (net
+      (code 31)
+      (name "VCU_P")
+      (class "Default")
+      (node
+        (ref "D3")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J3")
+        (pin "20")
+        (pintype "PASSIVE"))
+      (node
+        (ref "K1")
+        (pin "13")
+        (pintype "PASSIVE")))
+    (net
+      (code 32)
+      (name "VCU_P_C")
+      (class "Default")
+      (node
+        (ref "J1")
+        (pin "A2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "K1")
+        (pin "9")
+        (pintype "PASSIVE"))
+      (node
+        (ref "R5")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U1")
+        (pin "2")
+        (pintype "PASSIVE")))
+    (net
+      (code 33)
+      (name "VIN")
+      (class "Default")
+      (node
+        (ref "CR1")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "D4")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "D5")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "D9")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J1")
+        (pin "A4")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J1")
+        (pin "A9")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J1")
+        (pin "B4")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J1")
+        (pin "B9")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J2")
+        (pin "4")
+        (pintype "PASSIVE"))
+      (node
+        (ref "K1")
+        (pin "16")
+        (pintype "PASSIVE"))
+      (node
+        (ref "R1")
+        (pin "1")
+        (pintype "PASSIVE")))
+    (net
+      (code 34)
+      (name "VSW")
+      (class "Default")
+      (node
+        (ref "C1")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "C2")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "D6")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "R1")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U1")
+        (pin "4")
+        (pintype "POWER-IN"))
+      (node
+        (ref "U1")
+        (pin "5")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U2")
+        (pin "4")
+        (pintype "POWER-IN"))
+      (node
+        (ref "U2")
+        (pin "5")
+        (pintype "PASSIVE")))))

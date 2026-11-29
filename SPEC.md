@@ -169,6 +169,16 @@ VRWM 24 V, Cd 11 pF typ / 17 pF max per line. OK.
 | J2 | 212528-0400 | C5354889 | Ext | **20** |
 | R2–R4 | ESR03EZPJ121 (0603) | C2846664 | Ext | 67786 |
 | R6–R8 | ESR03EZPJ102 (0603) | C253329 | Ext | 156463 |
+| R1 (P5) | ESR03EZPJ102 | C253329 | Ext | same line as R6–R8 |
+| R5 (P7) | ESR03EZPJ121 | C2846664 | Ext | same line as R2–R4 |
+| D4, D5 (P3) | SS210 (100 V 2 A, SMA) | C14996 | Basic | 790570 |
+| D6 (P5) | BZT52C16 (15.3–17.1 V) | C2105 | Ext | 1652 |
+| D7 (P4) | BZT52C5V6 | C2119 | Ext | 28861 |
+| C1, C2 (P6) | CC0603KRX7R9BB104 100 nF 50 V | C14663 | Basic | 43475251 |
+
+P3 uses SS210 in place of comma's STPS2H100ZFY. Both are 100 V / 2 A Schottkys;
+JLC had 4 genuine STPS2H100ZFY in stock. P5's 1 kΩ drops < 0.1 V at the
+DG419LE's ≤ 10 µA static supply current (Vishay 76432 p3).
 
 **O5 decided:** J3/J4 stock covers one board, so they will come through JLC
 global sourcing. SBU1's 240 Ω at 5 V
@@ -205,7 +215,7 @@ fail.
 
 0. Scope: done (`port/BRIEF.md` §6).
 1. Facts: this file. Libraries extracted (DRC 32→12, ERC 83→10).
-2. Schematic as SKiDL code, with checks.
+2. Schematic as SKiDL code, with checks: done (`board/`, `./board/check.sh`, 33 tests).
 3. Layout as code, with checks and fab outputs.
 4. Enclosure.
 5. Order docs and bring-up.
