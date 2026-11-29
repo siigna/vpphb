@@ -43,10 +43,18 @@ PARTS = {
                "120", "C2846664", "ESR03EZPJ121", "Rohm", "extended", 67786),
     "R_1k": P("My_Components", "ESR03EZPJ102", "My_Components:Rohm ESR03EZPJ102",
               "1k", "C253329", "ESR03EZPJ102", "Rohm", "extended", 156463),
-    # added (SPEC.md P4-P6)
-    # 15.3-17.1 V: above the 14.4 V running rail, below DG419LE's 18 V abs max (Vishay 76432 p2)
-    "Z_16V": P("Device", "D_Zener", "Diode_SMD:D_SOD-123",
-               "BZT52C16", "C2105", "BZT52C16", "CJ", "extended", 1652),
+    # added (SPEC.md P4-P6, P12-P15)
+    # 12.4-14.1 V (SPEC.md P15): the 16 V part's 17.1 V max plus its dynamic
+    # resistance and drift reached DG419LE's 18 V abs max (Vishay 76432 p2)
+    "Z_13V": P("Device", "D_Zener", "Diode_SMD:D_SOD-123",
+               "BZT52C13", "C21570", "BZT52C13", "CJ", "extended", 6208),
+    # SPEC.md P12/P14: coil and switch-input gating; VGS +-20 V, VGS(th) <= 2.5 V
+    "NMOS_2N7002": P("Transistor_FET", "2N7002", "Package_TO_SOT_SMD:SOT-23",
+                     "2N7002", "C8545", "2N7002", "CJ", "basic", 5594113),
+    "R_47k": P("Device", "R", "Resistor_SMD:R_0603_1608Metric",
+               "47k", "C25819", "0603WAF4702T5E", "UNI-ROYAL", "basic", 4465217),
+    "R_10k": P("Device", "R", "Resistor_SMD:R_0603_1608Metric",
+               "10k", "C25804", "0603WAF1002T5E", "UNI-ROYAL", "basic", 38740498),
     # 5.2-6.0 V: keeps Q1's gate inside DMN3200U's +-8 V VGS (DS31188 p2)
     "Z_5V6": P("Device", "D_Zener", "Diode_SMD:D_SOD-123",
                "BZT52C5V6", "C2119", "BZT52C5V6", "CJ", "extended", 28861),

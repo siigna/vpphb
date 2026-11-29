@@ -35,10 +35,13 @@ class Mutations(unittest.TestCase):
         cls.base = Netlist.load(NET)
         cls.rows = bom.read_bom(BOM)
 
-    def bites(self, check, mutate):
+    def bites(self, check, mutate, why=None):
         nl = self.base.copy()
         mutate(nl)
-        self.assertTrue(check(nl), f"{check.__name__} did not catch the mutation")
+        fails = check(nl)
+        self.assertTrue(fails, f"{check.__name__} did not catch the mutation")
+        if why:  # caught for the intended reason
+            self.assertTrue(any(why in m for m in fails), f"{check.__name__} failed, but not for {why!r}: {fails}")
 
     def test_baseline_passes(self):
         for name, fails in safety.run(self.base).items():
@@ -46,6 +49,8 @@ class Mutations(unittest.TestCase):
         self.assertEqual(equivalence.check_equivalence(self.base), [])
         self.assertEqual(bom.check_bom(self.base, self.rows), [])
         self.assertEqual(bom.check_footprints(self.base), [])
+        self.assertEqual(bom.check_parts(self.base), [])
+        self.assertEqual(bom.check_footprint_geometry(self.base), [])
 
     # bypass
     def test_relay_nc_no_swapped(self):
@@ -80,7 +85,51 @@ class Mutations(unittest.TestCase):
         self.bites(safety.check_rejoin, lambda nl: swap(nl, ("U1", "2"), ("U1", "8")))
 
     def test_switch_in_off_sbu1(self):
-        self.bites(safety.check_rejoin, lambda nl: nl.move("U2", "6", nl.net_of("J2", "4")))
+        self.bites(safety.check_in_gating, lambda nl: nl.move("U2", "6", nl.net_of("J2", "4")), "different nets")
+
+    # coil gating (P12), +15 loading (P13)
+    def test_series_diode_bypassed(self):
+        self.bites(safety.check_coil_supply, lambda nl: nl.move("K1", "16", nl.net_of("J3", "25")), "directly")
+
+    def test_flyback_across_ign(self):
+        self.bites(safety.check_coil_supply, lambda nl: nl.move("CR1", "1", nl.net_of("J3", "25")), "CR1")
+
+    def test_coil_gate_on_ign(self):
+        self.bites(safety.check_coil_supply, lambda nl: nl.move("R9", "1", nl.net_of("J3", "25")), "gate")
+
+    def test_coil_gate_pulldown_gone(self):
+        self.bites(safety.check_coil_supply, lambda nl: nl.move("R10", "2", None), "gate")
+
+    def test_coil_low_side_on_gnd(self):
+        self.bites(safety.check_coil_supply, lambda nl: nl.move("K1", "1", nl.net_of("J2", "3")), "coil-")
+
+    def test_ign_divider_back_to_1k(self):
+        def m(nl):
+            nl.comps["R6"]["value"] = "1k"
+        self.bites(safety.check_coil_supply, m, "loads +15")
+
+    def test_gate_divider_over_half(self):
+        def m(nl):
+            nl.comps["R10"]["value"] = "100k"  # 8.2 V at 12 V, 17.7 V at the 26 V clamp
+        self.bites(safety.check_coil_supply, m, "gate")
+
+    # switch-input gating (P14)
+    def test_in_straight_on_sbu1(self):
+        def m(nl):
+            for r, p in list(nl.nodes("U1", "6")):
+                nl.move(r, p, nl.net_of("J1", "A8"))
+        self.bites(safety.check_in_gating, m, "directly")
+
+    def test_in_hold_fet_gone(self):
+        self.bites(safety.check_in_gating, lambda nl: nl.move("Q3", "3", None), "holds")
+
+    def test_release_fet_from_vin(self):
+        self.bites(safety.check_in_gating, lambda nl: nl.move("Q4", "1", nl.net_of("J2", "4")), "+15")
+
+    def test_vsw_zener_back_to_16v(self):
+        def m(nl):
+            nl.comps["D6"]["fields"]["MPN"] = "BZT52C16"
+        self.bites(safety.check_protection, m, "13 V")
 
     def test_sbu1_floating(self):
         self.bites(safety.check_rejoin, lambda nl: nl.move("R3", "2", None))
@@ -174,6 +223,45 @@ class Mutations(unittest.TestCase):
     def test_footprint_pad_missing(self):
         self.bites(bom.check_footprints, lambda nl: nl.move("J1", "S9", nl.net_of("J2", "3")))
 
+    # exact parts, footprint geometry (checks review, 2026-11-29)
+    def test_r1_shorted(self):
+        def m(nl):
+            nl.comps["R1"]["fields"]["MPN"] = "0603WAF0000T5E"  # 0 ohm: undoes P5
+        self.bites(bom.check_parts, m, "R1")
+
+    def test_relay_coil_variant(self):
+        def m(nl):
+            nl.comps["K1"]["fields"]["MPN"] = "G5V-2-H1 DC5"
+        self.bites(bom.check_parts, m, "K1")
+
+    def test_relay_footprint_pads_swapped(self):
+        import shutil
+        import tempfile
+        src = bom.footprint_file(self.base.comps["K1"]["footprint"])
+        d = tempfile.mkdtemp()
+        dst = os.path.join(d, os.path.basename(src))
+        with open(src) as fh:
+            t = fh.read()
+        t = t.replace('(pad "9"', '(pad "TMP"').replace('(pad "11"', '(pad "9"').replace('(pad "TMP"', '(pad "11"')
+        with open(dst, "w") as fh:
+            fh.write(t)
+        real = bom.footprint_file
+        bom.footprint_file = lambda fp: dst if fp == self.base.comps["K1"]["footprint"] else real(fp)
+        try:
+            self.assertTrue(any("K1" in m for m in bom.check_footprint_geometry(self.base)))
+        finally:
+            bom.footprint_file = real
+            shutil.rmtree(d)
+
+    def test_vbus_pin_off_vin(self):
+        self.bites(safety.check_comma_link, lambda nl: nl.move("J1", "B4", None), "J1.B4")
+
+    def test_esd_off_its_pair(self):
+        self.bites(safety.check_comma_link, lambda nl: nl.move("D2", "1", nl.net_of("J3", "22")), "D2")
+
+    def test_q1_gate_not_from_ign(self):
+        self.bites(safety.check_comma_link, lambda nl: nl.move("R6", "1", nl.net_of("J2", "4")), "Q1")
+
     # old design: fails where SPEC.md's changes fix it, passes where it was right
     def test_upstream(self):
         if not UPSTREAM_NET:
@@ -184,7 +272,7 @@ class Mutations(unittest.TestCase):
         res = safety.run(nl)
         for name in ("check_bypass", "check_no_bridge", "check_rejoin", "check_passthrough"):
             self.assertEqual(res[name], [], name)
-        for name in ("check_coil_supply", "check_termination", "check_protection", "check_comma_link"):
+        for name in ("check_coil_supply", "check_in_gating", "check_termination", "check_protection", "check_comma_link"):
             self.assertTrue(res[name], f"{name} passed on upstream, which lacks its fix")
 
 

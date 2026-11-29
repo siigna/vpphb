@@ -162,6 +162,36 @@
       (component_classes)
       (tstamps "730dc923-5f42-5190-a58b-2dbed3a5d5b0"))
     (comp
+      (ref "D10")
+      (value "1N4148W-7-F")
+      (description "")
+      (footprint "Footprints:SOD123_DIO")
+      (fields
+        (field
+          (name "LCSC") "C83528")
+        (field
+          (name "MPN") "1N4148W-7-F")
+        (field
+          (name "Manufacturer") "Diodes Inc")
+        (field
+          (name "JLC") "extended")
+        (field
+          (name "Description"))
+        (field
+          (name "Footprint") "Footprints:SOD123_DIO")
+        (field
+          (name "Datasheet") "1N4148W-7-F")
+        (field
+          (name "SKiDL Tag") "D10"))
+      (libsource
+        (lib "2026-08-11_15-27-44")
+        (part "1N4148W-7-F"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "a5d6aaca-0c1e-5c1a-a6f5-4ed8fdedb877"))
+    (comp
       (ref "D2")
       (value "PESD1CAN")
       (description "CAN bus ESD protetion diode")
@@ -223,14 +253,14 @@
       (tstamps "a31abf81-24ee-5c50-91fe-d4cecac4e7dd"))
     (comp
       (ref "D6")
-      (value "BZT52C16")
+      (value "BZT52C13")
       (description "Zener diode")
       (footprint "Diode_SMD:D_SOD-123")
       (fields
         (field
-          (name "LCSC") "C2105")
+          (name "LCSC") "C21570")
         (field
-          (name "MPN") "BZT52C16")
+          (name "MPN") "BZT52C13")
         (field
           (name "Manufacturer") "CJ")
         (field
@@ -522,6 +552,96 @@
       (component_classes)
       (tstamps "9699dfdd-a6d3-59e3-8793-7f24db869fba"))
     (comp
+      (ref "Q2")
+      (value "2N7002")
+      (description "0.115A Id, 60V Vds, N-Channel MOSFET, SOT-23")
+      (footprint "Package_TO_SOT_SMD:SOT-23")
+      (fields
+        (field
+          (name "LCSC") "C8545")
+        (field
+          (name "MPN") "2N7002")
+        (field
+          (name "Manufacturer") "CJ")
+        (field
+          (name "JLC") "basic")
+        (field
+          (name "Description") "0.115A Id, 60V Vds, N-Channel MOSFET, SOT-23")
+        (field
+          (name "Footprint") "Package_TO_SOT_SMD:SOT-23")
+        (field
+          (name "Datasheet") "https://www.onsemi.com/pub/Collateral/NDS7002A-D.PDF")
+        (field
+          (name "SKiDL Tag") "Q2"))
+      (libsource
+        (lib "Transistor_FET")
+        (part "2N7002"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "7852643a-7934-5503-82c8-62f05e9bd38e"))
+    (comp
+      (ref "Q3")
+      (value "2N7002")
+      (description "0.115A Id, 60V Vds, N-Channel MOSFET, SOT-23")
+      (footprint "Package_TO_SOT_SMD:SOT-23")
+      (fields
+        (field
+          (name "LCSC") "C8545")
+        (field
+          (name "MPN") "2N7002")
+        (field
+          (name "Manufacturer") "CJ")
+        (field
+          (name "JLC") "basic")
+        (field
+          (name "Description") "0.115A Id, 60V Vds, N-Channel MOSFET, SOT-23")
+        (field
+          (name "Footprint") "Package_TO_SOT_SMD:SOT-23")
+        (field
+          (name "Datasheet") "https://www.onsemi.com/pub/Collateral/NDS7002A-D.PDF")
+        (field
+          (name "SKiDL Tag") "Q3"))
+      (libsource
+        (lib "Transistor_FET")
+        (part "2N7002"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "fc2a17e0-9b04-5028-8d2e-9de8184e1c9f"))
+    (comp
+      (ref "Q4")
+      (value "2N7002")
+      (description "0.115A Id, 60V Vds, N-Channel MOSFET, SOT-23")
+      (footprint "Package_TO_SOT_SMD:SOT-23")
+      (fields
+        (field
+          (name "LCSC") "C8545")
+        (field
+          (name "MPN") "2N7002")
+        (field
+          (name "Manufacturer") "CJ")
+        (field
+          (name "JLC") "basic")
+        (field
+          (name "Description") "0.115A Id, 60V Vds, N-Channel MOSFET, SOT-23")
+        (field
+          (name "Footprint") "Package_TO_SOT_SMD:SOT-23")
+        (field
+          (name "Datasheet") "https://www.onsemi.com/pub/Collateral/NDS7002A-D.PDF")
+        (field
+          (name "SKiDL Tag") "Q4"))
+      (libsource
+        (lib "Transistor_FET")
+        (part "2N7002"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "cc4e8343-4c03-5917-9689-4aee76b32c2b"))
+    (comp
       (ref "R1")
       (value "1k")
       (description "Rohm 1K 150V 250mw resistor, ESR series")
@@ -551,6 +671,126 @@
         (tstamps "/"))
       (component_classes)
       (tstamps "91628e47-8f83-5ba1-abed-4cb134d83eea"))
+    (comp
+      (ref "R10")
+      (value "47k")
+      (description "Resistor")
+      (footprint "Resistor_SMD:R_0603_1608Metric")
+      (fields
+        (field
+          (name "LCSC") "C25819")
+        (field
+          (name "MPN") "0603WAF4702T5E")
+        (field
+          (name "Manufacturer") "UNI-ROYAL")
+        (field
+          (name "JLC") "basic")
+        (field
+          (name "Description") "Resistor")
+        (field
+          (name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "R10"))
+      (libsource
+        (lib "Device")
+        (part "R"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "99b6d9e4-efbb-57f3-bc7c-dc7822d36beb"))
+    (comp
+      (ref "R11")
+      (value "10k")
+      (description "Resistor")
+      (footprint "Resistor_SMD:R_0603_1608Metric")
+      (fields
+        (field
+          (name "LCSC") "C25804")
+        (field
+          (name "MPN") "0603WAF1002T5E")
+        (field
+          (name "Manufacturer") "UNI-ROYAL")
+        (field
+          (name "JLC") "basic")
+        (field
+          (name "Description") "Resistor")
+        (field
+          (name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "R11"))
+      (libsource
+        (lib "Device")
+        (part "R"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "146f51db-bb3a-5131-afc8-7744106d2cfe"))
+    (comp
+      (ref "R12")
+      (value "47k")
+      (description "Resistor")
+      (footprint "Resistor_SMD:R_0603_1608Metric")
+      (fields
+        (field
+          (name "LCSC") "C25819")
+        (field
+          (name "MPN") "0603WAF4702T5E")
+        (field
+          (name "Manufacturer") "UNI-ROYAL")
+        (field
+          (name "JLC") "basic")
+        (field
+          (name "Description") "Resistor")
+        (field
+          (name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "R12"))
+      (libsource
+        (lib "Device")
+        (part "R"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "9f75750b-4097-5a2a-b9eb-5e3f319978ce"))
+    (comp
+      (ref "R13")
+      (value "47k")
+      (description "Resistor")
+      (footprint "Resistor_SMD:R_0603_1608Metric")
+      (fields
+        (field
+          (name "LCSC") "C25819")
+        (field
+          (name "MPN") "0603WAF4702T5E")
+        (field
+          (name "Manufacturer") "UNI-ROYAL")
+        (field
+          (name "JLC") "basic")
+        (field
+          (name "Description") "Resistor")
+        (field
+          (name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "R13"))
+      (libsource
+        (lib "Device")
+        (part "R"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "2e9cb324-63c9-5ad4-ba1a-b618f4020bea"))
     (comp
       (ref "R2")
       (value "120")
@@ -673,29 +913,29 @@
       (tstamps "29f79588-e279-5ce8-b215-982a9074cc1e"))
     (comp
       (ref "R6")
-      (value "1k")
-      (description "Rohm 1K 150V 250mw resistor, ESR series")
-      (footprint "My_Components:Rohm ESR03EZPJ102")
+      (value "47k")
+      (description "Resistor")
+      (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
-          (name "LCSC") "C253329")
+          (name "LCSC") "C25819")
         (field
-          (name "MPN") "ESR03EZPJ102")
+          (name "MPN") "0603WAF4702T5E")
         (field
-          (name "Manufacturer") "Rohm")
+          (name "Manufacturer") "UNI-ROYAL")
         (field
-          (name "JLC") "extended")
+          (name "JLC") "basic")
         (field
-          (name "Description") "Rohm 1K 150V 250mw resistor, ESR series")
+          (name "Description") "Resistor")
         (field
-          (name "Footprint") "My_Components:Rohm ESR03EZPJ102")
+          (name "Footprint") "Resistor_SMD:R_0603_1608Metric")
         (field
-          (name "Datasheet") "kicad-embed://Rohm ESR series resistors.pdf")
+          (name "Datasheet"))
         (field
           (name "SKiDL Tag") "R6"))
       (libsource
-        (lib "My_Components")
-        (part "ESR03EZPJ102"))
+        (lib "Device")
+        (part "R"))
       (sheetpath
         (names "/")
         (tstamps "/"))
@@ -733,34 +973,64 @@
       (tstamps "45fbc468-780f-56f4-b6ba-53310b6a0e74"))
     (comp
       (ref "R8")
-      (value "1k")
-      (description "Rohm 1K 150V 250mw resistor, ESR series")
-      (footprint "My_Components:Rohm ESR03EZPJ102")
+      (value "47k")
+      (description "Resistor")
+      (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
-          (name "LCSC") "C253329")
+          (name "LCSC") "C25819")
         (field
-          (name "MPN") "ESR03EZPJ102")
+          (name "MPN") "0603WAF4702T5E")
         (field
-          (name "Manufacturer") "Rohm")
+          (name "Manufacturer") "UNI-ROYAL")
         (field
-          (name "JLC") "extended")
+          (name "JLC") "basic")
         (field
-          (name "Description") "Rohm 1K 150V 250mw resistor, ESR series")
+          (name "Description") "Resistor")
         (field
-          (name "Footprint") "My_Components:Rohm ESR03EZPJ102")
+          (name "Footprint") "Resistor_SMD:R_0603_1608Metric")
         (field
-          (name "Datasheet") "kicad-embed://Rohm ESR series resistors.pdf")
+          (name "Datasheet"))
         (field
           (name "SKiDL Tag") "R8"))
       (libsource
-        (lib "My_Components")
-        (part "ESR03EZPJ102"))
+        (lib "Device")
+        (part "R"))
       (sheetpath
         (names "/")
         (tstamps "/"))
       (component_classes)
       (tstamps "d4602b99-fd19-5b52-9a62-e3fbb9d2ed0c"))
+    (comp
+      (ref "R9")
+      (value "47k")
+      (description "Resistor")
+      (footprint "Resistor_SMD:R_0603_1608Metric")
+      (fields
+        (field
+          (name "LCSC") "C25819")
+        (field
+          (name "MPN") "0603WAF4702T5E")
+        (field
+          (name "Manufacturer") "UNI-ROYAL")
+        (field
+          (name "JLC") "basic")
+        (field
+          (name "Description") "Resistor")
+        (field
+          (name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "R9"))
+      (libsource
+        (lib "Device")
+        (part "R"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "abe8364b-5ed9-593a-a990-c9655e96dd67"))
     (comp
       (ref "U1")
       (value "DG419LEDY-T1-GE4")
@@ -876,6 +1146,38 @@
         (pintype "PASSIVE")))
     (net
       (code 3)
+      (name "COIL_N")
+      (class "Default")
+      (node
+        (ref "CR1")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "K1")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "Q2")
+        (pin "3")
+        (pintype "PASSIVE")))
+    (net
+      (code 4)
+      (name "COIL_P")
+      (class "Default")
+      (node
+        (ref "CR1")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "D10")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "K1")
+        (pin "16")
+        (pintype "PASSIVE")))
+    (net
+      (code 5)
       (name "COMMA_N")
       (class "Default")
       (node
@@ -891,7 +1193,7 @@
         (pin "1")
         (pintype "PASSIVE")))
     (net
-      (code 4)
+      (code 6)
       (name "COMMA_P")
       (class "Default")
       (node
@@ -907,7 +1209,7 @@
         (pin "2")
         (pintype "PASSIVE")))
     (net
-      (code 5)
+      (code 7)
       (name "GND")
       (class "Default")
       (node
@@ -916,10 +1218,6 @@
         (pintype "PASSIVE"))
       (node
         (ref "C2")
-        (pin "2")
-        (pintype "PASSIVE"))
-      (node
-        (ref "CR1")
         (pin "2")
         (pintype "PASSIVE"))
       (node
@@ -987,11 +1285,27 @@
         (pin "3")
         (pintype "PASSIVE"))
       (node
-        (ref "K1")
-        (pin "1")
+        (ref "Q1")
+        (pin "2")
         (pintype "PASSIVE"))
       (node
-        (ref "Q1")
+        (ref "Q2")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "Q3")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "Q4")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "R10")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "R13")
         (pin "2")
         (pintype "PASSIVE"))
       (node
@@ -1019,12 +1333,12 @@
         (pin "7")
         (pintype "POWER-IN")))
     (net
-      (code 6)
+      (code 8)
       (name "IGN")
       (class "Default")
       (node
-        (ref "CR1")
-        (pin "1")
+        (ref "D10")
+        (pin "2")
         (pintype "PASSIVE"))
       (node
         (ref "J3")
@@ -1035,15 +1349,11 @@
         (pin "25")
         (pintype "PASSIVE"))
       (node
-        (ref "K1")
-        (pin "16")
-        (pintype "PASSIVE"))
-      (node
         (ref "R6")
         (pin "1")
         (pintype "PASSIVE")))
     (net
-      (code 7)
+      (code 9)
       (name "PASS_11")
       (class "Default")
       (node
@@ -1055,7 +1365,7 @@
         (pin "11")
         (pintype "PASSIVE")))
     (net
-      (code 8)
+      (code 10)
       (name "PASS_12")
       (class "Default")
       (node
@@ -1067,7 +1377,7 @@
         (pin "12")
         (pintype "PASSIVE")))
     (net
-      (code 9)
+      (code 11)
       (name "PASS_13")
       (class "Default")
       (node
@@ -1079,7 +1389,7 @@
         (pin "13")
         (pintype "PASSIVE")))
     (net
-      (code 10)
+      (code 12)
       (name "PASS_2")
       (class "Default")
       (node
@@ -1091,7 +1401,7 @@
         (pin "2")
         (pintype "PASSIVE")))
     (net
-      (code 11)
+      (code 13)
       (name "PASS_23")
       (class "Default")
       (node
@@ -1103,7 +1413,7 @@
         (pin "23")
         (pintype "PASSIVE")))
     (net
-      (code 12)
+      (code 14)
       (name "PASS_24")
       (class "Default")
       (node
@@ -1115,7 +1425,7 @@
         (pin "24")
         (pintype "PASSIVE")))
     (net
-      (code 13)
+      (code 15)
       (name "PASS_26")
       (class "Default")
       (node
@@ -1127,7 +1437,7 @@
         (pin "26")
         (pintype "PASSIVE")))
     (net
-      (code 14)
+      (code 16)
       (name "PASS_27")
       (class "Default")
       (node
@@ -1139,7 +1449,7 @@
         (pin "27")
         (pintype "PASSIVE")))
     (net
-      (code 15)
+      (code 17)
       (name "PASS_28")
       (class "Default")
       (node
@@ -1151,7 +1461,7 @@
         (pin "28")
         (pintype "PASSIVE")))
     (net
-      (code 16)
+      (code 18)
       (name "PASS_29")
       (class "Default")
       (node
@@ -1163,7 +1473,7 @@
         (pin "29")
         (pintype "PASSIVE")))
     (net
-      (code 17)
+      (code 19)
       (name "PASS_30")
       (class "Default")
       (node
@@ -1175,7 +1485,7 @@
         (pin "30")
         (pintype "PASSIVE")))
     (net
-      (code 18)
+      (code 20)
       (name "PASS_31")
       (class "Default")
       (node
@@ -1187,7 +1497,7 @@
         (pin "31")
         (pintype "PASSIVE")))
     (net
-      (code 19)
+      (code 21)
       (name "PASS_32")
       (class "Default")
       (node
@@ -1199,7 +1509,7 @@
         (pin "32")
         (pintype "PASSIVE")))
     (net
-      (code 20)
+      (code 22)
       (name "PASS_4")
       (class "Default")
       (node
@@ -1211,7 +1521,7 @@
         (pin "4")
         (pintype "PASSIVE")))
     (net
-      (code 21)
+      (code 23)
       (name "Q1_D")
       (class "Default")
       (node
@@ -1223,7 +1533,7 @@
         (pin "2")
         (pintype "PASSIVE")))
     (net
-      (code 22)
+      (code 24)
       (name "Q1_G")
       (class "Default")
       (node
@@ -1235,6 +1545,10 @@
         (pin "1")
         (pintype "PASSIVE"))
       (node
+        (ref "Q4")
+        (pin "1")
+        (pintype "INPUT"))
+      (node
         (ref "R6")
         (pin "2")
         (pintype "PASSIVE"))
@@ -1243,7 +1557,43 @@
         (pin "1")
         (pintype "PASSIVE")))
     (net
-      (code 23)
+      (code 25)
+      (name "Q2_G")
+      (class "Default")
+      (node
+        (ref "Q2")
+        (pin "1")
+        (pintype "INPUT"))
+      (node
+        (ref "R10")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "R9")
+        (pin "2")
+        (pintype "PASSIVE")))
+    (net
+      (code 26)
+      (name "Q3_G")
+      (class "Default")
+      (node
+        (ref "Q3")
+        (pin "1")
+        (pintype "INPUT"))
+      (node
+        (ref "Q4")
+        (pin "3")
+        (pintype "PASSIVE"))
+      (node
+        (ref "R12")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "R13")
+        (pin "1")
+        (pintype "PASSIVE")))
+    (net
+      (code 27)
       (name "RADAR_N")
       (class "Default")
       (node
@@ -1263,7 +1613,7 @@
         (pin "21")
         (pintype "PASSIVE")))
     (net
-      (code 24)
+      (code 28)
       (name "RADAR_P")
       (class "Default")
       (node
@@ -1283,7 +1633,7 @@
         (pin "22")
         (pintype "PASSIVE")))
     (net
-      (code 25)
+      (code 29)
       (name "SBU1")
       (class "Default")
       (node
@@ -1291,19 +1641,15 @@
         (pin "A8")
         (pintype "PASSIVE"))
       (node
-        (ref "R2")
+        (ref "R11")
         (pin "1")
         (pintype "PASSIVE"))
       (node
-        (ref "U1")
-        (pin "6")
-        (pintype "INPUT"))
-      (node
-        (ref "U2")
-        (pin "6")
-        (pintype "INPUT")))
+        (ref "R2")
+        (pin "1")
+        (pintype "PASSIVE")))
     (net
-      (code 26)
+      (code 30)
       (name "SBU1_MID")
       (class "Default")
       (node
@@ -1315,7 +1661,7 @@
         (pin "1")
         (pintype "PASSIVE")))
     (net
-      (code 27)
+      (code 31)
       (name "SBU2")
       (class "Default")
       (node
@@ -1327,7 +1673,27 @@
         (pin "1")
         (pintype "PASSIVE")))
     (net
-      (code 28)
+      (code 32)
+      (name "SW_IN")
+      (class "Default")
+      (node
+        (ref "Q3")
+        (pin "3")
+        (pintype "PASSIVE"))
+      (node
+        (ref "R11")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U1")
+        (pin "6")
+        (pintype "INPUT"))
+      (node
+        (ref "U2")
+        (pin "6")
+        (pintype "INPUT")))
+    (net
+      (code 33)
       (name "U1_NO")
       (class "Default")
       (node
@@ -1339,7 +1705,7 @@
         (pin "8")
         (pintype "PASSIVE")))
     (net
-      (code 29)
+      (code 34)
       (name "U2_NO")
       (class "Default")
       (node
@@ -1351,7 +1717,7 @@
         (pin "8")
         (pintype "PASSIVE")))
     (net
-      (code 30)
+      (code 35)
       (name "VCU_N")
       (class "Default")
       (node
@@ -1367,7 +1733,7 @@
         (pin "4")
         (pintype "PASSIVE")))
     (net
-      (code 31)
+      (code 36)
       (name "VCU_N_C")
       (class "Default")
       (node
@@ -1383,7 +1749,7 @@
         (pin "1")
         (pintype "PASSIVE")))
     (net
-      (code 32)
+      (code 37)
       (name "VCU_P")
       (class "Default")
       (node
@@ -1399,7 +1765,7 @@
         (pin "13")
         (pintype "PASSIVE")))
     (net
-      (code 33)
+      (code 38)
       (name "VCU_P_C")
       (class "Default")
       (node
@@ -1419,7 +1785,7 @@
         (pin "2")
         (pintype "PASSIVE")))
     (net
-      (code 34)
+      (code 39)
       (name "VIN")
       (class "Default")
       (node
@@ -1449,9 +1815,17 @@
       (node
         (ref "R1")
         (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "R12")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "R9")
+        (pin "1")
         (pintype "PASSIVE")))
     (net
-      (code 35)
+      (code 40)
       (name "VSW")
       (class "Default")
       (node

@@ -23,6 +23,8 @@ def make():
         "VCU_P", "VCU_N", "CAMERA_P", "CAMERA_N", "VCU_P_C", "VCU_N_C",
         "RADAR_P", "RADAR_N", "COMMA_P", "COMMA_N",
         "SBU1", "SBU2", "SBU1_MID", "Q1_G", "Q1_D", "U1_NO", "U2_NO",
+        # coil gating (P12) and switch-input gating (P14)
+        "COIL_P", "COIL_N", "Q2_G", "SW_IN", "Q3_G",
     ]
     for name in names:
         setattr(n, name, Net(name))

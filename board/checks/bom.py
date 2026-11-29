@@ -11,6 +11,7 @@ Footprints: every footprint exists (KiCad library or the project libraries in
 """
 
 import csv
+import math
 import os
 import re
 import sys
@@ -63,6 +64,89 @@ def check_bom(nl, rows):
     return f
 
 
+# Every part, exactly, as SPEC.md's BOM table says (written from it, not from
+# schematic/parts.py): catches a value or variant swap that prefix checks pass.
+EXPECTED = {
+    "U1": "DG419LEDY-T1-GE4", "U2": "DG419LEDY-T1-GE4", "Q1": "DMN3200U-7",
+    "Q2": "2N7002", "Q3": "2N7002", "Q4": "2N7002",
+    "D9": "SMAJ16A", "K1": "G5V-2-H1 DC12", "CR1": "1N4148W-7-F", "D10": "1N4148W-7-F",
+    "D1": "PESD1CAN,215", "D2": "PESD1CAN,215", "D3": "PESD1CAN,215", "D8": "PESD1CAN,215",
+    "D6": "BZT52C13", "D7": "BZT52C5V6", "C1": "CC0603KRX7R9BB104", "C2": "CC0603KRX7R9BB104",
+    "J1": "DX07S024XJ1R1100", "J2": "2125280400", "J3": "MX34032NF4", "J4": "MX34032NF4",
+    "R1": "ESR03EZPJ102", "R7": "ESR03EZPJ102",
+    "R2": "ESR03EZPJ121", "R3": "ESR03EZPJ121", "R4": "ESR03EZPJ121", "R5": "ESR03EZPJ121",
+    "R6": "0603WAF4702T5E", "R8": "0603WAF4702T5E", "R9": "0603WAF4702T5E", "R10": "0603WAF4702T5E",
+    "R12": "0603WAF4702T5E", "R13": "0603WAF4702T5E", "R11": "0603WAF1002T5E",
+}
+
+
+def check_parts(nl):
+    f = []
+    for ref in sorted(set(EXPECTED) | set(nl.comps)):
+        got = nl.comps.get(ref, {}).get("fields", {}).get("MPN")
+        if got != EXPECTED.get(ref):
+            f.append(f"{ref}: MPN {got}, SPEC says {EXPECTED.get(ref)}")
+    return f
+
+
+def pads_of(fp):
+    """{pad number: (x, y)} from a .kicad_mod (footprint frame, mm)."""
+    with open(footprint_file(fp)) as fh:
+        t = fh.read()
+    return {m.group(1): (float(m.group(2)), float(m.group(3)))
+            for m in re.finditer(r'\(pad\s+"([^"]+)"[^(]*\(at\s+([-\d.]+)\s+([-\d.]+)', t)}
+
+
+def near(a, b, tol=0.02):
+    return abs(a - b) <= tol
+
+
+def check_footprint_geometry(nl):
+    """Pad numbers sit where the drawings put those pins, so datasheet pin
+    numbers (used by every safety check) are the physical pins:
+    - K1, Omron G5V-2 (K046-E1-06 p4): 7.62 mm between rows; pin n faces 17-n;
+      the row pitch is 2.54 mm between pins 1, 4, 6, 8 (7.62, 5.08, 5.08 mm);
+    - J3/J4, JAE SJ114407: pins 1-16 at 2.2 mm, pin 1 -> 16 = 33 mm; 17-32 a row
+      3.5 mm nearer the edge, 17 offset 1.1 mm past pin 1;
+    - U1/U2, SOIC-8: pins 1-4 one column at 1.27 mm, 5-8 the other, 8 facing 1."""
+    f = []
+    k = pads_of(nl.comps["K1"]["footprint"])
+    dist = lambda a, b: math.hypot(a[0] - b[0], a[1] - b[1])  # noqa: E731
+    row = [k[n] for n in ("1", "4", "6", "8")]
+    ux, uy = (row[-1][0] - row[0][0]), (row[-1][1] - row[0][1])  # the row's direction
+    L = math.hypot(ux, uy)
+    for p in row:  # pins 1, 4, 6, 8 on one line
+        if abs((p[0] - row[0][0]) * uy - (p[1] - row[0][1]) * ux) / L > 0.02:
+            f.append("K1 pins 1, 4, 6, 8 aren't in one row")
+            break
+    for n in ("1", "4", "6", "8"):
+        a, b = k[n], k[str(17 - int(n))]
+        across = abs((b[0] - a[0]) * ux + (b[1] - a[1]) * uy) / L  # along the row: should be 0
+        if not (near(dist(a, b), 7.62) and across < 0.02):
+            f.append(f"K1 pin {n} doesn't face pin {17 - int(n)} across 7.62 mm")
+    for a, b, d in (("1", "4", 7.62), ("4", "6", 5.08), ("6", "8", 5.08)):
+        if not near(dist(k[a], k[b]), d):
+            f.append(f"K1 pins {a}-{b} aren't {d} mm apart")
+    for ref in ("J3", "J4"):
+        j = pads_of(nl.comps[ref]["footprint"])
+        for n in range(1, 16):
+            if not (near(j[str(n)][1], j["1"][1]) and near(abs(j[str(n + 1)][0] - j[str(n)][0]), 2.2)):
+                f.append(f"{ref} pin {n + 1} isn't 2.2 mm along from pin {n}")
+        if not near(abs(j["16"][0] - j["1"][0]), 33.0):
+            f.append(f"{ref} pin 1 -> 16 isn't 33 mm")
+        if not (near(abs(j["17"][1] - j["1"][1]), 3.5) and near(abs(j["17"][0] - j["1"][0]), 1.1)
+                and (j["17"][0] - j["1"][0]) * (j["16"][0] - j["1"][0]) < 0):
+            f.append(f"{ref} pin 17 isn't 3.5 mm off pin 1's row, 1.1 mm past pin 1")
+    for ref in ("U1", "U2"):
+        u = pads_of(nl.comps[ref]["footprint"])
+        for a, b in (("1", "2"), ("2", "3"), ("3", "4"), ("8", "7"), ("7", "6"), ("6", "5")):
+            if not (near(u[a][0], u[b][0]) and near(abs(u[a][1] - u[b][1]), 1.27)):
+                f.append(f"{ref} pins {a}-{b} aren't 1.27 mm apart in one column")
+        if not near(u["1"][1], u["8"][1]) or near(u["1"][0], u["8"][0]):
+            f.append(f"{ref} pin 8 doesn't face pin 1")
+    return f
+
+
 def footprint_file(fp):
     lib, name = fp.split(":", 1)
     base = PROJECT_LIBS.get(lib) or os.path.join(os.environ.get("KICAD9_FOOTPRINT_DIR", ""), lib + ".pretty")
@@ -87,7 +171,8 @@ def check_footprints(nl):
 def main(net, bom):
     nl = Netlist.load(net)
     bad = 0
-    for name, fails in (("check_bom", check_bom(nl, read_bom(bom))), ("check_footprints", check_footprints(nl))):
+    for name, fails in (("check_bom", check_bom(nl, read_bom(bom))), ("check_footprints", check_footprints(nl)),
+                        ("check_parts", check_parts(nl)), ("check_footprint_geometry", check_footprint_geometry(nl))):
         print(("FAIL " if fails else "ok   ") + name)
         for msg in fails:
             print("     " + msg)
