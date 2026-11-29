@@ -1,0 +1,7 @@
+(sym_lib_table
+	(version 7)
+	(lib (name "My_Components")(type "KiCad")(uri "${KIPRJMOD}/My_Components.kicad_sym")(options "")(descr "Extracted from the upstream schematic"))
+	(lib (name "2026-08-07_12-56-36")(type "KiCad")(uri "${KIPRJMOD}/2026-08-07_12-56-36.kicad_sym")(options "")(descr "Extracted from the upstream schematic (G5V-2-H1)"))
+	(lib (name "2026-08-11_15-27-44")(type "KiCad")(uri "${KIPRJMOD}/2026-08-11_15-27-44.kicad_sym")(options "")(descr "Extracted from the upstream schematic (1N4148W)"))
+	(lib (name "power")(type "KiCad")(uri "${KICAD10_SYMBOL_DIR}/power.kicad_sym")(options "")(descr "Stock KiCad power symbols"))
+)

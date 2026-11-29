@@ -31,3 +31,10 @@ ERC: 83 violations
     Pins of type Unspecified and Passive are connected | Symbol K1 Pin 13 [13, Unspecified, Line]; Symbol J3 Pin 20 [20, Passive, Line]
     Pins of type Unspecified and Passive are connected | Symbol K1 Pin 11 [11, Unspecified, Line]; Symbol U1 Pin 1 [COM, Passive, Line]
     Pins of type Unspecified and Passive are connected | Symbol K1 Pin 9 [9, Unspecified, Line]; Symbol U1 Pin 2 [NC, Passive, Line]
+
+# After extracting the libraries (Phase 1), same tools and flags
+
+DRC: 12 violations, 0 unconnected (8 silk_edge_clearance, 4 holes_co_located)
+ERC: 10 violations (10 pin_to_pin on K1/CR1)
+Mutation: shrinking PESD1CAN pad 1 in My_Components.pretty -> 4 lib_footprint_mismatch (D1,D2,D3,D8);
+          moving a PESD1CAN pin in My_Components.kicad_sym -> 4 lib_symbol_mismatch (D1,D2,D3,D8).
