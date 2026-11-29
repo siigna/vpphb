@@ -18,7 +18,7 @@ from parts import part
 def build(n):
     k = part("RELAY", "K1")
     cr = part("D_1N4148W", "CR1")  # flyback, across the coil only: pin 1 = cathode
-    d10 = part("D_1N4148W", "D10")  # series, +15 -> coil (SPEC.md P12)
+    d10 = part("D_BAV21W", "D10")  # series, +15 -> coil (SPEC.md P12): 200 V reverse
     for pin in (*k.pins, *cr.pins, *d10.pins):  # upstream's symbols type these UNSPECIFIED; contacts, coil, diodes are passive
         pin.func = Pin.types.PASSIVE
     k[13] += n.VCU_P      # pole 1 COM
@@ -37,7 +37,7 @@ def build(n):
     k[1] += n.COIL_N
     cr[1] += n.COIL_P
     cr[2] += n.COIL_N
-    q2 = part("NMOS_2N7002", "Q2")
+    q2 = part("NMOS_BSS123", "Q2")  # 100 V: holds off +15 transients with J2 off
     q2["D"] += n.COIL_N
     q2["S"] += n.GND
     q2["G"] += n.Q2_G

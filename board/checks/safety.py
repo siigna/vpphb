@@ -55,7 +55,7 @@ def check_bypass(nl):
 
 def fets(nl):
     """2N7002 / DMN3200U refs (SOT-23, pin 1 G, 2 S, 3 D)."""
-    return [r for r, c in nl.comps.items() if c["fields"].get("MPN", "").startswith(("2N7002", "DMN3200U"))]
+    return [r for r, c in nl.comps.items() if c["fields"].get("MPN", "").startswith(("2N7002", "BSS123", "DMN3200U"))]
 
 
 def r_value(nl, ref):
@@ -239,11 +239,21 @@ def check_protection(nl):
     if not zs or not any(nl.comps[z]["fields"].get("MPN", "") == "BZT52C13" for z in zs):
         f.append("U1/U2 supply has no 13 V zener to GND (P15)")
     for q in fets(nl):
-        if nl.comps[q]["fields"].get("MPN", "").startswith("2N7002"):
+        if nl.comps[q]["fields"].get("MPN", "").startswith(("2N7002", "BSS123")):
             g = net(nl, (q, FET["G"]))
             if net(nl, VIN) in {a for _r, a, b in resistors(nl) if b == g} | {b for _r, a, b in resistors(nl) if a == g} \
                     and not gate_ok(nl, g):
                 f.append(f"{q}'s gate divider lets it see more than VIN/2 (VGS max 20 V, D9 clamps at 26 V)")
+    # the coil switch holds off +15 transients with J2 off: >= 100 V (review, datasheet check)
+    cn = ("K1", K1["COIL_B"])
+    for q in fets(nl):
+        if on(nl, (q, FET["D"]), cn) and not nl.comps[q]["fields"].get("MPN", "").startswith("BSS123"):
+            f.append(f"{q} switches the coil but isn't the 100 V BSS123 (positive +15 transients)")
+    # the coil's series diode takes negative +15 transients: >= 200 V working
+    for r, p in nl.nodes(*IGN_15):
+        if r.startswith("D") and p == A and on(nl, (r, K), ("K1", K1["COIL_A"])) and \
+                not nl.comps[r]["fields"].get("MPN", "").startswith("BAV21"):
+            f.append(f"{r} feeds the coil from +15 but isn't the 200 V BAV21W (negative +15 transients)")
     if not any(net(nl, (r, "1")) == net(nl, VIN) and net(nl, (r, "2")) == vsw or
                net(nl, (r, "2")) == net(nl, VIN) and net(nl, (r, "1")) == vsw for r, _, _ in resistors(nl)):
         f.append("U1/U2 supply is not fed from VIN through a resistor")

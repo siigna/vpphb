@@ -126,6 +126,16 @@ class Mutations(unittest.TestCase):
     def test_release_fet_from_vin(self):
         self.bites(safety.check_in_gating, lambda nl: nl.move("Q4", "1", nl.net_of("J2", "4")), "+15")
 
+    def test_coil_switch_back_to_60v(self):
+        def m(nl):
+            nl.comps["Q2"]["fields"]["MPN"] = "2N7002"
+        self.bites(safety.check_protection, m, "100 V")
+
+    def test_coil_diode_back_to_75v(self):
+        def m(nl):
+            nl.comps["D10"]["fields"]["MPN"] = "1N4148W"
+        self.bites(safety.check_protection, m, "200 V")
+
     def test_vsw_zener_back_to_16v(self):
         def m(nl):
             nl.comps["D6"]["fields"]["MPN"] = "BZT52C16"

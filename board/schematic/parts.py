@@ -53,6 +53,15 @@ PARTS = {
     # resistance and drift reached DG419LE's 18 V abs max (Vishay 76432 p2)
     "Z_13V": P("Device", "D_Zener", "Diode_SMD:D_SOD-123",
                "BZT52C13", "C21570", "BZT52C13", "CJ", "extended", 6208),
+    # D10, the series diode on the VCU's +15 (P12): 200 V working, for negative
+    # +15 transients (the 1N4148W is 75 V VR; datasheet check, 2026-11-29)
+    "D_BAV21W": P("2026-08-11_15-27-44", "1N4148W-7-F", "Footprints:SOD123_DIO",
+                  "BAV21W", "C21565", "BAV21W", "CJ", "extended", 83985),
+    # Q2, the coil's low-side switch (P12): 100 V, because on a positive +15
+    # transient with J2 off it holds off the full voltage (load dump 65-87 V
+    # unsuppressed; the 2N7002 is 60 V). VGS +-20 V, VGS(th) <= 2.8 V, RDS(on) 6 ohm
+    "NMOS_BSS123": P("Transistor_FET", "BSS123", "Package_TO_SOT_SMD:SOT-23",
+                     "BSS123,215", "C78962", "BSS123,215", "Nexperia", "extended", 182126),
     # SPEC.md P12/P14: coil and switch-input gating; VGS +-20 V, VGS(th) <= 2.5 V
     "NMOS_2N7002": P("Transistor_FET", "2N7002", "Package_TO_SOT_SMD:SOT-23",
                      "2N7002", "C8545", "2N7002", "CJ", "basic", 5594113),

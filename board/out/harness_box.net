@@ -163,18 +163,18 @@
       (tstamps "730dc923-5f42-5190-a58b-2dbed3a5d5b0"))
     (comp
       (ref "D10")
-      (value "1N4148W")
+      (value "BAV21W")
       (description "")
       (footprint "Footprints:SOD123_DIO")
       (fields
         (field
-          (name "LCSC") "C81598")
+          (name "LCSC") "C21565")
         (field
-          (name "MPN") "1N4148W")
+          (name "MPN") "BAV21W")
         (field
-          (name "Manufacturer") "Semtech")
+          (name "Manufacturer") "CJ")
         (field
-          (name "JLC") "basic")
+          (name "JLC") "extended")
         (field
           (name "Description"))
         (field
@@ -553,31 +553,29 @@
       (tstamps "9699dfdd-a6d3-59e3-8793-7f24db869fba"))
     (comp
       (ref "Q2")
-      (value "2N7002")
-      (description "0.115A Id, 60V Vds, N-Channel MOSFET, SOT-23")
+      (value "BSS123,215")
+      (description "0.17A Id, 100V Vds, N-Channel MOSFET, SOT-23")
       (footprint "Package_TO_SOT_SMD:SOT-23")
       (fields
         (field
-          (name "LCSC") "C8545")
+          (name "LCSC") "C78962")
         (field
-          (name "MPN") "2N7002")
+          (name "MPN") "BSS123,215")
         (field
-          (name "Manufacturer") "CJ")
+          (name "Manufacturer") "Nexperia")
         (field
-          (name "JLC") "basic")
+          (name "JLC") "extended")
         (field
-          (name "Datasheet") "https://www.lcsc.com/datasheet/C8545.pdf")
-        (field
-          (name "Description") "0.115A Id, 60V Vds, N-Channel MOSFET, SOT-23")
+          (name "Description") "0.17A Id, 100V Vds, N-Channel MOSFET, SOT-23")
         (field
           (name "Footprint") "Package_TO_SOT_SMD:SOT-23")
         (field
-          (name "Datasheet") "https://www.onsemi.com/pub/Collateral/NDS7002A-D.PDF")
+          (name "Datasheet") "http://www.diodes.com/assets/Datasheets/ds30366.pdf")
         (field
           (name "SKiDL Tag") "Q2"))
       (libsource
         (lib "Transistor_FET")
-        (part "2N7002"))
+        (part "BSS123"))
       (sheetpath
         (names "/")
         (tstamps "/"))
