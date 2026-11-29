@@ -1,5 +1,7 @@
 """Bypass relay K1 and split switches U1/U2 (SPEC.md "Blocks").
 
+K1's coil runs from IGN (SPEC.md P11), so K1 is released, and the bus is
+copper, whenever the ignition is off or the box is unplugged.
 K1 unpowered: NC joins VCU <-> CAMERA in copper (Omron G5V-2, K046-E1-06 p4:
 COM 13/4, NC 11/6, NO 9/8, coil 1-16). K1 powered: the VCU lines go to the
 comma (J1 A2/A3) and to U1/U2. SBU1 low: U1/U2 NC rejoin the bus. SBU1 high
@@ -23,9 +25,9 @@ def build(n):
     k[4] += n.VCU_N       # pole 2 COM
     k[6] += n.CAMERA_N    # pole 2 NC
     k[8] += n.VCU_N_C     # pole 2 NO
-    k[16] += n.VIN        # coil (no polarity)
+    k[16] += n.IGN        # coil (no polarity) from IGN only, SPEC.md P11: ignition off = copper
     k[1] += n.GND
-    cr[1] += n.VIN
+    cr[1] += n.IGN
     cr[2] += n.GND
 
     # DG419LE pin table (Vishay 76432 p1): 1 COM(D) 2 NC(S1) 3 GND 4 V+ 5 VL 6 IN 7 V- 8 NO(S2)

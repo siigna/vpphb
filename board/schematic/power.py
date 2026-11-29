@@ -1,8 +1,9 @@
 """Power in, and ignition to SBU2 (SPEC.md "Power", "Ignition to SBU2").
 
 VIN is J2.4 (comma power) OR'd with harness 12 V and IGN through Schottkys
-(SPEC.md P3, as comma's harness box), clamped by D9. VIN feeds K1's coil, the
-U1/U2 supply (through R1/D6) and the comma's USB-C VBUS.
+(SPEC.md P3, as comma's harness box), clamped by D9. VIN feeds the U1/U2
+supply (through R1/D6) and the comma's USB-C VBUS; K1's coil is on IGN
+(switching.py, SPEC.md P11).
 """
 
 from parts import part

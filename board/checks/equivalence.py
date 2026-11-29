@@ -1,5 +1,5 @@
 """The generated netlist equals upstream's Final schematic plus SPEC.md's
-accepted changes, and nothing else (SPEC.md "Automated checks").
+accepted changes (P1-P8, P11), and nothing else (SPEC.md "Automated checks").
 
     python3 equivalence.py harness_box.net [upstream_netlist.txt]
 
@@ -37,6 +37,7 @@ CHANGES = [
     ("P7", "new", [("U2", "8"), ("R5", "1")]),
     ("P7", "join", (("J1", "A2"), [("R5", "2")])),
     ("P8", "join", (("J2", "3"), [("J1", "S2"), ("J1", "S3"), ("J1", "S4")])),
+    ("P11", "join", (("J3", "25"), [("K1", "16"), ("CR1", "1")])),
 ]
 
 
@@ -104,7 +105,7 @@ def check_equivalence(nl, upstream=None, changes=CHANGES):
 
 def main(net, upstream=UPSTREAM):
     fails = check_equivalence(Netlist.load(net), load_upstream(upstream))
-    print(("FAIL " if fails else "ok   ") + "check_equivalence (upstream + P1-P8)")
+    print(("FAIL " if fails else "ok   ") + "check_equivalence (upstream + P1-P8, P11)")
     for m in fails:
         print("     " + m)
     return 1 if fails else 0

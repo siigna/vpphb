@@ -30,13 +30,13 @@ plan with its "Ask" stop points, and the leaf-gw lessons from ordering at JLC.
 
 ## Layout
 
-- `SPEC.md`: the approved spec (Phase 1). Its "Proposed changes" P1-P8 are
+- `SPEC.md`: the approved spec (Phase 1). Its "Proposed changes" P1-P8 and P11 are
   the only intended differences from upstream; `board/checks/equivalence.py`
   encodes them. A new design change means a SPEC entry plus a CHANGES entry.
 - `board/schematic/`: the schematic as SKiDL code. Parts and LCSC numbers are in
   `parts.py`, plus one file per block. Upstream parts keep upstream's refs.
   `board/out/` is the generated netlist/BOM and is committed.
-- `board/checks/`: `equivalence.py` (upstream netlist + P1-P8), `safety.py`,
+- `board/checks/`: `equivalence.py` (upstream netlist + P1-P8, P11), `safety.py`,
   `bom.py`, `test_mutations.py`. The checks are written from SPEC/datasheet pin
   numbers, never imported from the schematic code.
 - `PCB Files/`: upstream's KiCad project, kept as the baseline. Its footprints

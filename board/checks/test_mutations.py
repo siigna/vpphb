@@ -54,11 +54,19 @@ class Mutations(unittest.TestCase):
     def test_relay_poles_crossed(self):
         self.bites(safety.check_bypass, lambda nl: swap(nl, ("K1", "11"), ("K1", "6")))
 
-    def test_coil_off_vin(self):
-        self.bites(safety.check_bypass, lambda nl: nl.move("K1", "16", nl.net_of("J1", "A8")))
+    # coil supply
+    def test_coil_on_vin(self):
+        self.bites(safety.check_coil_supply, lambda nl: nl.move("K1", "16", nl.net_of("J2", "4")))
+
+    def test_ign_shorted_to_vin(self):
+        def m(nl):  # IGN and VIN become one net (D5 shorted)
+            vin = nl.net_of("J2", "4")
+            for r, p in list(nl.nodes("J3", "25")):
+                nl.move(r, p, vin)
+        self.bites(safety.check_coil_supply, m)
 
     def test_flyback_reversed(self):
-        self.bites(safety.check_bypass, lambda nl: swap(nl, ("CR1", "1"), ("CR1", "2")))
+        self.bites(safety.check_coil_supply, lambda nl: swap(nl, ("CR1", "1"), ("CR1", "2")))
 
     # no bridge
     def test_car_side_tapped(self):
@@ -168,7 +176,7 @@ class Mutations(unittest.TestCase):
         res = safety.run(nl)
         for name in ("check_bypass", "check_no_bridge", "check_rejoin"):
             self.assertEqual(res[name], [], name)
-        for name in ("check_termination", "check_passthrough", "check_protection", "check_comma_link"):
+        for name in ("check_coil_supply", "check_termination", "check_passthrough", "check_protection", "check_comma_link"):
             self.assertTrue(res[name], f"{name} passed on upstream, which lacks its fix")
 
 

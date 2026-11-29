@@ -1107,6 +1107,10 @@
       (name "IGN")
       (class "Default")
       (node
+        (ref "CR1")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
         (ref "D5")
         (pin "2")
         (pintype "PASSIVE"))
@@ -1117,6 +1121,10 @@
       (node
         (ref "J4")
         (pin "25")
+        (pintype "PASSIVE"))
+      (node
+        (ref "K1")
+        (pin "16")
         (pintype "PASSIVE"))
       (node
         (ref "R6")
@@ -1479,10 +1487,6 @@
       (name "VIN")
       (class "Default")
       (node
-        (ref "CR1")
-        (pin "1")
-        (pintype "PASSIVE"))
-      (node
         (ref "D4")
         (pin "1")
         (pintype "PASSIVE"))
@@ -1513,10 +1517,6 @@
       (node
         (ref "J2")
         (pin "4")
-        (pintype "PASSIVE"))
-      (node
-        (ref "K1")
-        (pin "16")
         (pintype "PASSIVE"))
       (node
         (ref "R1")

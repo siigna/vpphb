@@ -49,10 +49,20 @@ def check_bypass(nl):
     for no, comma in (("NO_P", COMMA_CAR_P), ("NO_N", COMMA_CAR_N)):
         if not on(nl, ("K1", K1[no]), comma):
             f.append(f"K1 {no} (pin {K1[no]}) is not on the comma's car side {comma}")
-    if not (on(nl, ("K1", K1["COIL_A"]), VIN) and on(nl, ("K1", K1["COIL_B"]), GND)):
-        f.append("K1 coil is not across VIN/GND")
-    if not (on(nl, ("CR1", K), VIN) and on(nl, ("CR1", A), GND)):
-        f.append("CR1 flyback is not cathode VIN / anode GND")
+    return f
+
+
+def check_coil_supply(nl):
+    """K1's coil runs from IGN only (SPEC.md P11): ignition off, or no IGN,
+    releases K1 whatever powers VIN. CR1 is the coil's flyback."""
+    f = []
+    ign = ("J3", "25")
+    if not (on(nl, ("K1", K1["COIL_A"]), ign) and on(nl, ("K1", K1["COIL_B"]), GND)):
+        f.append("K1 coil is not across IGN/GND")
+    if on(nl, ign, VIN):
+        f.append("IGN is on VIN: the coil would follow every VIN source")
+    if not (on(nl, ("CR1", K), ("K1", K1["COIL_A"])) and on(nl, ("CR1", A), ("K1", K1["COIL_B"]))):
+        f.append("CR1 flyback is not cathode coil+ / anode coil-")
     return f
 
 
@@ -193,7 +203,7 @@ def check_comma_link(nl):
     return f
 
 
-CHECKS = [check_bypass, check_no_bridge, check_rejoin, check_termination, check_passthrough, check_protection, check_comma_link]
+CHECKS = [check_bypass, check_coil_supply, check_no_bridge, check_rejoin, check_termination, check_passthrough, check_protection, check_comma_link]
 
 
 def run(nl):

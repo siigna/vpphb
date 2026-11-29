@@ -26,7 +26,8 @@ when the box is unpowered.
 
 ## Requirements
 
-1. **Unpowered = stock.** With no power on VIN, K1's NC contacts join the VCU
+1. **Ignition off or unpowered = stock.** With IGN low (K1's coil is on IGN,
+   P11), K1's NC contacts join the VCU
    and camera lines in copper, no termination is switched in, and every other
    pin passes straight through. *Limit (accepted in Phase 0, option 1):* if the
    comma hangs while the box is powered, the bus stays joined through U1/U2, not
@@ -152,6 +153,7 @@ VRWM 24 V, Cd 11 pF typ / 17 pF max per line. OK.
 | P8 | Put USB-C shell pads S2–S4 on GND | Only S1 is on GND now | DX07 footprint |
 | P9 | Fill MPN/LCSC on every BOM line (table below) | Review blocker 1 | |
 | P10 | Fix the README to match the built design | It describes parts that aren't there | |
+| P11 | **Accepted (Claude's call, delegated 2026-11-28):** K1's coil and CR1 move from VIN to IGN | With P3, VIN includes harness 12 V, so a coil on VIN would stay energized while parked (12.5 mA, about 0.3 Ah/day) and the copper bypass would only engage when the box is unplugged. On IGN, ignition off means copper, whatever harness 12 V turns out to be (O1). This is leaf-gw's rule. The coil sees raw IGN (not behind D9). It is rated 21.6 V continuous | K046-E1-06 p2 |
 | — | D1 GND via, duplicate vias, silk off-edge, In2 stackup, fiducials | Layout blockers: Phase 3 | DRC, review |
 
 ## BOM / LCSC (queried 2026-11-28)
@@ -215,7 +217,7 @@ fail.
 
 0. Scope: done (`port/BRIEF.md` §6).
 1. Facts: this file. Libraries extracted (DRC 32→12, ERC 83→10).
-2. Schematic as SKiDL code, with checks: done (`board/`, `./board/check.sh`, 33 tests).
+2. Schematic as SKiDL code, with checks: done (`board/`, `./board/check.sh`, 34 tests).
 3. Layout as code, with checks and fab outputs.
 4. Enclosure.
 5. Order docs and bring-up.
