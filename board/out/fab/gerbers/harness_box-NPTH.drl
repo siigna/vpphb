@@ -1,0 +1,28 @@
+M48
+; DRILL file (harness_box fab.py)
+; FORMAT={-:-/ absolute / metric / decimal}
+;#@! TF.CreationDate,2026-01-01T00:00:00+00:00
+; #@! TF.GenerationSoftware,Kicad,Pcbnew,10.0.8
+; #@! TF.FileFunction,NonPlated,1,4,NPTH
+FMAT,2
+METRIC
+; #@! TA.AperFunction,NonPlated,NPTH,ComponentDrill
+T1C0.775
+; #@! TA.AperFunction,NonPlated,NPTH,ComponentDrill
+T2C3.048
+; #@! TA.AperFunction,NonPlated,NPTH,ComponentDrill
+T3C3.200
+%
+G90
+G05
+T1
+X128.137Y-105.662
+X135.338Y-105.662
+T2
+X147.899Y-110.293
+T3
+X112.062Y-73.45
+X112.062Y-108.55
+X173.938Y-73.45
+X173.938Y-108.55
+M30

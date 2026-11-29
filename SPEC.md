@@ -273,6 +273,17 @@ fail.
 0. Scope: done (`port/BRIEF.md` §6).
 1. Facts: this file. Libraries extracted (DRC 32→12, ERC 83→10).
 2. Schematic as SKiDL code, with checks: done (`board/`, `./board/check.sh`, 35 tests).
-3. Layout as code, with checks and fab outputs.
+3. Layout as code, with checks and fab outputs: done. `board/layout/build.py`
+   patches upstream's board onto the netlist and runs freerouting for the rest.
+   `./board/check_layout.sh` covers DRC (0 violations, 0 unconnected; upstream
+   had 32), parity, the plane, return vias, 12 mutations, and the fab outputs
+   and CPL frame. Review blockers:
+   - **3 (decoupling):** C1, C2.
+   - **4 (D1 GND via):** upstream's Final already had one, 1.37 mm away.
+   - **5 (In2):** GND pour on In2.
+   - **Silk off the edge:** trimmed footprints.
+   - **Duplicate vias:** removed.
+   - **2 (fiducials):** not added, because JLC's rails carry fiducials when
+     JLC panelizes. Decide at order time.
 4. Enclosure.
 5. Order docs and bring-up.

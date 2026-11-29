@@ -40,6 +40,16 @@
           HOME=$TMPDIR bash src/board/check.sh
           touch $out
         '';
+
+        # Board layout (SPEC.md phase 3): DRC (every severity, unconnected),
+        # parity, plane/return-via checks and their mutations, fab outputs
+        # byte-identical, fab BOM = schematic BOM, CPL frame.
+        board-layout = pkgs.runCommand "harness-box-board-layout"
+          ({ nativeBuildInputs = [ (boardPython pkgs) ] ++ kicadTools pkgs; } // boardEnv pkgs) ''
+          cp -r ${./.} src && chmod -R u+w src
+          HOME=$TMPDIR bash src/board/check_layout.sh
+          touch $out
+        '';
       });
     };
 }

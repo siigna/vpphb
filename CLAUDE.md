@@ -33,6 +33,7 @@ plan with its "Ask" stop points, and the leaf-gw lessons from ordering at JLC.
 - `SPEC.md`: the approved spec (Phase 1). Its "Proposed changes" P1, P4-P8 and P11 are
   the only intended differences from upstream; `board/checks/equivalence.py`
   encodes them. A new design change means a SPEC entry plus a CHANGES entry.
+- `board/layout/`: the board (`harness_box.kicad_pcb`, committed) and its build. `board/footprints/harness_box.pretty`: J1-J4 with the edge-overhanging silk trimmed. `board/out/fab/`: Gerbers, JLC BOM/CPL.
 - `board/schematic/`: the schematic as SKiDL code. Parts and LCSC numbers are in
   `parts.py`, plus one file per block. Upstream parts keep upstream's refs.
   `board/out/` is the generated netlist/BOM and is committed.
@@ -77,6 +78,30 @@ nix flake check -L                                           # same, sandboxed (
 # one mutation test
 nix develop .#hardware --command bash -c 'cd board/checks && python3 test_mutations.py ../out/harness_box.net ../out/bom_jlcpcb.csv Mutations.test_relay_nc_no_swapped'
 ```
+
+Layout (Phase 3):
+
+```bash
+nix develop .#hardware --command ./board/check_layout.sh             # DRC, layout checks + mutations, fab outputs, CPL frame
+nix develop .#hardware --command ./board/check_layout.sh --update    # rewrite board/out/fab from the committed board
+nix develop .#hardware --command ./board/check_layout.sh --rebuild   # also a fresh freerouting build (~2-8 min)
+nix develop .#hardware --command bash -c 'cd board/layout && kicad-python build.py'   # rebuild board/layout/harness_box.kicad_pcb
+```
+
+`build.py` patches upstream's hand-routed board instead of regenerating it:
+- `renet.py` re-nets upstream's copper onto the netlist.
+- `placement.py` holds the new parts' positions as data, with a `--search`
+  helper.
+- `routes.py` holds the fixed routes freerouting failed, each with its reason.
+- freerouting does the rest. It isn't deterministic, so validity reproduces,
+  not bytes. Only a fully DRC-clean board is written.
+
+pcbnew gotchas hit here:
+- `b.Delete`, not `b.Remove`: a removed item's wrapper segfaults later.
+- Copy coordinates out of `VECTOR2I` before an SES import; the import deletes
+  the tracks they point into.
+- KiCad 9+ copper layer IDs aren't contiguous.
+- freerouting routes on DSN "power" layers, so In1 needs an explicit keepout.
 
 `test_mutations.py` takes existing files as net, BOM, upstream netlist, and any
 other arg as a test name. The upstream-design test skips without the third file
