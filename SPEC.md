@@ -97,9 +97,17 @@ in the code, but J4's side is the car harness (Mid 1 CAN), not a camera.
 
 The VIDA table gives only the H line for pins 23 and 24.
 
-**Open O8:** check the VCU header's view against the box's J3/J4 orientation
-before layout, so that a pin-n-to-n pigtail is right. The pinout image is a
-front view.
+**O8 resolved:** the footprint matches JAE SJ114407's PCB layout, which is a
+component-side view. Its front view and its layout both put pin 1 on the right
+of the row farther from the board edge. The checked points:
+- 2.2 mm pitch, pin 1 → 16 = 33 mm.
+- Row 17–32 is 3.5 mm nearer the edge and offset 1.1 mm.
+- Ø3.2 pegs 35.1 mm apart, 9.3 mm from row 1, 0.5 mm outside the end pins.
+
+Plug-to-header mating is keyed, so plug pin n always meets header pin n. The
+pigtail is therefore wired pin n to pin n, with each plug crimped to the cavity
+numbers on JAE's MX34032SF4 drawing (SJ114408). Paper's front view (pin 1
+top-left) is the plug face, the mirror of the header face (pin 1 top-right).
 
 ### Pigtail (J3 ↔ VCU1)
 
@@ -239,7 +247,7 @@ dissipates 52 mW per resistor, within the ESR03's 250 mW.
 - **O7 (car, your call):** what terminates the car side of Mid 1 CAN when the
   VCU is cut out. This decides whether J4's side needs termination when split.
   It has none now; R5 terminates the comma's VCU side.
-- **O8:** J3/J4 view vs the VCU header, for a pin-n-to-n pigtail.
+- **O8:** resolved: the footprint matches SJ114407; the pigtail is pin n to n.
 - **O9:** who builds the pigtail.
 
 ## Automated checks
