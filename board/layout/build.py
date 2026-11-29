@@ -239,11 +239,20 @@ def pad_boxes(b, grow):
 
 
 def via_spot(z, centre, radius, step=0.2, link_from=None):
+    """via_spot_at with a 0.2 mm via-to-pad margin, else JLC's 0.1 mm minimum mask web."""
+    for margin in (0.2, 0.1):
+        p = via_spot_at(z, centre, radius, step, link_from, margin)
+        if p is not None:
+            return p
+    return None
+
+
+def via_spot_at(z, centre, radius, step, link_from, margin):
     """Nearest point to centre (within radius, mm) where a via sits inside GND
     fill on every layer, so it clears every other net by the zone's clearance,
     and off every pad (no via-in-pad: solder wicks down it)."""
     r = mm(VIA[0] / 2 + 0.05)
-    pads = pad_boxes(z.GetBoard(), mm(VIA[0] / 2 + 0.1))
+    pads = pad_boxes(z.GetBoard(), mm(VIA[0] / 2 + margin))  # solder-mask web to the pads
     vias = [t.GetPosition() for t in z.GetBoard().GetTracks() if t.GetClass() == "PCB_VIA"]
     n = int(radius / step)
     cands = sorted(((i * step) ** 2 + (j * step) ** 2, i, j) for i in range(-n, n + 1) for j in range(-n, n + 1))
@@ -316,8 +325,8 @@ def return_vias(b, z):
     for ref, num in want:
         pad = pads[(ref, num)]
         q = pad.GetPosition()
-        if any((v.x - q.x) ** 2 + (v.y - q.y) ** 2 <= mm(1.6) ** 2 for v in gvias):
-            continue  # a GND via already sits next to it (D1: upstream's, 1.37 mm away)
+        if (ref, num) == ("D1", "3") and any((v.x - q.x) ** 2 + (v.y - q.y) ** 2 <= mm(1.6) ** 2 for v in gvias):
+            continue  # D1 has upstream's GND via 1.37 mm away (review blocker 4 already met)
         p = via_spot(z, pad.GetPosition(), 3.0, link_from=pad)
         if p is None:
             raise SystemExit(f"no room for a GND via by {ref}.{num}")
@@ -355,6 +364,37 @@ def gnd_groups(b, z):
     for k in range(len(nodes)):
         groups.setdefault(find(k), []).append(nodes[k])
     return sorted(groups.values(), key=len, reverse=True)
+
+
+STITCH_PITCH, STITCH_MIN_AREA = 5.0, 100.0  # mm, mm2
+
+
+def stitch_grid(b, z):
+    """A GND via about every STITCH_PITCH mm inside each F.Cu pour piece over
+    STITCH_MIN_AREA mm2 (review round 2: the big pours hung on one or two
+    vias, next to the CAN and FlexRay pass-throughs). Each via goes where
+    via_spot finds GND fill on every layer within 1 mm of the grid point."""
+    fp = z.GetFilledPolysList(K.F_Cu)
+    added = 0
+    for i in range(fp.OutlineCount()):
+        o = fp.Outline(i)
+        if K.ToMM(K.ToMM(abs(o.Area()))) < STITCH_MIN_AREA:
+            continue
+        bb = o.BBox()
+        x = K.ToMM(bb.GetLeft()) + STITCH_PITCH / 2
+        while x < K.ToMM(bb.GetRight()):
+            y = K.ToMM(bb.GetTop()) + STITCH_PITCH / 2
+            while y < K.ToMM(bb.GetBottom()):
+                c = K.VECTOR2I(mm(x), mm(y))
+                if o.PointInside(c):
+                    p = via_spot(z, c, 1.0)
+                    if p is not None:
+                        add_via(b, "GND", p)
+                        added += 1
+                y += STITCH_PITCH
+            x += STITCH_PITCH
+    fill(b)
+    return added
 
 
 def stitch(b, z, rounds=6):
@@ -467,14 +507,30 @@ WIDEN = [("VIN", 1.5)]  # (net, target mm): the comma's supply, J2 -> J1 (review
 # clearance to other nets: link.clearance, i.e. the larger netclass clearance (VIN's is 0.3)
 
 
-def widen(b):
-    """Each segment of a WIDEN net gets the widest width up to the target (in
-    0.1 mm steps, never narrower than it is) that keeps WIDEN_CLEAR from other
-    nets' copper on its layer."""
+def trunk_keys(b):
+    """Segments (mm) of the WIDEN nets as upstream routed them, before links and
+    freerouting: the J2 -> J1 supply. The new gate links carry microamps."""
+    u = K.ToMM
+    return [((u(t.GetStart().x), u(t.GetStart().y)), (u(t.GetEnd().x), u(t.GetEnd().y)))
+            for t in b.GetTracks() if t.GetClass() == "PCB_TRACK" and t.GetNetname() in dict(WIDEN)]
+
+
+def on_trunk(t, keys):
+    """Both ends on a recorded trunk segment (the SES import splits and reorders them)."""
+    u = K.ToMM
+    ends = [(u(t.GetStart().x), u(t.GetStart().y)), (u(t.GetEnd().x), u(t.GetEnd().y))]
+    return any(all(placement.seg_dist(*p, *a, *e) < 0.01 for p in ends) for a, e in keys)
+
+
+def widen(b, keys):
+    """Each trunk segment of a WIDEN net gets the widest width up to the target
+    (in 0.1 mm steps, never narrower than it is) that keeps the netclass
+    clearance from other nets' copper on its layer."""
     u = K.ToMM
     out = {}
     for net, target in WIDEN:
-        for t in [t for t in b.GetTracks() if t.GetClass() == "PCB_TRACK" and t.GetNetname() == net]:
+        for t in [t for t in b.GetTracks() if t.GetClass() == "PCB_TRACK" and t.GetNetname() == net
+                  and on_trunk(t, keys)]:
             a = (u(t.GetStart().x), u(t.GetStart().y))
             e = (u(t.GetEnd().x), u(t.GetEnd().y))
             room = 99.0
@@ -530,17 +586,19 @@ def build(out, work, route=True):
     print({k: v for k, v in r.items() if k != "log"}, *r["log"], sep="\n  ")
     swap_footprints(b, nl)
     place(b, nl)
+    keys = trunk_keys(b)  # before the links and freerouting add VIN copper of their own
     lay_routes(b)
     for ref, num in routes.LINKS:
         print("  link", link.link(b, ref, num))
     z = gnd_zone(b)
     if route:
         autoroute(b, work)
-    print(f"  widened: {widen(b)}")
+    print(f"  widened: {widen(b, keys)}")
     board_texts(b)
     fill(b)
     return_vias(b, z)
     left = stitch(b, z)
+    print(f"  grid stitching vias: {stitch_grid(b, z)}")
     print(f"  refs moved to F.Fab: {silk_cleanup(b)}")
     print(f"  GND groups not joined by vias/THT (DRC judges track links): {left}")
     save(b, out)

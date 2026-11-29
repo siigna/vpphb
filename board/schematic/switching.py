@@ -28,8 +28,9 @@ def build(n):
     k[6] += n.CAMERA_N    # pole 2 NC
     k[8] += n.VCU_N_C     # pole 2 NO
     # coil (no polarity): +15 through D10, low side through Q2, which is on only
-    # with comma power (VIN). No +15 current reaches the box's GND unless J2 is
-    # connected, and a negative +15 or a shorted CR1 can't load the VCU's feed.
+    # with comma power (VIN). With J2 off, the coil's current can't reach the
+    # box's floating GND (only R6/R8's <= 0.15 mA does); a negative +15 is
+    # blocked by D10, and a shorted CR1 loads +15 only with J2 on (a double fault).
     d10[2] += n.IGN       # anode
     d10[1] += n.COIL_P    # cathode
     k[16] += n.COIL_P

@@ -32,7 +32,7 @@ for checking, not for upload.
 | Impedance control | no requirement | as above |
 | Solder mask / silkscreen | green / white (or any) | |
 | Surface finish | **ENIG** | J1 (USB-C, 0.5 mm pitch) wants a flat pad; HASL can bridge or leave it uneven |
-| Outer / inner copper | 1 oz / **1 oz** if offered, else 0.5 oz | VIN to the comma (up to ~1.5 A) and +15 run partly on In2; the widened VIN (1.5 mm) is fine at 0.5 oz, and 1 oz gives margin |
+| Outer / inner copper | 1 oz / **1 oz** | VIN to the comma (up to ~1.5 A) runs on In2. Its trunk narrows to 0.7 mm for 6 mm (a CAMERA_P via) and 0.4–0.5 mm at J1's VBUS fan-out: about 25–30 °C rise at 1.5 A on 0.5 oz, roughly half that on 1 oz (IPC-2152 estimate, review round 2) |
 | Via covering | tented | drawn tented; vias are 0.3 / 0.6 mm (the standard option) |
 | Min track / spacing | standard | narrowest track 0.187 mm, clearance setting 0.14 mm, both inside JLC's 4-layer minimums |
 | Board outline tolerance | ±0.2 mm (regular) | the case leaves 0.4–0.9 mm round the board |
@@ -75,9 +75,9 @@ footprint. Every polarized part needs its mark checked:
 | U1, U2 | DG419LE, SOIC-8 | 270 | pin-1 dot on pad 1: right column (K1 side), bottom end |
 | Q1 | DMN3200U, SOT-23 | 180 | single lead (drain, pin 3) on our pad 3 |
 | D1–D3, D8 | PESD1CAN, SOT-23 | 180 | single lead (pin 3, GND) on our pad 3 |
-| D9 | SMAJ16A, SMA | 0 | cathode band on the left pad (pad 1, VIN) |
-| CR1 | 1N4148W, SOD-123 | 0 | cathode band on the top pad (pad 1, IGN, level with K1.16) |
-| D6 | BZT52C16, SOD-123 | 0 | cathode band on the bottom pad (pad 1, VSW, toward C1) |
+| D9 | SMAJ16A, SMA | 0 | cathode band on the left pad (pad 1, VIN); the footprint now draws one (upstream's had no mark) |
+| CR1 | 1N4148W, SOD-123 | 0 | cathode band on the top pad (pad 1, COIL_P, level with K1.16) |
+| D6 | BZT52C13, SOD-123 (C21570, Extended) | 0 | cathode band on the bottom pad (pad 1, VSW, toward C1) |
 | D7 | BZT52C5V6, SOD-123 | 0 | cathode band on the top pad (pad 1, Q1 gate) |
 | J1 | USB-C DX07 | 0, offset to the pads' and pegs' box centre | body over its pads, opening at the board edge |
 | J2 | Molex 212528-0400 | 0, offset to the pads' and pegs' box centre | latch side as the silkscreen outline |

@@ -187,7 +187,7 @@ def link(b, ref, num):
     spots = sorted(((i * GRID) ** 2 + (j * GRID) ** 2, (c[0] + i * GRID, c[1] + j * GRID))
                    for i in range(-15, 16) for j in range(-15, 16))
     for _d, v in spots:
-        if pad.HitTest(K.VECTOR2I(K.FromMM(v[0]), K.FromMM(v[1])), K.FromMM(VIA_D / 2 + 0.1)):
+        if pad.HitTest(K.VECTOR2I(K.FromMM(v[0]), K.FromMM(v[1])), K.FromMM(VIA_D / 2 + 0.2)):
             continue  # no via in (or against) the pad
         if not all(clear(obs[lay], v, v, VIA_D / 2) for lay in COPPER):
             continue

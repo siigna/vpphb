@@ -253,6 +253,40 @@ class Mutations(unittest.TestCase):
             bom.footprint_file = real
             shutil.rmtree(d)
 
+    def with_footprint(self, ref, edit):
+        """Run check_footprint_geometry with ref's footprint file edited by edit(text)."""
+        import shutil
+        import tempfile
+        src = bom.footprint_file(self.base.comps[ref]["footprint"])
+        d = tempfile.mkdtemp()
+        dst = os.path.join(d, os.path.basename(src))
+        with open(src) as fh:
+            t = edit(fh.read())
+        with open(dst, "w") as fh:
+            fh.write(t)
+        real = bom.footprint_file
+        bom.footprint_file = lambda fp: dst if fp == self.base.comps[ref]["footprint"] else real(fp)
+        try:
+            return bom.check_footprint_geometry(self.base)
+        finally:
+            bom.footprint_file = real
+            shutil.rmtree(d)
+
+    def test_lcsc_swapped(self):
+        def m(nl):
+            nl.comps["R11"]["fields"]["LCSC"] = "C21189"  # an 0603 0 ohm part: JLC places by LCSC
+        self.bites(bom.check_parts, m, "R11")
+
+    def test_sot23_pads_swapped(self):
+        swap = lambda t: t.replace('(pad "1"', '(pad "TMP"').replace('(pad "3"', '(pad "1"').replace('(pad "TMP"', '(pad "3"')  # noqa: E731
+        self.assertTrue(any("Q2" in m for m in self.with_footprint("Q2", swap)))
+
+    def test_diode_band_missing(self):
+        import re as _re
+        def strip(t):  # drop every line across the body: no cathode band left
+            return _re.sub(r'\t\(fp_line\s*\(start (-?[\d.]+) ([-\d.]+)\)\s*\(end \1 [-\d.]+\).*?\n\t\)\n', "", t, flags=_re.S)
+        self.assertTrue(any("D10" in m for m in self.with_footprint("D10", strip)))
+
     def test_vbus_pin_off_vin(self):
         self.bites(safety.check_comma_link, lambda nl: nl.move("J1", "B4", None), "J1.B4")
 

@@ -45,7 +45,7 @@ VCU's sensor-ground output, not ground.
 | supply current | < 1 mA | DG419LE µA, D9/D6 leakage |
 | J1 A4/A9/B4/B9 (VBUS) | 12.0 V | VIN to the comma |
 | U1/U2 pin 4 (VSW) | 11.9–12.0 V | R1 drops < 0.1 V (D6, 12.4–14.1 V, conducts only above about 12.4 V) |
-| U1/U2 pin 6 (IN), SBU1 open | < 0.2 V | Q3 holds IN low with IGN off (P14) |
+| U1/U2 pin 6 (IN), with 5.0 V into J1.A8 (SBU1, limit 50 mA) | < 0.3 V | Q3 holds IN low with IGN off, even with SBU1 driven (P14); SBU1 alone would read 0 V through R2 + R3 |
 | K1 | stays released (no click) | the coil is on IGN, not VIN (P11) |
 | J3.20 ↔ J4.20 | < 0.5 Ω | still copper (K1 released) |
 | reverse J2 briefly (limit 100 mA) | supply limits, nothing warms | D9 conducts forward: the polarity check |
@@ -63,8 +63,8 @@ VCU's sensor-ground output, not ground.
 | measure | pass | why |
 |---|---|---|
 | K1 | clicks | |
-| IGN current | 11–15 mA | coil (12 V − D10's 0.7 V) / 960 Ω ≈ 11.8 mA, plus 0.13 mA through R6 + R8 |
-| Q1 gate (D7 cathode) | 5.2–6.0 V | D7 clamps IGN/2 (P4) |
+| IGN current | 10–14 mA | coil (12 V − D10's ≤ 0.86 V) / 960 Ω ± 10 %, plus 0.13 mA through R6 + R8 |
+| Q1 gate (D7 cathode) | 4.3–6.0 V, and ≤ IGN/2 | IGN/2 through 47k/47k; D7 (5.6 V) only bends it at µA, below its 5 mA tolerance band (P4, P13) |
 | J1.B8 (SBU2) ↔ GND | about 1 kΩ | R7 through Q1: "ignition pulls SBU2 low" |
 | J3.20 ↔ J4.20 | 10–25 Ω | the bus rejoined through K1 NO and U1 NC (Ron 11–18 Ω), with SBU1 low |
 | J4.19 ↔ J4.20 | > 1 kΩ | joined, not terminated |
@@ -73,7 +73,7 @@ VCU's sensor-ground output, not ground.
 
 | measure | pass | why |
 |---|---|---|
-| SBU1 current | 19–24 mA | 5 V into 240 Ω, plus 0.5 mA into R11 |
+| SBU1 current | 19–23 mA | 5 V into 240 Ω (with IGN on, Q3 is off and R11 carries ≤ 1 µA) |
 | J3.20 ↔ J4.20 | > 10 kΩ | split |
 | J4.19 ↔ J4.20 | 125–140 Ω | R4 + U1's Ron: the car-harness side terminated |
 | J1.A2 ↔ J1.A3 | 125–140 Ω | R5 + U2's Ron: the comma's VCU side terminated (P7) |

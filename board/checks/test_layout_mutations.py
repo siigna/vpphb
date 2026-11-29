@@ -115,6 +115,34 @@ class LayoutMutations(unittest.TestCase):
         self.b.Add(v)
         self.bites(layout.check_return_vias)
 
+    # round-2 review gaps
+    def test_vin_narrowed(self):
+        for t in self.b.GetTracks():
+            if t.GetClass() == "PCB_TRACK" and t.GetNetname() == "VIN":
+                t.SetWidth(K.FromMM(0.2))
+        self.assertTrue(any("VIN" in m for m in layout.check_vin_path(self.b, self.nl)))
+
+    def test_thermal_reverted(self):
+        next(z for z in self.b.Zones() if z.GetNetname() == "GND").SetPadConnection(K.ZONE_CONNECTION_FULL)
+        self.bites(layout.check_thermal)
+
+    def test_new_gnd_via_gone(self):
+        q = pad(self.b, "Q2", "2")
+        for t in [t for t in self.b.GetTracks() if t.GetNetname() == "GND" and t.GetClass() == "PCB_TRACK"]:
+            if q.HitTest(t.GetStart(), 0) or q.HitTest(t.GetEnd(), 0):
+                self.b.Delete(t)  # the pad's link to its via
+        self.assertTrue(any("Q2.2" in m for m in layout.check_new_gnd_vias(self.b, self.nl)))
+
+    def test_silk_label_back(self):
+        t = next(d for d in self.b.GetDrawings() if d.GetClass() == "PCB_TEXT" and d.GetText() == "+30")
+        t.SetText("12v")
+        self.assertTrue(any("12v" in m for m in layout.check_silk(self.b, self.nl)))
+
+    def test_silk_too_thin(self):
+        t = next(d for d in self.b.GetDrawings() if d.GetClass() == "PCB_TEXT")
+        t.SetTextThickness(K.FromMM(0.09))
+        self.assertTrue(any("under 0.15" in m for m in layout.check_silk(self.b, self.nl)))
+
     # DRC, as check_layout.sh judges it
     def test_drc_short(self):
         a, c = pad(self.b, "R4", "1").GetPosition(), pad(self.b, "R4", "2").GetPosition()

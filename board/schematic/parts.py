@@ -23,7 +23,8 @@ PARTS = {
             "DG419LEDY-T1-GE4", "C2673265", "DG419LEDY-T1-GE4", "Vishay", "extended", 1958),
     "NMOS": P("My_Components", "DMN3200U-7", "My_Components:DMN3200U-7",
               "DMN3200U-7", "C461018", "DMN3200U-7", "Diodes Inc", "extended", 8770),
-    "TVS": P("My_Components", "SMAJ16A", "My_Components:SMAJ16A",
+    # footprint: upstream's, plus a cathode band (upstream's had no polarity mark)
+    "TVS": P("My_Components", "SMAJ16A", "harness_box:SMAJ16A",
              "SMAJ16A", "C74561", "SMAJ16A", "Littelfuse", "extended", 13748),
     "RELAY": P("2026-08-07_12-56-36", "G5V-2-H1_DC12", "My_Components:Omron G5V-2-H1-DC12",
                "G5V-2-H1 DC12", "C128021", "G5V-2-H1 DC12", "Omron", "extended", 10967),
@@ -70,4 +71,6 @@ def part(key, ref):
     p.fields["MPN"] = d.mpn
     p.fields["Manufacturer"] = d.mfr
     p.fields["JLC"] = d.jlc
+    if key == "NMOS_2N7002":  # the KiCad symbol points at onsemi's NDS7002A; this is CJ's part
+        p.fields["Datasheet"] = "https://www.lcsc.com/datasheet/C8545.pdf"
     return p

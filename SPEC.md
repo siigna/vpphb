@@ -170,7 +170,7 @@ Same part as HB. Datasheet Vishay 76432 Rev D.
   GND. This is accepted as in HB. The box's ground is the OBD ground (through
   comma power), and the VCU is grounded to the same chassis.
 
-### Ignition to SBU2: Q1 DMN3200U, R6/R8 1k/1k, R7 1k
+### Ignition to SBU2: Q1 DMN3200U, R6/R8 47k/47k (P13), R7 1k
 
 Same circuit as HB: ignition pulls SBU2 low through 1 kΩ.
 - **Problem:** Q1's VGS max is ±8 V. The gate sees IGN/2, which is 7.2 V at
@@ -203,10 +203,10 @@ VRWM 24 V, Cd 11 pF typ / 17 pF max per line. OK.
 | P8 | Put USB-C shell pads S2–S4 on GND | Only S1 is on GND now | DX07 footprint |
 | P9 | Fill MPN/LCSC on every BOM line (table below) | Review blocker 1 | |
 | P10 | **Done:** README describes the built design | It described parts that aren't there | |
-| P11 | **Accepted (Claude's call, delegated 2026-11-28):** K1's coil and CR1 move from VIN to IGN (+15) | Comma power on J2 is likely always on, so a coil on VIN would stay energized while parked (12.5 mA, about 0.3 Ah/day), and the bus would be copper only with the box unplugged. On +15, ignition off means copper. This is leaf-gw's rule, and it still holds after P3 was withdrawn. The coil sees raw +15 (not behind D9); it is rated 21.6 V continuous | K046-E1-06 p2, VIDA |
-| P12 | **Accepted (review round 1):** D10 in series from +15 to coil+; coil− returns through Q2 (2N7002), gated by VIN/2 (R9/R10); CR1 across the coil only | J2 is the box's only ground. With J2 off and +15 on, the coil's current had no way home except out through the DG419LE clamp diodes into the CAN lines. CR1 also sat straight across the VCU's +15 | review; Vishay 76432 p2 |
+| P11 | **Accepted (Claude's call, delegated 2026-11-28):** K1's coil and CR1 move from VIN to IGN (+15) | Comma power on J2 is likely always on, so a coil on VIN would stay energized while parked (12.5 mA, about 0.3 Ah/day), and the bus would be copper only with the box unplugged. On +15, ignition off means copper. This is leaf-gw's rule, and it still holds after P3 was withdrawn. The coil sees raw +15 (not behind D9). Its 180 % maximum (21.6 V) is not a continuous rating and derates with temperature; 16 V running is 127 %, which is fine | K046-E1-06 p2, VIDA |
+| P12 | **Accepted (review round 1):** D10 in series from +15 to coil+; coil− returns through Q2 (2N7002), gated by VIN/2 (R9/R10); CR1 across the coil only | J2 is the box's only ground. With J2 off and +15 on, the coil's 12.5 mA had no way home except out through the DG419LE clamp diodes into the CAN lines. Now only R6/R8's ≤ 0.15 mA does (round 2). CR1 also sat straight across the VCU's +15; now a shorted CR1 loads +15 only through D10 and Q2, with J2 on (a double fault) | review rounds 1–2; Vishay 76432 p2 |
 | P13 | **Accepted:** R6/R8 47k/47k | 0.13 mA from +15 instead of 6 mA (DMN3200U VGS(th) ≤ 1.0 V) | DS31188 p2 |
-| P14 | **Accepted:** U1/U2 IN = SBU1 through R11 (10k), held low by Q3 (gate VIN/2, R12/R13) unless +15 turns Q4 on (gate on Q1's clamped IGN/2) | Ignition off released K1, but a comma still holding SBU1 high would have switched R4 onto the stock bus (three 120 Ω, about 40 Ω) | review |
+| P14 | **Accepted:** U1/U2 IN = SBU1 through R11 (10k), held low by Q3 (gate VIN/2, R12/R13) unless +15 turns Q4 on (gate on Q1's clamped IGN/2) | Ignition off released K1, but a comma still holding SBU1 high would have switched R4 onto the stock bus (three 120 Ω, about 40 Ω). **Limit (round 2, accepted):** IN follows +15, not K1's actual state. With +15 on but too low for K1 to pick up, a third terminator can still appear while the comma splits. That is +15 < 10 V cold or < 11 V hot (D10 + Q2 drop 0.9 V, must-operate 9 V); cranking dropout is the same case. Only ICE CMA cars crank; the Polestar 2 doesn't. Fixing it would need a contact on a third relay pole | review |
 | P15 | **Accepted:** D6 BZT52C13 (12.4–14.1 V) | BZT52C16's 17.1 V max, plus its dynamic resistance and drift, reached the DG419LE's 18 V abs max | review; BZT52 tables |
 | — | D1 GND via, duplicate vias, silk off-edge, In2 stackup, fiducials | Layout blockers: Phase 3 | DRC, review |
 
@@ -224,10 +224,13 @@ VRWM 24 V, Cd 11 pF typ / 17 pF max per line. OK.
 | J1 | DX07S024XJ1R1100 | C134113 | Ext | 778 |
 | J2 | 212528-0400 | C5354889 | Ext | **20** |
 | R2–R4 | ESR03EZPJ121 (0603) | C2846664 | Ext | 67786 |
-| R6–R8 | ESR03EZPJ102 (0603) | C253329 | Ext | 156463 |
-| R1 (P5) | ESR03EZPJ102 | C253329 | Ext | same line as R6–R8 |
+| R1 (P5), R7 | ESR03EZPJ102 1k (0603) | C253329 | Ext | 156463 |
 | R5 (P7) | ESR03EZPJ121 | C2846664 | Ext | same line as R2–R4 |
-| D6 (P5) | BZT52C16 (15.3–17.1 V) | C2105 | Ext | 1652 |
+| R6, R8 (P13), R9, R10 (P12), R12, R13 (P14) | 0603WAF4702T5E 47k | C25819 | Basic | 4465217 |
+| R11 (P14) | 0603WAF1002T5E 10k | C25804 | Basic | 38740498 |
+| Q2, Q3, Q4 (P12, P14) | 2N7002 (CJ; VGS ±20 V, VGS(th) 1.0–2.5 V) | C8545 | Basic | 5594113 |
+| D10 (P12) | 1N4148W-7-F | C83528 | Ext | same line as CR1 |
+| D6 (P15) | BZT52C13 (12.4–14.1 V) | C21570 | Ext | 6208 |
 | D7 (P4) | BZT52C5V6 | C2119 | Ext | 28861 |
 | C1, C2 (P6) | CC0603KRX7R9BB104 100 nF 50 V | C14663 | Basic | 43475251 |
 
@@ -309,9 +312,43 @@ suite) ran before ordering.
   - the full J1 table and ESD per pair;
   - the coil and IN gating;
   - mutations that assert why they fail.
-- **Open, as data we don't have:** the VCU's current on pin 26 (+30). It
+- **Open, as data we don't have (still, after round 2):** the VCU's current on pin 26 (+30). It
   passes through on upstream's 0.2 mm track, which is fine to about 0.7 A at
   a 10 °C rise.
+
+## Design review, round 2 (2026-11-29)
+
+Three independent reviews ran on what round 1 changed. None found a blocker.
+Fixed:
+- **D9's footprint had no cathode mark** (upstream's). The copy in
+  `harness_box.pretty` draws one.
+- **Checks that gave false confidence,** each now with a mutation that must
+  fail it:
+  - LCSC numbers pinned per ref (JLC places by them);
+  - SOT-23 and diode-band footprint geometry;
+  - the VIN path's narrowest point (≥ 0.4 mm to each VBUS pin, ≥ 0.5 mm to
+    the best one);
+  - through-hole thermals;
+  - a via for every new GND pad;
+  - silk thickness and the back labels.
+
+  `--rebuild` now runs the enclosure check too.
+- **Layout:**
+  - `widen()` touches only the J2 → J1 trunk.
+  - A GND stitching via about every 5 mm in the large F.Cu pours.
+  - Vias at least 0.2 mm from pads (0.1 mm only where nothing else fits).
+- **Docs:**
+  - P12's claim (≤ 0.15 mA still reaches GND with J2 off).
+  - P11's "continuous" coil rating.
+  - The BOM table, and ORDER's D6/CR1 rows.
+  - Bring-up readings and the Q3 test.
+
+**Accepted:**
+- P14's limit (see P14).
+- The VIN trunk's 0.7 mm pinch at a CAMERA_P via, with 1 oz inner copper
+  required.
+- Stock SOT-23 silk at 0.12 mm.
+- New parts' references on F.Fab.
 
 ## Enclosure (Phase 4)
 

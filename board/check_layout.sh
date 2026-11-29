@@ -42,7 +42,7 @@ fi
 stage "DRC (kicad-cli, the project's rules): every severity, and unconnected items"
 drc_ok "$pcb" "$tmp/drc.json" || fail=1
 
-stage "layout checks: parity, GND plane and In2 pour, D1 return via, no via in pad"
+stage "layout checks: parity, plane + In2 pour, return vias, VIN width, thermals, new GND vias, silk"
 (cd checks && kicad-python layout.py "$here/$pcb") || fail=1
 
 stage "mutation tests (the layout checks bite)"
@@ -112,6 +112,7 @@ if [ "${1:-}" = "--rebuild" ]; then
   if [ -f "$tmp/re/harness_box.kicad_pcb" ]; then
     drc_ok "$tmp/re/harness_box.kicad_pcb" "$tmp/re/drc.json" || fail=1
     (cd checks && kicad-python layout.py "$tmp/re/harness_box.kicad_pcb") || fail=1
+    (cd checks && kicad-python enclosure.py "$tmp/re/harness_box.kicad_pcb") || fail=1
   fi
 fi
 

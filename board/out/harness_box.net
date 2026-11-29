@@ -345,7 +345,7 @@
       (ref "D9")
       (value "SMAJ16A")
       (description "Littelfuse uni-directional TVS diode, 16VDC")
-      (footprint "My_Components:SMAJ16A")
+      (footprint "harness_box:SMAJ16A")
       (fields
         (field
           (name "LCSC") "C74561")
@@ -358,7 +358,7 @@
         (field
           (name "Description") "Littelfuse uni-directional TVS diode, 16VDC")
         (field
-          (name "Footprint") "My_Components:SMAJ16A")
+          (name "Footprint") "harness_box:SMAJ16A")
         (field
           (name "Datasheet") "kicad-embed://SMAJ36.pdf")
         (field
@@ -566,6 +566,8 @@
         (field
           (name "JLC") "basic")
         (field
+          (name "Datasheet") "https://www.lcsc.com/datasheet/C8545.pdf")
+        (field
           (name "Description") "0.115A Id, 60V Vds, N-Channel MOSFET, SOT-23")
         (field
           (name "Footprint") "Package_TO_SOT_SMD:SOT-23")
@@ -596,6 +598,8 @@
         (field
           (name "JLC") "basic")
         (field
+          (name "Datasheet") "https://www.lcsc.com/datasheet/C8545.pdf")
+        (field
           (name "Description") "0.115A Id, 60V Vds, N-Channel MOSFET, SOT-23")
         (field
           (name "Footprint") "Package_TO_SOT_SMD:SOT-23")
@@ -625,6 +629,8 @@
           (name "Manufacturer") "CJ")
         (field
           (name "JLC") "basic")
+        (field
+          (name "Datasheet") "https://www.lcsc.com/datasheet/C8545.pdf")
         (field
           (name "Description") "0.115A Id, 60V Vds, N-Channel MOSFET, SOT-23")
         (field

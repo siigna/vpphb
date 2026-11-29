@@ -66,26 +66,35 @@ def check_bom(nl, rows):
 
 # Every part, exactly, as SPEC.md's BOM table says (written from it, not from
 # schematic/parts.py): catches a value or variant swap that prefix checks pass.
-EXPECTED = {
-    "U1": "DG419LEDY-T1-GE4", "U2": "DG419LEDY-T1-GE4", "Q1": "DMN3200U-7",
-    "Q2": "2N7002", "Q3": "2N7002", "Q4": "2N7002",
-    "D9": "SMAJ16A", "K1": "G5V-2-H1 DC12", "CR1": "1N4148W-7-F", "D10": "1N4148W-7-F",
-    "D1": "PESD1CAN,215", "D2": "PESD1CAN,215", "D3": "PESD1CAN,215", "D8": "PESD1CAN,215",
-    "D6": "BZT52C13", "D7": "BZT52C5V6", "C1": "CC0603KRX7R9BB104", "C2": "CC0603KRX7R9BB104",
-    "J1": "DX07S024XJ1R1100", "J2": "2125280400", "J3": "MX34032NF4", "J4": "MX34032NF4",
-    "R1": "ESR03EZPJ102", "R7": "ESR03EZPJ102",
-    "R2": "ESR03EZPJ121", "R3": "ESR03EZPJ121", "R4": "ESR03EZPJ121", "R5": "ESR03EZPJ121",
-    "R6": "0603WAF4702T5E", "R8": "0603WAF4702T5E", "R9": "0603WAF4702T5E", "R10": "0603WAF4702T5E",
-    "R12": "0603WAF4702T5E", "R13": "0603WAF4702T5E", "R11": "0603WAF1002T5E",
+EXPECTED = {  # ref: (MPN, LCSC)
+    "U1": ("DG419LEDY-T1-GE4", "C2673265"), "U2": ("DG419LEDY-T1-GE4", "C2673265"),
+    "Q1": ("DMN3200U-7", "C461018"),
+    "Q2": ("2N7002", "C8545"), "Q3": ("2N7002", "C8545"), "Q4": ("2N7002", "C8545"),
+    "D9": ("SMAJ16A", "C74561"), "K1": ("G5V-2-H1 DC12", "C128021"),
+    "CR1": ("1N4148W-7-F", "C83528"), "D10": ("1N4148W-7-F", "C83528"),
+    "D1": ("PESD1CAN,215", "C15771"), "D2": ("PESD1CAN,215", "C15771"),
+    "D3": ("PESD1CAN,215", "C15771"), "D8": ("PESD1CAN,215", "C15771"),
+    "D6": ("BZT52C13", "C21570"), "D7": ("BZT52C5V6", "C2119"),
+    "C1": ("CC0603KRX7R9BB104", "C14663"), "C2": ("CC0603KRX7R9BB104", "C14663"),
+    "J1": ("DX07S024XJ1R1100", "C134113"), "J2": ("2125280400", "C5354889"),
+    "J3": ("MX34032NF4", "C5359473"), "J4": ("MX34032NF4", "C5359473"),
+    "R1": ("ESR03EZPJ102", "C253329"), "R7": ("ESR03EZPJ102", "C253329"),
+    "R2": ("ESR03EZPJ121", "C2846664"), "R3": ("ESR03EZPJ121", "C2846664"),
+    "R4": ("ESR03EZPJ121", "C2846664"), "R5": ("ESR03EZPJ121", "C2846664"),
+    "R6": ("0603WAF4702T5E", "C25819"), "R8": ("0603WAF4702T5E", "C25819"),
+    "R9": ("0603WAF4702T5E", "C25819"), "R10": ("0603WAF4702T5E", "C25819"),
+    "R12": ("0603WAF4702T5E", "C25819"), "R13": ("0603WAF4702T5E", "C25819"),
+    "R11": ("0603WAF1002T5E", "C25804"),
 }
 
 
 def check_parts(nl):
     f = []
     for ref in sorted(set(EXPECTED) | set(nl.comps)):
-        got = nl.comps.get(ref, {}).get("fields", {}).get("MPN")
+        fields = nl.comps.get(ref, {}).get("fields", {})
+        got = (fields.get("MPN"), fields.get("LCSC"))
         if got != EXPECTED.get(ref):
-            f.append(f"{ref}: MPN {got}, SPEC says {EXPECTED.get(ref)}")
+            f.append(f"{ref}: MPN/LCSC {got}, SPEC says {EXPECTED.get(ref)} (JLC places by the LCSC number)")
     return f
 
 
@@ -95,6 +104,31 @@ def pads_of(fp):
         t = fh.read()
     return {m.group(1): (float(m.group(2)), float(m.group(3)))
             for m in re.finditer(r'\(pad\s+"([^"]+)"[^(]*\(at\s+([-\d.]+)\s+([-\d.]+)', t)}
+
+
+def lines_of(fp):
+    """F.SilkS / F.Fab line segments ((x0, y0), (x1, y1)) of a footprint."""
+    with open(footprint_file(fp)) as fh:
+        t = fh.read()
+    out = []
+    for m in re.finditer(r'\(fp_line\s*\(start ([-\d.]+) ([-\d.]+)\)\s*\(end ([-\d.]+) ([-\d.]+)\)(.*?)\(layer "(F\.SilkS|F\.Fab)"\)', t, re.S):
+        out.append(((float(m.group(1)), float(m.group(2))), (float(m.group(3)), float(m.group(4)))))
+    return out
+
+
+def cathode_side(seg, p1, p2, mid):
+    """A line across the body (perpendicular to pad 1 -> pad 2) between the
+    middle and pad 1, nearer pad 1's side: a cathode band."""
+    (x0, y0), (x1, y1) = seg
+    ax, ay = p2[0] - p1[0], p2[1] - p1[1]  # body axis
+    L = math.hypot(ax, ay)
+    along = abs((x1 - x0) * ax + (y1 - y0) * ay) / L
+    across = math.hypot(x1 - x0, y1 - y0)
+    if across < 0.3 or along > 0.2 * across:  # not across the body
+        return False
+    c = ((x0 + x1) / 2, (y0 + y1) / 2)
+    t = ((c[0] - p1[0]) * ax + (c[1] - p1[1]) * ay) / L  # 0 at pad 1, L at pad 2
+    return 0.0 <= t < L / 2
 
 
 def near(a, b, tol=0.02):
@@ -137,6 +171,21 @@ def check_footprint_geometry(nl):
         if not (near(abs(j["17"][1] - j["1"][1]), 3.5) and near(abs(j["17"][0] - j["1"][0]), 1.1)
                 and (j["17"][0] - j["1"][0]) * (j["16"][0] - j["1"][0]) < 0):
             f.append(f"{ref} pin 17 isn't 3.5 mm off pin 1's row, 1.1 mm past pin 1")
+    # SOT-23 FETs (Q1-Q4): pins 1 and 2 share one side, pin 3 alone opposite and
+    # centred between them (every gate rule in safety.py assumes G=1, S=2, D=3)
+    for ref in ("Q1", "Q2", "Q3", "Q4"):
+        q = pads_of(nl.comps[ref]["footprint"])
+        a, b2, c = q["1"], q["2"], q["3"]
+        if not (near(a[0], b2[0], 0.05) and not near(a[0], c[0], 0.5)
+                and near(c[1], (a[1] + b2[1]) / 2, 0.05) and abs(a[1] - b2[1]) > 1.5):
+            f.append(f"{ref}: SOT-23 pads aren't 1, 2 on one side and 3 alone opposite")
+    # two-pad diodes: the cathode mark (a silk or fab line across the body) sits on pad 1's side
+    for ref in ("D6", "D7", "D9", "D10", "CR1"):
+        fp = nl.comps[ref]["footprint"]
+        d = pads_of(fp)
+        mid = ((d["1"][0] + d["2"][0]) / 2, (d["1"][1] + d["2"][1]) / 2)
+        if not any(cathode_side(seg, d["1"], d["2"], mid) for seg in lines_of(fp)):
+            f.append(f"{ref}: no cathode mark on pad 1's side ({fp})")
     for ref in ("U1", "U2"):
         u = pads_of(nl.comps[ref]["footprint"])
         for a, b in (("1", "2"), ("2", "3"), ("3", "4"), ("8", "7"), ("7", "6"), ("6", "5")):
