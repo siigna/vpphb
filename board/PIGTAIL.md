@@ -14,6 +14,15 @@ position is wired pin n to pin n.**
 | wire | automotive thin-wall (FLRY-B or equivalent), sizes below | 21 | |
 | cavity plugs | per JAE MX34, if the series uses them | 11 per end | for the unused positions |
 
+### Sourcing (checked 2026-11-29)
+
+- **Terminal M34S75C4F2:** at LCSC, C570489 (21k in stock).
+- **Plug MX34032SF4:** not at LCSC. Buy it from a JAE distributor.
+- **Don't substitute MX34032SF1** (the variant LCSC lists). JAE's NF4 drawing
+  (SJ114407 note 3) says the -1 and -4 variants differ in colour, polarization
+  key and lock form, so an SF1 won't mate the VCU's or the box's -4 header.
+- **Quantity:** 5 cables, one per box.
+
 ## Wiring (both ends identical, pin n to pin n)
 
 The colours copy the vehicle's own (VIDA), so the cable reads like the car's
