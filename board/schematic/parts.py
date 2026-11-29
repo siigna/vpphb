@@ -4,8 +4,8 @@ Upstream parts keep upstream's symbols and footprints (extracted into
 `PCB Files/`), except J1-J4 and D9, whose footprints live in
 `board/footprints/harness_box.pretty`: J1-J4 are upstream's minus the
 silkscreen that overhangs the board edge (port/tools/trim_edge_silk.py); D9's
-adds a cathode band (upstream's had none). CR1/D10 keep upstream's symbol,
-named 1N4148W-7-F; the part is now Semtech's 1N4148W (C81598). LCSC numbers and stock are from JLCPCB's parts search on
+adds a cathode band (upstream's had none). CR1 and D10 keep upstream's symbol,
+named 1N4148W-7-F; the parts are Semtech's 1N4148W (C81598) and CJ's BAV21W (C21565). LCSC numbers and stock are from JLCPCB's parts search on
 2026-11-28. `jlc` is "basic" (no setup fee) or "extended".
 """
 

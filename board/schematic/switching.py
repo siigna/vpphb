@@ -29,7 +29,7 @@ def build(n):
     k[8] += n.VCU_N_C     # pole 2 NO
     # coil (no polarity): +15 through D10, low side through Q2, which is on only
     # with comma power (VIN). With J2 off, the coil's current can't reach the
-    # box's floating GND (only R6/R8's <= 0.15 mA does); a negative +15 is
+    # box's floating GND (only R6/R8's <= 0.17 mA at 16 V does); a negative +15 is
     # blocked by D10, and a shorted CR1 loads +15 only with J2 on (a double fault).
     d10[2] += n.IGN       # anode
     d10[1] += n.COIL_P    # cathode
