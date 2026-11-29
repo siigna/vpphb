@@ -47,7 +47,7 @@ plan with its "Ask" stop points, and the leaf-gw lessons from ordering at JLC.
   `.kicad_prl` is per-user editor state; don't commit it.
 - `port/`: `BRIEF.md` (plan, decisions in §6) and `facts/` (upstream netlist,
   BOM, DRC/ERC summary, the recovered review).
-- `3D models/`: upstream STEP, render, and the case (`Case/*.3mf`), which is kept and checked against the board by `board/checks/enclosure.py`. A stdlib 3MF reader is in `m3f.py`; the meshes are in different frames, and the check registers them on the two screw holes.
+- `3D models/`: upstream STEP, render, and the case (`Case/*.3mf`), which is kept (the lid as `Top_relief.3mf`, upstream's with one boss relieved by `board/enclosure/notch_lid.py`) and checked against the board by `board/checks/enclosure.py`. A stdlib 3MF reader is in `m3f.py`; the meshes are in different frames, and the check registers them on the two screw holes.
 - README: upstream's text, with the technical description updated to the built design (SPEC P10).
 
 ## Design in one paragraph

@@ -1,4 +1,5 @@
-"""Upstream's case (3D models/Case/*.3mf) against the board (SPEC.md Phase 4).
+"""The case (3D models/Case: upstream's Bottom.3mf, and Top_relief.3mf, which is
+upstream's lid with one boss relieved) against the board (SPEC.md Phase 4).
 
     kicad-python enclosure.py [harness_box.kicad_pcb]
 
@@ -7,8 +8,8 @@ bosses (Ø7.0, bore Ø3.4) into the tray's floor holes. Everything here is
 measured from the meshes, not typed in:
 - registration: the board's two holes, rigidly moved, land on the tray's floor
   holes and on the lid's boss bores, within 0.1 mm;
-- the lid's bosses press on the board's top face: no footprint courtyard and
-  no top-side pad may come within 0.3 mm of a boss's outer ring;
+- the lid's bosses press on the board's top face: no part body (F.Fab) and
+  no top pad may come within 0.3 mm of a boss tip's actual section;
 - the board outline fits inside the tray's inner wall.
 Part heights aren't checked (the 3D models aren't in the repo); the parts
 SPEC.md added are SMD, at most SOD-123's 1.35 mm, against 17.3 mm of
@@ -27,6 +28,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 CASE = os.path.join(HERE, "..", "..", "3D models", "Case")
 PCB = os.path.join(HERE, "..", "layout", "harness_box.kicad_pcb")
 TOL, MARGIN = 0.1, 0.3
+SOLDER = 0.3  # mm above the board: copper + solder fillet height the bosses must clear
 mm = K.ToMM
 
 
@@ -69,22 +71,24 @@ def circles(segs, dmax=10.0):
     return out
 
 
-# Upstream's own, unchanged: the lid boss at (155, 100) reaches 0.093 mm onto
-# D9's pad-2 corner (pad edge 3.407 mm from the boss axis, boss radius 3.5).
-# Allowed up to this much, for this pad only; anything more, or anywhere else,
-# fails. SPEC.md "Enclosure" has the fix options.
-KNOWN = {("D9", "2"): 0.1}
+# The lid used: upstream's Top.3mf with a relief cut into the boss over D9
+# (board/enclosure/notch_lid.py, SPEC.md O10). Upstream's own lid fails this
+# check at D9 (test_enclosure_mutations.py proves it).
+LID = "Top_relief.3mf"
 
 
 def case_features():
-    tray, lid = m3f.load(os.path.join(CASE, "Bottom.3mf")), m3f.load(os.path.join(CASE, "Top.3mf"))
+    tray, lid = m3f.load(os.path.join(CASE, "Bottom.3mf")), m3f.load(os.path.join(CASE, LID))
     floor = circles(m3f.section(tray, "y", 3.0))       # through the floor, below the walls' start
-    lid_low = m3f.section(lid, "z", -16.0)               # just above the bosses' ends
+    boss_end = min(v[2] for _, ws, _ in lid for v in ws)
+    lid_low = m3f.section(lid, "z", boss_end + 2.0)      # 2 mm up the bosses: round, above any relief
     rings = {}
     for (c, r) in circles(lid_low):  # each boss: an outer and an inner (bore) loop
         rings.setdefault((round(c[0], 1), round(c[1], 1)), []).append(r)
     bosses = [(c, max(rs), min(rs)) for c, rs in rings.items() if len(rs) == 2]
-    boss_end = min(v[2] for _, ws, _ in lid for v in ws)
+    # what each boss reaches over on the board: its sections through the bottom
+    # SOLDER mm, where copper, pads and solder fillets stand (the tips are chamfered)
+    tips = [lp for h in (0.05, SOLDER / 2, SOLDER) for lp in loops(m3f.section(lid, "z", boss_end + h))]
     # inner wall: at y=6 the tray is an outer skin and an inner wall; the second-largest loop
     walls = sorted((bbox(lp) for lp in loops(m3f.section(tray, "y", 6.0))), key=lambda r: (r[2] - r[0]) * (r[3] - r[1]))
     box = walls[-2]
@@ -105,7 +109,22 @@ def case_features():
     cavity = under[1]  # just below the seat: outer skin, open cavity, pedestals
     pedestals = [lp for lp in under[2:] if any(inside(lp, hc) for hc, _ in floor)]
     return dict(floor=floor, bosses=bosses, boss_end=boss_end, box=box, lid_box=lid_box, rim=rim, seat=seat,
-                cavity=cavity, pedestals=pedestals)
+                cavity=cavity, pedestals=pedestals, tips=tips)
+
+
+def seg_dist(p, a, b):
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    L = dx * dx + dy * dy
+    t = 0 if L == 0 else max(0, min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L))
+    return math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy)
+
+
+def poly_dist(P, Q):
+    """Distance between two polygons (0 if they overlap)."""
+    if any(inside(Q, p) for p in P) or any(inside(P, q) for q in Q):
+        return 0.0
+    es = lambda X: list(zip(X, X[1:] + X[:1]))  # noqa: E731
+    return min(min(seg_dist(p, a, b) for p in P for a, b in es(Q)), min(seg_dist(q, a, b) for q in Q for a, b in es(P)))
 
 
 def inside(poly, p):
@@ -170,26 +189,25 @@ def run(b):
         bore = min(bi for _, _, bi in bosses)
         if r > bore + 0.05:
             f.append(f"board hole Ø{2 * r:.2f} wider than the boss bore Ø{2 * bore:.2f}")
-    # boss rings on the board's top face, in board coordinates
-    for (bc, ro, _ri) in bosses:
-        bcb = next(c for c, _ in holes if math.dist(to_lid(c), bc) < 1.0)
-        for fp in b.GetFootprints():
-            cy = fp.GetCourtyard(K.F_CrtYd)
-            boxes = [cy.BBox()] if cy.OutlineCount() else []
-            boxes += [p.GetBoundingBox() for p in fp.Pads() if p.IsOnLayer(K.F_Cu)]
-            # what the boss could press on: the part's body (F.Fab outline) and its top pads
-            fab = [g.GetBoundingBox() for g in fp.GraphicalItems() if g.GetLayer() == K.F_Fab and g.GetClass() == "PCB_SHAPE"]
-            items = [("body", bb) for bb in fab] + [(p.GetNumber(), p.GetBoundingBox()) for p in fp.Pads() if p.IsOnLayer(K.F_Cu)]
-            for what, bb in items:
-                x0, y0, x1, y1 = mm(bb.GetLeft()), mm(bb.GetTop()), mm(bb.GetRight()), mm(bb.GetBottom())
-                d = math.hypot(max(x0 - bcb[0], 0, bcb[0] - x1), max(y0 - bcb[1], 0, bcb[1] - y1))
-                limit = KNOWN.get((fp.GetReference(), what))
-                if limit is not None:
-                    if d < ro - limit:
-                        f.append(f"{fp.GetReference()}.{what} {ro - d:.3f} mm under the boss at ({bcb[0]:.1f}, {bcb[1]:.1f}), "
-                                 f"known limit {limit}")
-                elif d < ro + MARGIN:
-                    f.append(f"{fp.GetReference()} {what} within {ro + MARGIN:.1f} mm of the boss at board ({bcb[0]:.1f}, {bcb[1]:.1f})")
+    # what the bosses press on the board's top face, in the lid's frame: each
+    # boss tip's outer section (the bore loop sits inside it and is skipped)
+    # outer sections only: a bore loop lies inside its boss's outer loop at the same height
+    tips = [lp for lp in cf["tips"] if not any(other is not lp and inside(other, lp[0]) and
+                                               (bbox(other)[2] - bbox(other)[0]) > (bbox(lp)[2] - bbox(lp)[0]) for other in cf["tips"])]
+    for fp in b.GetFootprints():
+        # the part's body (F.Fab outline) and its top pads
+        fab = [g.GetBoundingBox() for g in fp.GraphicalItems() if g.GetLayer() == K.F_Fab and g.GetClass() == "PCB_SHAPE"]
+        items = [("body", bb) for bb in fab] + [(p.GetNumber(), p.GetBoundingBox()) for p in fp.Pads() if p.IsOnLayer(K.F_Cu)]
+        for what, bb in items:
+            x0, y0, x1, y1 = mm(bb.GetLeft()), mm(bb.GetTop()), mm(bb.GetRight()), mm(bb.GetBottom())
+            rect = [to_lid(p) for p in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))]
+            for tip in tips:
+                d = poly_dist(rect, tip)
+                if d < MARGIN:
+                    bx0, by0, bx1, by1 = bbox(tip)
+                    f.append(f"{fp.GetReference()} {what} {d:.3f} mm from the boss tip at lid ({(bx0 + bx1) / 2:.1f}, {(by0 + by1) / 2:.1f}), "
+                             f"under {MARGIN}")
+                    break
     # the board's underside rests on the seat: no through-hole lead may land on it
     for fp in b.GetFootprints():
         for p in fp.Pads():

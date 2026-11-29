@@ -107,4 +107,4 @@ JAE's SF4 drawing (SJ114408). Keep the cable short, and twist 19/20, 21/22,
   pigtail, J3, about 60 mm of upstream's board traces and J4. Bench-test it
   or check it in the car before relying on it.
 - **CPL rotations are unverified.** The table above is the check.
-- **D9 under the lid boss (O10).** Decide before printing the case.
+- **The case:** print `3D models/Case/Top_relief.3mf` (not `Top.3mf`, whose boss sits on D9's pad) with `Top.3mf`'s print settings, and the tray `Bottom.3mf` as is.

@@ -48,7 +48,11 @@ stage "layout checks: parity, GND plane and In2 pour, D1 return via, no via in p
 stage "mutation tests (the layout checks bite)"
 (cd checks && kicad-python test_layout_mutations.py "$here/$pcb" 2>&1 | grep -v "Debug:" | tail -3; exit "${PIPESTATUS[0]}") || fail=1
 
-stage "upstream's case (3D models/Case) vs the board, and its mutations"
+stage "the relieved lid (3D models/Case/Top_relief.3mf) is what notch_lid.py makes"
+(cd enclosure && kicad-python notch_lid.py "$tmp/lid.3mf" >/dev/null) || fail=1
+cmp -s "$tmp/lid.3mf" "../3D models/Case/Top_relief.3mf" || { echo "   Top_relief.3mf is stale: (cd board/enclosure && kicad-python notch_lid.py)"; fail=1; }
+
+stage "the case (3D models/Case) vs the board, and its mutations"
 (cd checks && kicad-python enclosure.py "$here/$pcb") || fail=1
 (cd checks && kicad-python test_enclosure_mutations.py "$here/$pcb" 2>&1 | grep -v "Debug:" | tail -3; exit "${PIPESTATUS[0]}") || fail=1
 

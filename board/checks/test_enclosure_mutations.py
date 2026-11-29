@@ -38,9 +38,17 @@ class EnclosureMutations(unittest.TestCase):
         d6.SetPosition(K.VECTOR2I(K.FromMM(129.5 + 3.0), K.FromMM(76.0)))  # beside the boss at hole (129.5, 76)
         self.fails_with("D6")
 
-    def test_d9_past_its_known_limit(self):
-        move(fp(self.b, "D9"), 0.2, 0)  # 0.29 mm onto pad 2: more than upstream's 0.093
-        self.fails_with("known limit")
+    def test_upstream_lid_hits_d9(self):
+        lid = enclosure.LID
+        enclosure.LID = "Top.3mf"  # upstream's lid, no relief (SPEC.md O10)
+        try:
+            self.fails_with("D9 2")
+        finally:
+            enclosure.LID = lid
+
+    def test_d9_into_the_relieved_boss(self):
+        move(fp(self.b, "D9"), 0.5, 0)  # the relief leaves 0.5 mm; this uses it up
+        self.fails_with("D9")
 
     def test_hole_moved(self):
         h = next(d for d in self.b.GetDrawings() if d.GetLayer() == K.Edge_Cuts and d.GetShapeStr() == "Circle")

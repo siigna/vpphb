@@ -44,8 +44,9 @@ when the ignition is off or the box is unpowered (P11).
 6. **Don't load the VCU's feeds.** Pins 25 (+15) and 26 (+30) are the VCU's own
    0.35 mm² fused supplies (VIDA). The box may sense +15 and hold K1 from it
    (about 20 mA in total), but the comma is powered only from J2.
-4. **Assembled by JLCPCB.** Every part has an LCSC number. Hand work is limited
-   to the THT relay if JLC can't place it.
+4. **Assembled by JLCPCB.** Every part has an LCSC number, and JLC also
+   assembles the through-hole parts (J1–J4, K1; decided 2026-11-28). J3/J4 come
+   through JLC global sourcing.
 5. **Checked.** ERC, DRC, the netlist safety checks and the fab outputs run from
    one script in the Nix shell, and each check is mutation-tested (Phase 2/3).
 
@@ -249,7 +250,7 @@ dissipates 52 mW per resistor, within the ESR03's 250 mW.
   It has none now; R5 terminates the comma's VCU side.
 - **O8:** resolved: the footprint matches SJ114407; the pigtail is pin n to n.
 - **O9:** who builds the pigtail.
-- **O10:** the lid boss and D9's pad (see "Enclosure"): accept, sand, or notch.
+- **O10:** resolved: the lid boss is relieved over D9 (`Top_relief.3mf`).
 
 ## Automated checks
 
@@ -288,18 +289,21 @@ case holds the board:
     bosses.
 - **Not checked:** part heights, because the 3D models aren't in the repo.
 
-**Upstream's own, unchanged: the boss at (155, 100) reaches 0.093 mm onto D9's
-pad-2 corner.** The pad edge is 3.407 mm from the boss axis and the boss
-radius is 3.5 mm, so the lid clamps down partly on that solder fillet. The
-check allows exactly this (≤ 0.1 mm, that pad only). **Open O10**, with three
-fixes:
-- (a) Accept it.
-- (b) File or sand about 0.3 mm off the boss's rim on the D9 side after
-  printing.
-- (c) Notch the boss in the mesh (needs a mesh boolean).
+**Upstream's lid touches D9 (O10, fixed by a relief).** The boss over the
+board hole at (155, 100) has a 0.4 mm chamfer at its tip. Within the bottom
+0.3 mm, where copper and solder fillets stand, it reaches D9's pad-2 corner. D9
+can't move: that would put pad 1 into CAMERA_N.
+- **The relief:** `board/enclosure/notch_lid.py` writes
+  `3D models/Case/Top_relief.3mf`. That is upstream's lid with that boss cut
+  flat on its D9 side, 2.9 mm from the axis and 0.7 mm up from the tip. It
+  removes 1.1 mm³ and leaves 0.5 mm to the pad and a 1.2 mm wall by the bore.
+- **The check:** `enclosure.py` checks `Top_relief.3mf`, with no exception.
+  A mutation test proves that upstream's `Top.3mf` fails at D9.
+- **Printing:** print `Top_relief.3mf` with `Top.3mf`'s settings. Upstream's
+  file is an Orca project; the relieved file is geometry only.
 
-Moving D9 isn't an option: clearing the boss by 0.3 mm puts pad 1 into
-CAMERA_N.
+(The first estimate, 0.093 mm of overlap, assumed a plain cylinder. The
+check now measures the boss's own sections.)
 
 ## Phases
 
@@ -318,12 +322,12 @@ CAMERA_N.
    - **Duplicate vias:** removed.
    - **2 (fiducials):** not added, because JLC's rails carry fiducials when
      JLC panelizes. Decide at order time.
-4. Enclosure: done. Upstream's case is kept and checked against the board (see "Enclosure"), 7 mutations. O10 (D9 under the boss edge) is open.
+4. Enclosure: done. Upstream's tray, plus upstream's lid with one boss relieved (O10), checked against the board (see "Enclosure"); 8 mutations.
 5. Order docs and bring-up: written. `board/ORDER.md` covers every JLC option
    with its reason, the placement-preview table and the pigtail;
    `board/BRINGUP.md` is the bench steps with pass criteria. **Before ordering
    (ask the user):**
-   - independent design-review rounds (leaf-gw's lesson);
-   - O10;
+   - independent design-review rounds (leaf-gw's lesson; round 1 started
+     2026-11-29);
    - who builds the pigtail (O9);
    - the upload itself.

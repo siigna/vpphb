@@ -5,7 +5,8 @@
 The harness box design (schematic, board, 3D models, case) is by **Jericho
 Adler**: <https://github.com/jericho-adler/volvo-polestar-passthrough-harness-box>,
 licensed CERN-OHL-S-2.0 (see LICENSE). This rework is a modified version of
-it, and stays under CERN-OHL-S-2.0.
+it, and stays under CERN-OHL-S-2.0. `3D models/Case/Top_relief.3mf` is
+upstream's `Top.3mf` with one boss relieved (`board/enclosure/notch_lid.py`).
 
 ## comma.ai harness box
 

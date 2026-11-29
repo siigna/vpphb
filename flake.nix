@@ -19,9 +19,10 @@
         pkgs.kicad-small
         pkgs.freerouting
         pkgs.zip
+        # manifold3d + numpy: the case's mesh edit (board/enclosure/notch_lid.py)
         (pkgs.writeShellScriptBin "kicad-python" ''
           export PYTHONPATH=${pkgs.kicad-small.src}/lib/${pkgs.python3.libPrefix}/site-packages''${PYTHONPATH:+:$PYTHONPATH}
-          exec ${pkgs.python3}/bin/python3 "$@"
+          exec ${pkgs.python3.withPackages (ps: [ ps.manifold3d ps.numpy ])}/bin/python3 "$@"
         '')
       ];
     in {
