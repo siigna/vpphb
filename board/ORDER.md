@@ -58,9 +58,12 @@ for checking, not for upload.
 
 ### At the BOM step
 
-- **J3, J4 (JAE MX34032NF4, C5359473):** JLC had 2 in stock on 2026-11-28,
-  and each board needs 2. Use JLC's global sourcing (SPEC.md O5), or leave
-  them off and hand-solder.
+- **J3, J4 (JAE MX34032NF4, C5359473):** JLC had 2 in stock, and each board
+  needs 2. **Decided 2026-11-29: global-source the shortfall for all 5
+  boards** (8 short at $17.32 each, about $139 plus JLC's sourcing fee and lead
+  time).
+- **CR1, D10:** C81598 (Semtech 1N4148W, Basic). The original C83528 read 0 in
+  JLC's assembly stock.
 - **J2 (Molex 212528-0400, C5354889):** 20 in stock.
 - Everything else was well stocked on 2026-11-28 (`out/parts.csv`).
 - If a part is out of stock, stop and swap it in `schematic/parts.py`. Don't
