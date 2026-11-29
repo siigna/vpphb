@@ -249,7 +249,7 @@ dissipates 52 mW per resistor, within the ESR03's 250 mW.
   VCU is cut out. This decides whether J4's side needs termination when split.
   It has none now; R5 terminates the comma's VCU side.
 - **O8:** resolved: the footprint matches SJ114407; the pigtail is pin n to n.
-- **O9:** who builds the pigtail.
+- **O9:** resolved: a cable supplier, from `board/PIGTAIL.md` (the length is yours to measure in the car).
 - **O10:** resolved: the lid boss is relieved over D9 (`Top_relief.3mf`).
 
 ## Automated checks

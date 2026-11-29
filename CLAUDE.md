@@ -30,7 +30,7 @@ plan with its "Ask" stop points, and the leaf-gw lessons from ordering at JLC.
 
 ## Layout
 
-- `board/ORDER.md`, `board/BRINGUP.md`: JLC options and placement-preview table; bench bring-up with pass criteria.
+- `board/ORDER.md`, `board/BRINGUP.md`, `board/PIGTAIL.md`: JLC options and placement-preview table; bench bring-up with pass criteria; the VCU1 pigtail spec for a cable supplier.
 - `SPEC.md`: the approved spec (Phase 1). Its "Proposed changes" P1, P4-P8 and P11 are
   the only intended differences from upstream; `board/checks/equivalence.py`
   encodes them. A new design change means a SPEC entry plus a CHANGES entry.
