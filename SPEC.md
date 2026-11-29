@@ -224,7 +224,7 @@ VRWM 24 V, Cd 11 pF typ / 17 pF max per line. OK.
 | D9 | SMAJ16A (Littelfuse) | C74561 | Ext | 13748 |
 | K1 | G5V-2-H1 DC12 | C128021 | Ext | 10967 |
 | D1–D3, D8 | PESD1CAN,215 | C15771 | Ext | 94071 |
-| CR1 | 1N4148W-7-F | C83528 | Ext | 245428 |
+| CR1 | 1N4148W (Semtech) | C81598 | Basic | 4084401 (C83528, Diodes' -7-F, read 0 in JLC's assembly stock) |
 | J3, J4 | MX34032NF4 | C5359473 | Ext | **2** (2 per board) |
 | J1 | DX07S024XJ1R1100 | C134113 | Ext | 778 |
 | J2 | 212528-0400 | C5354889 | Ext | **20** |
@@ -234,7 +234,7 @@ VRWM 24 V, Cd 11 pF typ / 17 pF max per line. OK.
 | R6, R8 (P13), R9, R10 (P12), R12, R13 (P14) | 0603WAF4702T5E 47k | C25819 | Basic | 4465217 |
 | R11 (P14) | 0603WAF1002T5E 10k | C25804 | Basic | 38740498 |
 | Q2, Q3, Q4 (P12, P14) | 2N7002 (CJ; VGS ±20 V, VGS(th) 1.0–2.5 V) | C8545 | Basic | 5594113 |
-| D10 (P12) | 1N4148W-7-F | C83528 | Ext | same line as CR1 |
+| D10 (P12) | 1N4148W (Semtech) | C81598 | Basic | same line as CR1 |
 | D6 (P15) | BZT52C13 (12.4–14.1 V) | C21570 | Ext | 6208 |
 | D7 (P4) | BZT52C5V6 | C2119 | Ext | 28861 |
 | C1, C2 (P6) | CC0603KRX7R9BB104 100 nF 50 V | C14663 | Basic | 43475251 |

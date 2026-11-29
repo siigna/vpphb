@@ -103,18 +103,18 @@
       (tstamps "507fddd0-e494-5270-a7e4-2511aa140519"))
     (comp
       (ref "CR1")
-      (value "1N4148W-7-F")
+      (value "1N4148W")
       (description "")
       (footprint "Footprints:SOD123_DIO")
       (fields
         (field
-          (name "LCSC") "C83528")
+          (name "LCSC") "C81598")
         (field
-          (name "MPN") "1N4148W-7-F")
+          (name "MPN") "1N4148W")
         (field
-          (name "Manufacturer") "Diodes Inc")
+          (name "Manufacturer") "Semtech")
         (field
-          (name "JLC") "extended")
+          (name "JLC") "basic")
         (field
           (name "Description"))
         (field
@@ -163,18 +163,18 @@
       (tstamps "730dc923-5f42-5190-a58b-2dbed3a5d5b0"))
     (comp
       (ref "D10")
-      (value "1N4148W-7-F")
+      (value "1N4148W")
       (description "")
       (footprint "Footprints:SOD123_DIO")
       (fields
         (field
-          (name "LCSC") "C83528")
+          (name "LCSC") "C81598")
         (field
-          (name "MPN") "1N4148W-7-F")
+          (name "MPN") "1N4148W")
         (field
-          (name "Manufacturer") "Diodes Inc")
+          (name "Manufacturer") "Semtech")
         (field
-          (name "JLC") "extended")
+          (name "JLC") "basic")
         (field
           (name "Description"))
         (field

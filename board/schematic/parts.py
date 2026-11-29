@@ -30,8 +30,10 @@ PARTS = {
                "G5V-2-H1 DC12", "C128021", "G5V-2-H1 DC12", "Omron", "extended", 10967),
     "ESD_CAN": P("My_Components", "PESD1CAN", "My_Components:PESD1CAN",
                  "PESD1CAN", "C15771", "PESD1CAN,215", "Nexperia", "extended", 94071),
+    # C83528 (Diodes 1N4148W-7-F) read 0 in JLC's assembly stock at the BOM step
+    # (2026-11-29, though LCSC showed 244k); same diode and SOD-123, Basic, in stock
     "D_1N4148W": P("2026-08-11_15-27-44", "1N4148W-7-F", "Footprints:SOD123_DIO",
-                   "1N4148W-7-F", "C83528", "1N4148W-7-F", "Diodes Inc", "extended", 245428),
+                   "1N4148W", "C81598", "1N4148W", "Semtech", "basic", 4084401),
     # J3/J4 stock covers one board: JLC global sourcing (SPEC.md O5)
     "HARNESS32": P("My_Components", "JAE MX34032NF4", "harness_box:JAE MX34032NF4",
                    "MX34032NF4", "C5359473", "MX34032NF4", "JAE", "extended", 2),
