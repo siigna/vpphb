@@ -257,3 +257,16 @@ nix develop ~/src/github/esc-argot/leaf-gw#hardware --command bash -c '
   kicad-cli pcb drc --severity-all --format json -o /tmp/drc.json "PCB Files/Passthrough_HarnessBox_Final.kicad_pcb"
   kicad-cli sch erc --severity-all --format json -o /tmp/erc.json "PCB Files/Passthrough_HarnessBox_Final.kicad_sch"'
 ```
+
+## 6. Decisions (2026-11-28)
+
+- **Scope: option 1**, same function done properly. Passive comma box, no MCU,
+  no watchdog.
+- **Platform: CMA** (XC40 / C40 / Polestar 2).
+- **Goal: order boards for the user's own car.** Bench first; car testing is
+  the user's call.
+- **Power input: single J2, as in the Final schematic** (left to Claude's
+  discretion). The Final schematic is the newest artifact and the board matches
+  it; the dual VBAT/VOBD + STPS2H100ZFY + Phoenix J5/J6 text in the README and
+  the old review is stale. Fix the README; revisit only if Phase 1 finds a
+  reason the box needs a second source.
