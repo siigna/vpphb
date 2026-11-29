@@ -1,0 +1,33 @@
+# kicad-cli 10.0.8 on upstream 1fdde83, --severity-all
+
+DRC: 32 violations, 0 unconnected
+   20 lib_footprint_issues
+    8 silk_edge_clearance
+    4 holes_co_located
+    silk_edge_clearance | Silkscreen clipped by board edge | Rectangle on Edge.Cuts; Segment of J2 on F.Silkscreen
+    silk_edge_clearance | Silkscreen clipped by board edge | Rectangle on Edge.Cuts; Segment of J2 on F.Silkscreen
+    silk_edge_clearance | Silkscreen clipped by board edge | Rectangle on Edge.Cuts; Segment of J1 on F.Silkscreen
+    silk_edge_clearance | Silkscreen clipped by board edge | Rectangle on Edge.Cuts; Segment of J1 on F.Silkscreen
+    silk_edge_clearance | Silkscreen clipped by board edge | Rectangle on Edge.Cuts; Segment of J3 on F.Silkscreen
+    silk_edge_clearance | Silkscreen clipped by board edge | Rectangle on Edge.Cuts; Segment of J3 on F.Silkscreen
+    silk_edge_clearance | Silkscreen clipped by board edge | Rectangle on Edge.Cuts; Segment of J4 on F.Silkscreen
+    silk_edge_clearance | Silkscreen clipped by board edge | Rectangle on Edge.Cuts; Segment of J4 on F.Silkscreen
+    holes_co_located | Drilled holes co-located | Via [Net-(J3-Pad4)] on F.Cu - B.Cu; Via [Net-(J3-Pad4)] on F.Cu - B.Cu
+    holes_co_located | Drilled holes co-located | Via [Net-(J3-Pad11)] on F.Cu - B.Cu; Via [Net-(J3-Pad11)] on F.Cu - B.Cu
+    holes_co_located | Drilled holes co-located | Via [Net-(J3-Pad12)] on F.Cu - B.Cu; Via [Net-(J3-Pad12)] on F.Cu - B.Cu
+    holes_co_located | Drilled holes co-located | Via [/Harness_12v] on F.Cu - B.Cu; Via [/Harness_12v] on F.Cu - B.Cu
+
+ERC: 83 violations
+   53 lib_symbol_issues
+   20 footprint_link_issues
+   10 pin_to_pin
+    Pins of type Unspecified and Power input are connected | Symbol K1 Pin 1 [1, Unspecified, Line]; Symbol #PWR034 Pin 1 [Power input, Line]
+    Pins of type Unspecified and Passive are connected | Symbol K1 Pin 4 [4, Unspecified, Line]; Symbol D3 Pin 2 [CATHODE_2, Passive, Line]
+    Pins of type Unspecified and Passive are connected | Symbol K1 Pin 6 [6, Unspecified, Line]; Symbol R4 Pin 2 [Passive, Line]
+    Pins of type Unspecified and Passive are connected | Symbol K1 Pin 8 [8, Unspecified, Line]; Symbol U2 Pin 1 [COM, Passive, Line]
+    Pins of type Unspecified and Unspecified are connected | Symbol CR1 Pin 2 [Unspecified, Line]; Symbol K1 Pin 1 [1, Unspecified, Line]
+    Pins of type Unspecified and Unspecified are connected | Symbol CR1 Pin 1 [Unspecified, Line]; Symbol K1 Pin 16 [16, Unspecified, Line]
+    Pins of type Unspecified and Power input are connected | Symbol K1 Pin 16 [16, Unspecified, Line]; Symbol #PWR035 Pin 1 [Power input, Line]
+    Pins of type Unspecified and Passive are connected | Symbol K1 Pin 13 [13, Unspecified, Line]; Symbol J3 Pin 20 [20, Passive, Line]
+    Pins of type Unspecified and Passive are connected | Symbol K1 Pin 11 [11, Unspecified, Line]; Symbol U1 Pin 1 [COM, Passive, Line]
+    Pins of type Unspecified and Passive are connected | Symbol K1 Pin 9 [9, Unspecified, Line]; Symbol U1 Pin 2 [NC, Passive, Line]

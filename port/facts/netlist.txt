@@ -1,0 +1,69 @@
+# Nets of PCB Files/Passthrough_HarnessBox_Final.kicad_sch (kicad-cli 10.0.8 export, upstream 1fdde83)
+/CAMERA_N                  D2.2[CATHODE_2_2] J1.B3 J4.19[19_19] K1.6[6_6] R4.2 U2.2[NC_2]
+/CAMERA_P                  D2.1[CATHODE_1_1] J1.B2 J4.20[20_20] K1.11[11_11] U1.1[COM_1]
+/COMMA_N                   D1.2[CATHODE_2_2] J1.B10
+/COMMA_P                   D1.1[CATHODE_1_1] J1.B11
+/Harness_12v               J3.26[26_26] J4.26[26_26]
+/Harness_GND               J3.13[13_13] J4.13[13_13]
+/IGN                       J3.25[25_25] J4.25[25_25] R6.1
+/RADAR_N                   D8.2[CATHODE_2_2] J1.A10 J3.21[21_21] J4.21[21_21]
+/RADAR_P                   D8.1[CATHODE_1_1] J1.A11 J3.22[22_22] J4.22[22_22]
+/SBU 1                     J1.A8 R2.1 U1.6[IN_6] U2.6[IN_6]
+/SBU 2                     J1.B8 R7.1
+/VCU_N                     D3.2[CATHODE_2_2] J3.19[19_19] K1.4[4_4]
+/VCU_N_C                   J1.A3 K1.8[8_8] U2.1[COM_1]
+/VCU_P                     D3.1[CATHODE_1_1] J3.20[20_20] K1.13[13_13]
+/VCU_P_C                   J1.A2 K1.9[9_9] U1.2[NC_2]
+GND                        CR1.2 D1.3[CATHODE_COM_3] D2.3[CATHODE_COM_3] D3.3[CATHODE_COM_3] D8.3[CATHODE_COM_3] D9.2[2_2] J1.A1 J1.A12 J1.B1 J1.B12 J1.S1 J2.3 K1.1[1_1] Q1.2[S_2] R3.2 R8.2 U1.3[GND_3] U1.7[V-_7] U2.3[GND_3] U2.7[V-_7]
+Net-(J3-Pad2)              J3.2[2_2] J4.2[2_2]
+Net-(J3-Pad4)              J3.4[4_4] J4.4[4_4]
+Net-(J3-Pad11)             J3.11[11_11] J4.11[11_11]
+Net-(J3-Pad12)             J3.12[12_12] J4.12[12_12]
+Net-(J3-Pad23)             J3.23[23_23] J4.23[23_23]
+Net-(J3-Pad24)             J3.24[24_24] J4.24[24_24]
+Net-(J3-Pad27)             J3.27[27_27] J4.27[27_27]
+Net-(J3-Pad28)             J3.28[28_28] J4.28[28_28]
+Net-(J3-Pad29)             J3.29[29_29] J4.29[29_29]
+Net-(J3-Pad30)             J3.30[30_30] J4.30[30_30]
+Net-(J3-Pad31)             J3.31[31_31] J4.31[31_31]
+Net-(J3-Pad32)             J3.32[32_32] J4.32[32_32]
+Net-(Q1-D)                 Q1.3[D_3] R7.2
+Net-(Q1-G)                 Q1.1[G_1] R6.2 R8.1
+Net-(R2-Pad2)              R2.2 R3.1
+Net-(U1-NO)                R4.1 U1.8[NO_8]
+VIN                        CR1.1 D9.1[1_1] J1.A4 J1.A9 J1.B4 J1.B9 J2.4 K1.16[16_16] U1.4[V+_4] U1.5[VL_5] U2.4[V+_4] U2.5[VL_5]
+unconnected-(J1-PadA5)     J1.A5
+unconnected-(J1-PadA6)     J1.A6
+unconnected-(J1-PadA7)     J1.A7
+unconnected-(J1-PadB5)     J1.B5
+unconnected-(J1-PadB6)     J1.B6
+unconnected-(J1-PadB7)     J1.B7
+unconnected-(J2-Pad1)      J2.1
+unconnected-(J2-Pad2)      J2.2
+unconnected-(J3-Pad1)      J3.1[1_1]
+unconnected-(J3-Pad3)      J3.3[3_3]
+unconnected-(J3-Pad5)      J3.5[5_5]
+unconnected-(J3-Pad6)      J3.6[6_6]
+unconnected-(J3-Pad7)      J3.7[7_7]
+unconnected-(J3-Pad8)      J3.8[8_8]
+unconnected-(J3-Pad9)      J3.9[9_9]
+unconnected-(J3-Pad10)     J3.10[10_10]
+unconnected-(J3-Pad14)     J3.14[14_14]
+unconnected-(J3-Pad15)     J3.15[15_15]
+unconnected-(J3-Pad16)     J3.16[16_16]
+unconnected-(J3-Pad17)     J3.17[17_17]
+unconnected-(J3-Pad18)     J3.18[18_18]
+unconnected-(J4-Pad1)      J4.1[1_1]
+unconnected-(J4-Pad3)      J4.3[3_3]
+unconnected-(J4-Pad5)      J4.5[5_5]
+unconnected-(J4-Pad6)      J4.6[6_6]
+unconnected-(J4-Pad7)      J4.7[7_7]
+unconnected-(J4-Pad8)      J4.8[8_8]
+unconnected-(J4-Pad9)      J4.9[9_9]
+unconnected-(J4-Pad10)     J4.10[10_10]
+unconnected-(J4-Pad14)     J4.14[14_14]
+unconnected-(J4-Pad15)     J4.15[15_15]
+unconnected-(J4-Pad16)     J4.16[16_16]
+unconnected-(J4-Pad17)     J4.17[17_17]
+unconnected-(J4-Pad18)     J4.18[18_18]
+unconnected-(U2-NO-Pad8)   U2.8[NO_8]
