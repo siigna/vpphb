@@ -1,8 +1,8 @@
 # Volvo/Polestar CMA harness box: spec
 
-**Status: DRAFT for approval (Phase 1 exit).** Items marked **Proposed** are
-changes to the upstream design that need a yes/no. Items marked **Open** need a
-fact we don't have yet.
+**Status: approved 2026-11-28 (Phase 1 exit).** Every change in "Proposed
+changes" is accepted, with the choices recorded there. Items marked **Open**
+still need a fact we don't have yet.
 
 A passive comma-style harness box for Volvo CMA cars (XC40 / C40 / Polestar 2).
 It sits inline on the ADAS camera connector. A comma device on the USB-C port
@@ -145,11 +145,11 @@ VRWM 24 V, Cd 11 pF typ / 17 pF max per line. OK.
 |---|---|---|---|
 | P1 | Connect COMMA_P/N (J1 B11/B10) to J2 pin 2 / pin 1 | HB does this. Today the pair dead-ends at D1 | HB |
 | P2 | Tie Harness_GND (J3/J4.13) to board GND | HB ties harness GND to USB-C GND. CAN and the DG419s need a common reference | HB |
-| P3 | **Decision:** also feed VIN from Harness_12v (and/or IGN) through Schottky OR-ing, as HB does with STPS2H100ZFY. This is what the README describes. It reverses the Phase 0 "single J2" call. Without it, the box only works when something powers J2 | HB, README | HB |
+| P3 | **Accepted:** also feed VIN from Harness_12v (and/or IGN) through Schottky OR-ing, as HB does with STPS2H100ZFY. This is what the README describes. It reverses the Phase 0 "single J2" call. Without it, the box only works when something powers J2 | HB, README | HB |
 | P4 | Clamp Q1's gate, e.g. a 5.6 V zener gate→GND, or retune R6/R8 | VGS ±8 V is reached at IGN = 16 V | DMN3200U DS31188 p2 |
-| P5 | Protect the U1/U2 supply: series R + zener (about 15 V) or a regulated rail for V+/VL. The alternative is the 44 V classic DG419, with Ron 40 Ω | D9's clamp of 26 V is above the 18 V abs max | Vishay 76432 p2, Littelfuse SMAJ p2 |
+| P5 | **Accepted: series R + zener (about 15 V)** on V+/VL only, keeping the DG419LE. Rejected: the classic DG419 (Ron 40 Ω) and leaving it as-is | D9's clamp of 26 V is above the 18 V abs max | Vishay 76432 p2, Littelfuse SMAJ p2 |
 | P6 | 100 nF at each DG419 V+/VL | Review blocker 3 | recovered review |
-| P7 | **Decision:** add VCU-side termination when split (U2 NO → 120 Ω → VCU_P_C), as HB's optional R6 | Without it, the comma's side is unterminated when split | HB |
+| P7 | **Accepted:** add VCU-side termination when split (U2 NO → 120 Ω → VCU_P_C), as HB's optional R6 | Without it, the comma's side is unterminated when split | HB |
 | P8 | Put USB-C shell pads S2–S4 on GND | Only S1 is on GND now | DX07 footprint |
 | P9 | Fill MPN/LCSC on every BOM line (table below) | Review blocker 1 | |
 | P10 | Fix the README to match the built design | It describes parts that aren't there | |
@@ -171,17 +171,17 @@ VRWM 24 V, Cd 11 pF typ / 17 pF max per line. OK.
 | R2–R4 | ESR03EZPJ121 (0603) | C2846664 | Ext | 67786 |
 | R6–R8 | ESR03EZPJ102 (0603) | C253329 | Ext | 156463 |
 
-**Open O5:** J3/J4 stock covers one board. The options are JLC global sourcing,
-consigning, or buying at DigiKey/Mouser and hand-soldering. SBU1's 240 Ω at 5 V
+**O5 decided:** J3/J4 stock covers one board, so they will come through JLC
+global sourcing. SBU1's 240 Ω at 5 V
 dissipates 52 mW per resistor, within the ESR03's 250 mW.
 
 ## Open questions
 
 - **O1:** CMA camera-connector pinout, to confirm J3/J4 pin functions.
 - **O2:** Molex 212528-0400 pin positions.
-- **O3:** what feeds J2 in your install. This decides P3.
+- **O3:** resolved by P3 (the box no longer depends on J2 for power).
 - **O4:** SBU1 voltage from the comma, intercept on and off (bench).
-- **O5:** MX34032NF4 sourcing.
+- **O5:** resolved: JLC global sourcing.
 - **O6:** CMA camera bus bit rate, and CAN or CAN-FD. Upstream opendbc has no
   CMA port; one fork claims CMA support (`cschmittiey/openpilot`, unchecked).
   This decides whether the DG419LE's 20 pF / 11 Ω is fine. 500 kbit/s is
