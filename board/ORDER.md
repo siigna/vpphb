@@ -34,6 +34,7 @@ for checking, not for upload.
 | Surface finish | **ENIG** | J1 (USB-C, 0.5 mm pitch) wants a flat pad; HASL can bridge or leave it uneven |
 | Outer / inner copper | 1 oz / **1 oz** | VIN to the comma (up to ~1.5 A) runs on In2. Its trunk narrows to 0.7 mm for 6 mm (a CAMERA_P via) and 0.4–0.5 mm at J1's VBUS fan-out: about 25–30 °C rise at 1.5 A on 0.5 oz, roughly half that on 1 oz (IPC-2152 estimate, review round 2) |
 | Via covering | **Plugged** (JLC often no longer offers "Tented" for 4-layer) | the Gerbers draw every via covered by mask; plugged matches that. Not filled-and-capped (that's for via-in-pad; this board has none, `check_return_vias`), and not untented. Vias are 0.3 / 0.6 mm (the standard option) |
+| Min via hole size / diameter | **0.3 mm** (e.g. "0.3mm/(0.4/0.45mm)", no extra cost) | all 61 vias are 0.3 mm drill / 0.6 mm pad, none smaller; the smaller options cost extra for nothing. (J1's 0.45 mm holes are component holes, not vias) |
 | Min track / spacing | standard | narrowest track 0.187 mm, clearance setting 0.14 mm, both inside JLC's 4-layer minimums |
 | Board outline tolerance | ±0.2 mm (regular) | the case leaves 0.4–0.9 mm round the board |
 | Mark on PCB (order number) | remove it (option fee), or let JLC place it | "specify a location" needs a `JLCJLCJLCJLC` text on the board, which it doesn't have |
