@@ -21,6 +21,7 @@ from netlist import Netlist
 HERE = os.path.dirname(os.path.abspath(__file__))
 PCB_FILES = os.path.join(HERE, "..", "..", "PCB Files")
 PROJECT_LIBS = {lib: os.path.join(PCB_FILES, lib + ".pretty") for lib in ("My_Components", "Footprints")}
+PROJECT_LIBS["harness_box"] = os.path.join(HERE, "..", "footprints", "harness_box.pretty")
 
 
 def read_bom(path):

@@ -1,0 +1,457 @@
+"""Build the harness box board from upstream's layout and the generated netlist.
+
+    kicad-python build.py [OUTDIR]
+
+Stages:
+1. renet (renet.py): upstream copper onto the generated netlist.
+2. Swap J1-J4 to the edge-trimmed library.
+3. Place SPEC.md's new parts (placement.py).
+4. Fixed routes (routes.py).
+5. freerouting for the rest, with existing copper protected.
+6. Zones, GND return vias and stitching.
+7. Silk cleanup.
+
+The result is saved to OUTDIR (default: this directory) as
+harness_box.kicad_pcb with its .kicad_pro and fp-lib-table, but only when DRC
+is fully clean.
+"""
+
+import json
+import math
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+
+from collections import Counter
+
+import pcbnew as K
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "checks"))
+from netlist import Netlist  # noqa: E402
+
+import placement  # noqa: E402
+import renet  # noqa: E402
+import routes  # noqa: E402
+from fplib import PCB_FILES, load_footprint  # noqa: E402
+
+UPSTREAM = os.path.join(PCB_FILES, "Passthrough_HarnessBox_Final.kicad_pcb")
+NET = os.path.join(HERE, "..", "out", "harness_box.net")
+VIA = (0.6, 0.3)  # upstream's via (diameter, drill), mm
+
+
+def mm(v):
+    return K.FromMM(v)
+
+
+def swap_footprints(b, nl):
+    """Board footprints whose netlist footprint names another library (J1-J4:
+    harness_box, edge silk trimmed) are replaced by that library's copy, in
+    place: same position, rotation, pad nets and field placement."""
+    for old in list(b.GetFootprints()):
+        ref = old.GetReference()
+        want = nl.comps.get(ref, {}).get("footprint", "")
+        if not want or old.GetFPID().GetUniStringLibId() == want:
+            continue
+        nick, name = want.split(":", 1)
+        new = load_footprint(nick, name)
+        b.Add(new)
+        new.SetPosition(old.GetPosition())
+        new.SetOrientation(old.GetOrientation())
+        new.SetReference(ref)
+        new.SetValue(old.GetValue())
+        for nf, of in ((new.Reference(), old.Reference()), (new.Value(), old.Value())):
+            nf.SetPosition(of.GetPosition())
+            nf.SetTextAngle(of.GetTextAngle())
+            nf.SetLayer(of.GetLayer())
+            nf.SetVisible(of.IsVisible())
+            nf.SetAttributes(of)
+        nets = {p.GetNumber(): p.GetNet() for p in old.Pads()}
+        for p in new.Pads():
+            if p.GetNumber() in nets:
+                p.SetNet(nets[p.GetNumber()])
+        b.Delete(old)
+
+
+def place(b, nl):
+    for ref, (x, y, rot) in placement.PLACED.items():
+        lib, name, _c, _n = placement.NEW[ref]
+        fp = load_footprint(lib, name)
+        fp.SetReference(ref)
+        comp = nl.comps[ref]
+        fp.SetValue(comp["value"])
+        b.Add(fp)
+        fp.SetPosition(K.VECTOR2I(mm(x), mm(y)))
+        fp.SetOrientationDegrees(rot)
+        for p in fp.Pads():
+            name = nl.net_of(ref, p.GetNumber())
+            p.SetNet(renet.net_item(b, name) if name else b.FindNet(""))
+
+
+def dsn_prepare(txt):
+    """Protect existing wires; take GND out (the pours and placed vias carry it);
+    new VIN copper at 0.6 mm (the Power class's 2 mm can't reach an 0603 pad)."""
+    txt = txt.replace("(type route)", "(type protect)")
+    txt = re.sub(r"\n\s*\(plane GND \(polygon[^)]*\)\)", "", txt)
+    txt = re.sub(r"\n\s*\(net GND\n\s*\(pins[^)]*\)\n\s*\)", "", txt)
+    txt = re.sub(r"(\(class \S+[^(]*?) GND\b", r"\1", txt)
+    txt = re.sub(r"\(wire \(path [^)]*\)\(net GND\)\(type protect\)\)", lambda m: m.group(0).replace("(net GND)", ""), txt)
+    txt = re.sub(r"(\(class Power[^)]*\(circuit\s*\(use_via [^)]*\)\s*\)\s*\(rule\s*\(width )2000", r"\g<1>600", txt)
+    # In1 is the GND plane: freerouting routes on "power" layers too, so a
+    # board-sized keepout on In1 is what actually keeps it off
+    m = re.search(r"\(boundary\s*\(path pcb 0\s+([-\d.\s]+)\)", txt)
+    keep = f'\n    (keepout "in1_plane" (polygon In1.Cu 0 {" ".join(m.group(1).split())}))'
+    end = txt.index(")", m.end()) + 1  # the boundary's own closing paren
+    return txt[:end] + keep + txt[end:]
+
+
+def snapshot(b, net):
+    """Geometry of a net's tracks and vias (SES import replaces all routing)."""
+    out = []
+    for t in b.GetTracks():
+        if t.GetNetname() != net:
+            continue
+        if t.GetClass() == "PCB_VIA":
+            p = t.GetPosition()  # copy the numbers: the import deletes the objects these point into
+            out.append(("via", (p.x, p.y), t.GetWidth(K.F_Cu), t.GetDrill()))
+        else:
+            s, e = t.GetStart(), t.GetEnd()
+            out.append(("track", (s.x, s.y), (e.x, e.y), t.GetWidth(), t.GetLayer()))
+    return out
+
+
+def restore(b, net, items):
+    n = b.FindNet(net)
+    for it in items:
+        if it[0] == "via":
+            v = K.PCB_VIA(b)
+            v.SetPosition(K.VECTOR2I(*it[1]))
+            v.SetWidth(it[2])
+            v.SetDrill(it[3])
+            v.SetNet(n)
+            b.Add(v)
+        else:
+            t = K.PCB_TRACK(b)
+            t.SetStart(K.VECTOR2I(*it[1]))
+            t.SetEnd(K.VECTOR2I(*it[2]))
+            t.SetWidth(it[3])
+            t.SetLayer(it[4])
+            t.SetNet(n)
+            b.Add(t)
+
+
+def autoroute(b, work, passes=20):
+    """DSN -> freerouting -> SES. Upstream's (and every existing) wire is
+    protected, so freerouting only adds copper for what is still open.
+    freerouting isn't deterministic: validity is what must reproduce."""
+    dsn, ses = os.path.join(work, "board.dsn"), os.path.join(work, "board.ses")
+    if not K.ExportSpecctraDSN(b, dsn):
+        raise SystemExit("DSN export failed")
+    with open(dsn) as fh:
+        txt = dsn_prepare(fh.read())
+    with open(dsn, "w") as fh:
+        fh.write(txt)
+    cmd = ["freerouting", "-de", dsn, "-do", ses, "-mp", str(passes), "-mt", "1", "--gui.enabled=false"]
+    r = subprocess.run(cmd, capture_output=True, text=True, timeout=900)  # wall-time cap only; passes bound the search
+    with open(os.path.join(work, "freerouting.log"), "w") as fh:
+        fh.write(r.stdout + r.stderr)
+    if r.returncode != 0 or not os.path.exists(ses):
+        raise SystemExit(f"freerouting failed, see {work}/freerouting.log")
+    gnd = snapshot(b, "GND")
+    if not K.ImportSpecctraSES(b, ses):
+        raise SystemExit("SES import failed")
+    restore(b, "GND", gnd)
+
+
+def lay_routes(b):
+    for net, layer, w, pts in routes.ROUTES:
+        for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+            t = K.PCB_TRACK(b)
+            t.SetStart(K.VECTOR2I(mm(x0), mm(y0)))
+            t.SetEnd(K.VECTOR2I(mm(x1), mm(y1)))
+            t.SetWidth(mm(w))
+            t.SetLayer(b.GetLayerID(layer))
+            t.SetNet(b.FindNet(net))
+            b.Add(t)
+    for net, (x, y) in routes.VIAS:
+        v = K.PCB_VIA(b)
+        v.SetPosition(K.VECTOR2I(mm(x), mm(y)))
+        v.SetWidth(mm(VIA[0]))
+        v.SetDrill(mm(VIA[1]))
+        v.SetNet(b.FindNet(net))
+        b.Add(v)
+
+
+GND_LAYERS = (K.F_Cu, K.In1_Cu, K.In2_Cu, K.B_Cu)
+# GND pads that get a via of their own: D1's (review blocker 4) and the new
+# decoupling / clamp returns (SPEC.md P4-P6)
+# (C1's is a fixed route: routes.py)
+RETURN_VIAS = [("D1", "3"), ("C2", "2"), ("D6", "2"), ("D7", "2")]
+
+
+def gnd_zone(b):
+    z = [z for z in b.Zones() if z.GetNetname() == "GND"][0]
+    ls = z.GetLayerSet()
+    ls.AddLayer(K.In2_Cu)  # review blocker 5: B.Cu signals get a reference next door
+    z.SetLayerSet(ls)
+    z.SetIslandRemovalMode(K.ISLAND_REMOVAL_MODE_ALWAYS)  # no floating GND fragments
+    return z
+
+
+def fill(b):
+    K.ZONE_FILLER(b).Fill(b.Zones())
+
+
+def in_fill(z, lay, p, r):
+    """Is a disc of radius r at p wholly inside z's fill on lay?"""
+    fp = z.GetFilledPolysList(lay)
+    pts = [p] + [K.VECTOR2I(int(p.x + r * math.cos(a)), int(p.y + r * math.sin(a))) for a in [i * math.pi / 6 for i in range(12)]]
+    return any(all(fp.Outline(i).PointInside(q) for q in pts) for i in range(fp.OutlineCount()))
+
+
+def pad_boxes(b, grow):
+    """Every pad's box grown by `grow` (nm): no via in or against a pad."""
+    out = []
+    for f in b.GetFootprints():
+        for p in f.Pads():
+            bb = p.GetBoundingBox()
+            out.append((bb.GetLeft() - grow, bb.GetTop() - grow, bb.GetRight() + grow, bb.GetBottom() + grow))
+    return out
+
+
+def via_spot(z, centre, radius, step=0.2, link_from=None):
+    """Nearest point to centre (within radius, mm) where a via sits inside GND
+    fill on every layer, so it clears every other net by the zone's clearance,
+    and off every pad (no via-in-pad: solder wicks down it)."""
+    r = mm(VIA[0] / 2 + 0.05)
+    pads = pad_boxes(z.GetBoard(), mm(VIA[0] / 2 + 0.1))
+    n = int(radius / step)
+    cands = sorted(((i * step) ** 2 + (j * step) ** 2, i, j) for i in range(-n, n + 1) for j in range(-n, n + 1))
+    for d2, i, j in cands:
+        if d2 > radius ** 2:
+            break
+        p = K.VECTOR2I(centre.x + mm(i * step), centre.y + mm(j * step))
+        if any(x0 < p.x < x1 and y0 < p.y < y1 for x0, y0, x1, y1 in pads):
+            continue
+        if all(in_fill(z, lay, p, r) for lay in GND_LAYERS) and (link_from is None or link_ok(z, link_from, p)):
+            return p
+    return None
+
+
+LINK_W = 0.4  # mm, return-via link track
+
+
+CLEAR = 0.25  # mm, return-via link to any other net
+
+
+def link_ok(z, pad, p):
+    """The straight F.Cu link pad -> p keeps CLEAR from every other net's
+    F.Cu track, via and pad."""
+    b, net, u = z.GetBoard(), pad.GetNetname(), K.ToMM
+    a = (u(pad.GetPosition().x), u(pad.GetPosition().y))
+    e = (u(p.x), u(p.y))
+    for t in b.GetTracks():
+        if t.GetNetname() == net:
+            continue
+        if t.GetClass() == "PCB_VIA":
+            q = t.GetPosition()
+            if placement.seg_dist(u(q.x), u(q.y), *a, *e) < CLEAR + u(t.GetWidth(K.F_Cu)) / 2 + LINK_W / 2:
+                return False
+        elif t.GetLayer() == K.F_Cu:
+            s0, s1 = (u(t.GetStart().x), u(t.GetStart().y)), (u(t.GetEnd().x), u(t.GetEnd().y))
+            d = 0.0 if placement.crosses(a, e, s0, s1) else min(
+                placement.seg_dist(*a, *s0, *s1), placement.seg_dist(*e, *s0, *s1),
+                placement.seg_dist(*s0, *a, *e), placement.seg_dist(*s1, *a, *e))
+            if d < CLEAR + u(t.GetWidth()) / 2 + LINK_W / 2:
+                return False
+    for f in b.GetFootprints():
+        for q in f.Pads():
+            if q.GetNetname() == net or not q.IsOnLayer(K.F_Cu):
+                continue
+            bb = q.GetBoundingBox()
+            g = CLEAR + LINK_W / 2
+            if placement.rect_seg_dist((u(bb.GetLeft()) - g, u(bb.GetTop()) - g, u(bb.GetRight()) + g, u(bb.GetBottom()) + g), a, e) == 0.0:
+                return False
+    return True
+
+
+def add_via(b, net, p):
+    v = K.PCB_VIA(b)
+    v.SetPosition(p)
+    v.SetWidth(mm(VIA[0]))
+    v.SetDrill(mm(VIA[1]))
+    v.SetNet(b.FindNet(net))
+    b.Add(v)
+    return v
+
+
+def return_vias(b, z):
+    pads = {(f.GetReference(), p.GetNumber()): p for f in b.GetFootprints() for p in f.Pads()}
+    for ref, num in RETURN_VIAS:
+        pad = pads[(ref, num)]
+        p = via_spot(z, pad.GetPosition(), 3.0, link_from=pad)
+        if p is None:
+            raise SystemExit(f"no room for a GND via by {ref}.{num}")
+        add_via(b, "GND", p)
+        t = K.PCB_TRACK(b)  # short F.Cu link pad -> via
+        t.SetStart(pad.GetPosition())
+        t.SetEnd(p)
+        t.SetWidth(mm(LINK_W))
+        t.SetLayer(K.F_Cu)
+        t.SetNet(b.FindNet("GND"))
+        b.Add(t)
+    fill(b)
+
+
+def gnd_groups(b, z):
+    """Filled GND outlines joined through GND vias / THT pads: list of groups,
+    biggest first; each group a list of (layer, outline index)."""
+    nodes = [(lay, i) for lay in GND_LAYERS for i in range(z.GetFilledPolysList(lay).OutlineCount())]
+    links = [t.GetPosition() for t in b.GetTracks() if t.GetClass() == "PCB_VIA" and t.GetNetname() == "GND"]
+    links += [p.GetPosition() for f in b.GetFootprints() for p in f.Pads()
+              if p.GetNetname() == "GND" and p.GetAttribute() == K.PAD_ATTRIB_PTH]
+    parent = list(range(len(nodes)))
+
+    def find(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+    for pos in links:
+        hit = [k for k, (lay, i) in enumerate(nodes) if z.GetFilledPolysList(lay).Outline(i).PointInside(pos)]
+        for k in hit[1:]:
+            parent[find(k)] = find(hit[0])
+    groups = {}
+    for k in range(len(nodes)):
+        groups.setdefault(find(k), []).append(nodes[k])
+    return sorted(groups.values(), key=len, reverse=True)
+
+
+def stitch(b, z, rounds=6):
+    """Via every GND fragment that the pour reaches only through an SMD pad
+    into the rest of the plane."""
+    for _ in range(rounds):
+        groups = gnd_groups(b, z)
+        if len(groups) == 1:
+            return 0
+        placed = 0
+        for g in groups[1:]:
+            for lay, i in g:
+                bb = z.GetFilledPolysList(lay).Outline(i).BBox()
+                p = via_spot(z, bb.Centre(), max(K.ToMM(bb.GetWidth()), K.ToMM(bb.GetHeight())) / 2 + 0.2)
+                if p is not None:
+                    add_via(b, "GND", p)
+                    placed += 1
+                    break
+        if not placed:
+            return len(groups) - 1
+        fill(b)
+    return len(gnd_groups(b, z)) - 1
+
+
+COPPER_ERRORS = {"clearance", "shorting_items", "tracks_crossing", "hole_clearance", "track_width",
+                 "annular_width", "copper_edge_clearance", "solder_mask_bridge", "track_dangling",
+                 "via_dangling", "holes_co_located", "hole_to_hole", "drill_out_of_range", "items_not_allowed"}
+
+
+def drc(pcb, js):
+    """kicad-cli DRC with the project's rules: (violations by type, unconnected count)."""
+    subprocess.run(["kicad-cli", "pcb", "drc", "--severity-all", "--format", "json", "-o", js, pcb],
+                   capture_output=True, text=True, check=False)
+    with open(js) as fh:
+        d = json.load(fh)
+    return Counter(v["type"] for v in d["violations"]), len(d["unconnected_items"])
+
+
+def silk_cleanup(b):
+    """Reference text that lands on a pad or another part's silk goes to F.Fab
+    (JLC assembles from the CPL; refs stay on the fab drawing)."""
+    def box(it):
+        bb = it.GetBoundingBox()
+        return (bb.GetLeft(), bb.GetTop(), bb.GetRight(), bb.GetBottom())
+
+    def hit(a, c):
+        return a[0] < c[2] and c[0] < a[2] and a[1] < c[3] and c[1] < a[3]
+    fps = list(b.GetFootprints())
+    pads = [(f.GetReference(), box(p)) for f in fps for p in f.Pads() if p.IsOnLayer(K.F_Cu)]
+    silk = [(f.GetReference(), box(g)) for f in fps for g in f.GraphicalItems() if g.GetLayer() == K.F_SilkS]
+    moved = []
+    for f in fps:
+        ref = f.Reference()
+        if ref.GetLayer() != K.F_SilkS or not ref.IsVisible():
+            continue
+        r = box(ref)
+        if f.GetReference() in placement.PLACED or any(hit(r, c) for _o, c in pads) or \
+           any(o != f.GetReference() and hit(r, c) for o, c in silk + [(g.GetReference(), box(g.Reference())) for g in fps if g is not f and g.Reference().GetLayer() == K.F_SilkS]):
+            ref.SetLayer(K.F_Fab)
+            moved.append(f.GetReference())
+    return moved
+
+
+def write_lib_table(out):
+    """fp-lib-table for a board in `out`, relative to it (${KIPRJMOD})."""
+    rel = os.path.relpath(PCB_FILES, out)
+    with open(os.path.join(out, "fp-lib-table"), "w") as f:
+        f.write("(fp_lib_table\n\t(version 7)\n")
+        for nick in ("My_Components", "Footprints"):
+            f.write(f'\t(lib (name "{nick}")(type "KiCad")(uri "${{KIPRJMOD}}/{rel}/{nick}.pretty")(options "")(descr ""))\n')
+        own = os.path.relpath(os.path.join(HERE, "..", "footprints", "harness_box.pretty"), out)
+        f.write(f'\t(lib (name "harness_box")(type "KiCad")(uri "${{KIPRJMOD}}/{own}")(options "")(descr "J1-J4, edge silk trimmed"))\n')
+        for nick in sorted({lib for lib, *_ in placement.NEW.values()} - {"My_Components", "Footprints"}):
+            f.write(f'\t(lib (name "{nick}")(type "KiCad")(uri "${{KICAD9_FOOTPRINT_DIR}}/{nick}.pretty")(options "")(descr "KiCad stock"))\n')
+        f.write(")\n")
+
+
+def save(b, out):
+    os.makedirs(out, exist_ok=True)
+    b.Save(os.path.join(out, "harness_box.kicad_pcb"))
+    shutil.copy(os.path.join(PCB_FILES, "Passthrough_HarnessBox_Final.kicad_pro"), os.path.join(out, "harness_box.kicad_pro"))
+    write_lib_table(out)
+
+
+def build(out, work, route=True):
+    b = K.LoadBoard(UPSTREAM)
+    nl = Netlist.load(NET)
+    r = renet.renet(b, NET)
+    print({k: v for k, v in r.items() if k != "log"}, *r["log"], sep="\n  ")
+    swap_footprints(b, nl)
+    place(b, nl)
+    lay_routes(b)
+    z = gnd_zone(b)
+    if route:
+        autoroute(b, work)
+    fill(b)
+    return_vias(b, z)
+    left = stitch(b, z)
+    print(f"  refs moved to F.Fab: {silk_cleanup(b)}")
+    print(f"  GND groups not joined by vias/THT (DRC judges track links): {left}")
+    save(b, out)
+    return b
+
+
+def build_valid(out, tries=4):
+    """freerouting isn't deterministic: build until DRC reports nothing at all
+    (errors, warnings, unconnected), at most `tries` times. What must
+    reproduce is validity, not bytes; check_layout.sh re-checks the result."""
+    work = tempfile.mkdtemp(prefix="harness_box_build_")
+    stage = os.path.join(work, "board")
+    for i in range(1, tries + 1):
+        build(stage, work)
+        v, unconnected = drc(os.path.join(stage, "harness_box.kicad_pcb"), os.path.join(work, "drc.json"))
+        print(f"try {i}: DRC {dict(v) or 0}, unconnected {unconnected}")
+        if not v and not unconnected:
+            os.makedirs(out, exist_ok=True)
+            for f in ("harness_box.kicad_pcb", "harness_box.kicad_pro"):
+                shutil.copy(os.path.join(stage, f), os.path.join(out, f))
+            write_lib_table(out)  # its paths are relative to where the board lands
+            shutil.rmtree(work)
+            return True
+    print(f"no valid board; last try's files in {work}")
+    return False
+
+
+if __name__ == "__main__":
+    sys.exit(0 if build_valid(sys.argv[1] if len(sys.argv) > 1 else HERE) else 1)

@@ -1,7 +1,9 @@
 """Every part on the board, with its JLCPCB/LCSC sourcing (SPEC.md "BOM / LCSC").
 
 Upstream parts keep upstream's symbols and footprints (extracted into
-`PCB Files/`). LCSC numbers and stock are from JLCPCB's parts search on
+`PCB Files/`), except J1-J4, whose footprints live in
+`board/footprints/harness_box.pretty`: upstream's, minus the silkscreen that
+overhangs the board edge (port/tools/trim_edge_silk.py). LCSC numbers and stock are from JLCPCB's parts search on
 2026-11-28. `jlc` is "basic" (no setup fee) or "extended".
 """
 
@@ -30,11 +32,11 @@ PARTS = {
     "D_1N4148W": P("2026-08-11_15-27-44", "1N4148W-7-F", "Footprints:SOD123_DIO",
                    "1N4148W-7-F", "C83528", "1N4148W-7-F", "Diodes Inc", "extended", 245428),
     # J3/J4 stock covers one board: JLC global sourcing (SPEC.md O5)
-    "HARNESS32": P("My_Components", "JAE MX34032NF4", "My_Components:JAE MX34032NF4",
+    "HARNESS32": P("My_Components", "JAE MX34032NF4", "harness_box:JAE MX34032NF4",
                    "MX34032NF4", "C5359473", "MX34032NF4", "JAE", "extended", 2),
-    "USB_C": P("My_Components", "JAE DX07S024XJ1R1100 Generic", "My_Components:JAE DX07S024XJ1R1100",
+    "USB_C": P("My_Components", "JAE DX07S024XJ1R1100 Generic", "harness_box:JAE DX07S024XJ1R1100",
                "DX07S024XJ1R1100", "C134113", "DX07S024XJ1R1100", "JAE", "extended", 778),
-    "MOLEX4": P("My_Components", "Molex 2125280400", "My_Components:Molex 2125280400",
+    "MOLEX4": P("My_Components", "Molex 2125280400", "harness_box:Molex 2125280400",
                 "212528-0400", "C5354889", "2125280400", "Molex", "extended", 20),
     # 150 V / 250 mW anti-surge thick film (upstream's choice, kept for the new R1/R5 too)
     "R_120": P("My_Components", "ESR03EZPJ121", "My_Components:Rohm ESR03EZPJ121",

@@ -1,0 +1,8 @@
+(fp_lib_table
+	(version 7)
+	(lib (name "My_Components")(type "KiCad")(uri "${KIPRJMOD}/../../PCB Files/My_Components.pretty")(options "")(descr ""))
+	(lib (name "Footprints")(type "KiCad")(uri "${KIPRJMOD}/../../PCB Files/Footprints.pretty")(options "")(descr ""))
+	(lib (name "harness_box")(type "KiCad")(uri "${KIPRJMOD}/../footprints/harness_box.pretty")(options "")(descr "J1-J4, edge silk trimmed"))
+	(lib (name "Capacitor_SMD")(type "KiCad")(uri "${KICAD9_FOOTPRINT_DIR}/Capacitor_SMD.pretty")(options "")(descr "KiCad stock"))
+	(lib (name "Diode_SMD")(type "KiCad")(uri "${KICAD9_FOOTPRINT_DIR}/Diode_SMD.pretty")(options "")(descr "KiCad stock"))
+)

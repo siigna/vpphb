@@ -345,7 +345,7 @@
       (ref "J1")
       (value "DX07S024XJ1R1100")
       (description "USB-C Connector 24 conductor, right angle, generic pins")
-      (footprint "My_Components:JAE DX07S024XJ1R1100")
+      (footprint "harness_box:JAE DX07S024XJ1R1100")
       (fields
         (field
           (name "LCSC") "C134113")
@@ -358,7 +358,7 @@
         (field
           (name "Description") "USB-C Connector 24 conductor, right angle, generic pins")
         (field
-          (name "Footprint") "My_Components:JAE DX07S024XJ1R1100")
+          (name "Footprint") "harness_box:JAE DX07S024XJ1R1100")
         (field
           (name "Datasheet") "kicad-embed://JAE DX07S024XJ1 USB Connector.pdf")
         (field
@@ -375,7 +375,7 @@
       (ref "J2")
       (value "212528-0400")
       (description "Molex connector - 4 conductor, right angle")
-      (footprint "My_Components:Molex 2125280400")
+      (footprint "harness_box:Molex 2125280400")
       (fields
         (field
           (name "LCSC") "C5354889")
@@ -388,7 +388,7 @@
         (field
           (name "Description") "Molex connector - 4 conductor, right angle")
         (field
-          (name "Footprint") "My_Components:Molex 2125280400")
+          (name "Footprint") "harness_box:Molex 2125280400")
         (field
           (name "Datasheet") "kicad-embed://Molex 2125280000 connectors.pdf")
         (field
@@ -405,7 +405,7 @@
       (ref "J3")
       (value "MX34032NF4")
       (description "automotive connector, 32 conductor, right angle")
-      (footprint "My_Components:JAE MX34032NF4")
+      (footprint "harness_box:JAE MX34032NF4")
       (fields
         (field
           (name "LCSC") "C5359473")
@@ -418,7 +418,7 @@
         (field
           (name "Description") "automotive connector, 32 conductor, right angle")
         (field
-          (name "Footprint") "My_Components:JAE MX34032NF4")
+          (name "Footprint") "harness_box:JAE MX34032NF4")
         (field
           (name "Datasheet") "kicad-embed://JAE MX34032NF4 connector.pdf")
         (field
@@ -435,7 +435,7 @@
       (ref "J4")
       (value "MX34032NF4")
       (description "automotive connector, 32 conductor, right angle")
-      (footprint "My_Components:JAE MX34032NF4")
+      (footprint "harness_box:JAE MX34032NF4")
       (fields
         (field
           (name "LCSC") "C5359473")
@@ -448,7 +448,7 @@
         (field
           (name "Description") "automotive connector, 32 conductor, right angle")
         (field
-          (name "Footprint") "My_Components:JAE MX34032NF4")
+          (name "Footprint") "harness_box:JAE MX34032NF4")
         (field
           (name "Datasheet") "kicad-embed://JAE MX34032NF4 connector.pdf")
         (field

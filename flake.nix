@@ -17,6 +17,8 @@
       # kicad-cli, and `kicad-python`: pkgs.python3 with KiCad's pcbnew module (layout, port/tools)
       kicadTools = pkgs: [
         pkgs.kicad-small
+        pkgs.freerouting
+        pkgs.zip
         (pkgs.writeShellScriptBin "kicad-python" ''
           export PYTHONPATH=${pkgs.kicad-small.src}/lib/${pkgs.python3.libPrefix}/site-packages''${PYTHONPATH:+:$PYTHONPATH}
           exec ${pkgs.python3}/bin/python3 "$@"
