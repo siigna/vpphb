@@ -1,18 +1,23 @@
 # Volvo/Polestar CMA harness box: spec
 
-**Status: approved 2026-11-28 (Phase 1 exit).** Every change in "Proposed
-changes" is accepted, with the choices recorded there. Items marked **Open**
-still need a fact we don't have yet.
+**Status: approved 2026-11-28 (Phase 1 exit), revised the same day** when the
+VCU1 pinout arrived: P2 and P3 are withdrawn (see "Proposed changes"). Items
+marked **Open** still need a fact we don't have yet.
 
 A passive comma-style harness box for Volvo CMA cars (XC40 / C40 / Polestar 2).
-It sits inline on the ADAS camera connector. A comma device on the USB-C port
-does the man-in-the-middle in software. The box has no MCU.
+It sits inline on the **VCU1 connector 4/338.EB** (Vehicle Computational Unit
+1) and intercepts Mid 1 CAN (pins 19/20). A comma device on the USB-C port does
+the man-in-the-middle in software. The box has no MCU.
 
 ```text
-car (VCU side) ──J3 32-pin──▶ [ box ] ──J4 32-pin──▶ camera
-                                 │
-                            J1 USB-C ──▶ comma        J2 Molex 4-pin ◀── power / comma-power
+VCU1 ◀──pigtail (32-pin plug ↔ plug)──J3 [ box ] J4◀── car harness plug 4/338.EB
+                                         │    │
+                         comma ◀── J1 USB-C    J2 Molex 4-pin ◀── comma power (OBD): 12 V, GND, CAN3
 ```
+
+The box needs three cables: the pigtail to the VCU (see "Pigtail"), comma power
+on J2 (the box's **only** power and ground; the VCU connector has no chassis
+ground), and the comma's USB-C cable.
 
 The box is derived from comma's open harness box
 ([`harness/v3/Harness_Box.pdf`](https://github.com/commaai/hardware/blob/master/harness/v3/Harness_Box.pdf),
@@ -34,8 +39,11 @@ when the ignition is off or the box is unpowered (P11).
    through copper.
 2. **comma-compatible.** J1's pinout, SBU loads and ignition signalling follow
    comma's OBD-C convention, so stock panda firmware works unmodified.
-3. **No car modification.** J3/J4 mate with the car and camera connectors as
-   upstream intended.
+3. **No car modification.** J4 takes the car's VCU1 harness plug; J3 reaches the
+   VCU header through the pigtail. Nothing is cut or spliced.
+6. **Don't load the VCU's feeds.** Pins 25 (+15) and 26 (+30) are the VCU's own
+   0.35 mm² fused supplies (VIDA). The box may sense +15 and hold K1 from it
+   (about 20 mA in total), but the comma is powered only from J2.
 4. **Assembled by JLCPCB.** Every part has an LCSC number. Hand work is limited
    to the THT relay if JLC can't place it.
 5. **Checked.** ERC, DRC, the netlist safety checks and the fab outputs run from
@@ -54,39 +62,70 @@ for pin positions.
 | A2 / A3 | CAN0_H / L (car) | VCU_P_C / VCU_N_C | K1 NO (9 / 8), U1 NC / U2 COM |
 | B2 / B3 | CAN2_H / L (camera) | CAMERA_P / CAMERA_N | J4.20 / 19, K1 NC, U1 COM / U2 NC |
 | A11 / A10 | CAN1_H / L (radar) | RADAR_P / RADAR_N | J3/J4.22 / 21 pass-through |
-| B11 / B10 | CAN3_H / L (comma power) | COMMA_P / COMMA_N | **only D1** (see P1) |
+| B11 / B10 | CAN3_H / L (comma power) | COMMA_P / COMMA_N | J2.2 / J2.1 (P1) |
 | A8 | SBU1 (relay) | SBU 1 | U1/U2 IN, 240 Ω to GND |
 | B8 | SBU2 (ignition) | SBU 2 | R7 1 kΩ → Q1 drain |
 | A4 A9 B4 B9 | VIN | VIN | 12 V to the comma |
-| A1 A12 B1 B12, S1 | GND | GND | S2–S4 are in no net (see P8) |
+| A1 A12 B1 B12, S1–S4 | GND | GND | S2–S4 added by P8 |
 
 When the cable is flipped, panda swaps buses 0 and 2 in software
 (`panda/board/drivers/can_common.h:131-136`). The harness side doesn't change.
 
-### J3 (CAR / VCU side) and J4 (camera side): JAE MX34032NF4
+### J3 (VCU side) and J4 (car harness side): JAE MX34032NF4
 
-Source: the netlist, and the JAE drawing SJ114407 (the footprint matches its
-2.2 mm pitch, its 1.1 mm row offset and its pegs; whether the drawing is a top
-or bottom view is unverified). The car-side pin functions come from upstream's
-net names only. **Open O1:** confirm the pin functions against a Volvo CMA
-camera-connector pinout.
+Pin functions: Volvo VIDA wiring data for **4/338.EB, Vehicle Computational
+Unit 1 (VCU1)**, with a front-view pinout ("Volvo-style", numbered as the
+table). Both come from Paper's reference design (paper5590/openpilot; posted in
+a Discord thread, forwarded by the user 2026-11-28). This resolves O1.
+Footprint: JAE drawing SJ114407 (2.2 mm pitch, 1.1 mm row offset, pegs all
+match). Upstream named 19/20 "VCU" on J3 and "CAMERA" on J4. The names are kept
+in the code, but J4's side is the car harness (Mid 1 CAN), not a camera.
 
-| pin(s) | net | J3 ↔ J4 |
-|---|---|---|
-| 19 / 20 | VCU_N / VCU_P (J3), CAMERA_N / CAMERA_P (J4) | through K1 or U1/U2 |
-| 21 / 22 | RADAR_N / RADAR_P | copper, also J1.A10/A11 |
-| 25 | IGN | copper, also R6 → Q1 |
-| 26 | Harness_12v | copper only |
-| 13 | Harness_GND | copper only, **not board GND** (see P2) |
-| 2, 4, 11, 12, 23, 24, 27–32 | (unnamed) | copper |
-| 1, 3, 5–10, 14–18 | | not connected on either side |
+| pin | VIDA signal | wire | on the box |
+|---|---|---|---|
+| 2, 4 | LIN | 0.35 VT/WH, GN | copper |
+| 11 / 12 / 13 | sensor supply / sensor signal / **sensor ground (out)**, to 7/118 | 0.5 | copper only; **13 is not chassis ground** |
+| 19 / 20 | Mid 1 CAN L / H | 0.35 BN/GN, BN/WH | **intercepted:** K1 / U1-U2 |
+| 21 / 22 | Front 1 CAN L / H | 0.35 | copper, plus comma CAN1 (J1 A10/A11) |
+| 23 | Chassis CAN H | 0.35 GN/YE | copper |
+| 24 | Front 3 CAN H | 0.35 WH/GN | copper |
+| 25 | +15 (ignition relay), in | 0.35 BU/GN | copper, plus K1 coil and the R6/R8 → Q1 sense |
+| 26 | +30 battery feed (fuse EF23), in | 0.35 RD | copper only |
+| 27 / 28, 29 / 30 | FlexRay BP / BM (two branches) | 0.35 GN, WH | copper: route as pairs (Phase 3) |
+| 31 / 32 | sensor supply / sensor ground (out), to 94/303 | 0.35 | copper |
+| 1, 3, 5–10, 14–18 | (not in the VIDA table) | | not connected |
+
+The VIDA table gives only the H line for pins 23 and 24.
+
+**Open O8:** check the VCU header's view against the box's J3/J4 orientation
+before layout, so that a pin-n-to-n pigtail is right. The pinout image is a
+front view.
+
+### Pigtail (J3 ↔ VCU1)
+
+J3 is a header and so is the VCU's connector, so they need a plug-to-plug
+cable, wired pin n to pin n. Paper's T-harness BOM (wiki "T-Harness Creation
+(Red Panda)") uses an MX34032SF4 plug on the VCU and M34S75C4F2 crimps, which
+suggests this BOM per cable (inferred, verify against the JAE drawings):
+
+| qty | part |
+|---|---|
+| 2 | JAE MX34032SF4 (plug) |
+| 42 | JAE M34S75C4F2 crimp (21 positions × 2 ends) |
+| 21 | 0.35 mm² (22 AWG) wire, as short as the mounting allows |
+
+The used positions are 2, 4, 11–13 and 19–32. Upstream's community found this
+cable hard to build; one builder had a cable supplier make 5. **Open O9:**
+make it yourself (JAE crimp tool) or have it made. FlexRay (27–30) runs through
+the pigtail and the box, so keep it short and keep the pairs twisted.
 
 ### J2: Molex 212528-0400 (4-pin)
 
-HB uses the same part as comma-power: pin 1 CAN3_L, pin 2 CAN3_H, pin 3 GND,
-pin 4 VIN. This box uses only pins 3 (GND) and 4 (VIN). **Open O2:** the Molex
-drawing hasn't been fetched (the download timed out), so the pin positions are
-unverified. **O3 resolved by P3:** J2 is no longer the box's only power input.
+HB uses the same part for comma power: pin 1 CAN3_L, pin 2 CAN3_H, pin 3 GND,
+pin 4 VIN. With P1 this box uses all four. J2 is the box's only power and
+ground. **Open O2:** the Molex drawing hasn't been fetched (the download timed
+out), so the pin positions are unverified. **O3:** comma power, from the OBD
+port.
 
 ## Blocks
 
@@ -97,13 +136,14 @@ Datasheet K046-E1-06 p2/p4.
   0.6 V, max 21.6 V.
 - **Contacts:** 1 A at 24 VDC.
 - **Pinout:** coil 1–16, COM 4/13, NC 6/11, NO 8/9. It matches the netlist.
-- **CR1:** cathode to VIN, which is correct. The footprint's band on pad 1 is
+- **Coil supply:** +15 (pin 25, P11), so ignition off means copper.
+- **CR1:** cathode to coil+, which is correct. The footprint's band on pad 1 is
   still to check in Phase 3.
 
 ### Split switches U1/U2: Vishay DG419LE (DG419LEDY-T1-GE4)
 
 Same part as HB. Datasheet Vishay 76432 Rev D.
-- **Supply:** V+ = VL = VIN, V− = GND. The part is rated 3–16 V; abs max for V+
+- **Supply:** V+ = VL = VSW (VIN through R1, clamped by D6, P5), V− = GND. The part is rated 3–16 V; abs max for V+
   and VL is 18 V.
 - **Switch:** Ron 11 Ω typ, 18 Ω max over temperature. Con 20 pF, Coff 6 pF.
   Bandwidth is not specified.
@@ -118,8 +158,8 @@ Same part as HB. Datasheet Vishay 76432 Rev D.
   above the 18 V abs max. HB has the same exposure (SMF16A). See **P5**.
 - **Problem: negative common mode.** CAN allows −2 V common mode. Signal pins
   are rated −0.3 V to V+ + 0.3 V, so they conduct into the body diodes below
-  GND. This is accepted as in HB, because the camera and car share a ground.
-  That depends on **P2**.
+  GND. This is accepted as in HB. The box's ground is the OBD ground (through
+  comma power), and the VCU is grounded to the same chassis.
 
 ### Ignition to SBU2: Q1 DMN3200U, R6/R8 1k/1k, R7 1k
 
@@ -132,8 +172,9 @@ Same circuit as HB: ignition pulls SBU2 low through 1 kΩ.
 - **D9:** standoff 16 V, VBR 17.8–19.7 V. Fine at 14.4 V.
 - **Load dump:** not rated against an unsuppressed load dump. Modern cars
   suppress centrally (unverified for CMA).
-- **VIN feeds:** K1, U1/U2 and the comma's VBUS.
-- **Not on VIN:** IGN and Harness_12v are not protected.
+- **VIN feeds:** U1/U2 (through R1/D6) and the comma's VBUS.
+- **Not on VIN:** +15 (K1's coil, the Q1 sense) and +30 (copper only) are not
+  behind D9.
 
 ### ESD: D1, D2, D3, D8 PESD1CAN
 
@@ -144,8 +185,8 @@ VRWM 24 V, Cd 11 pF typ / 17 pF max per line. OK.
 | # | change | why | source |
 |---|---|---|---|
 | P1 | Connect COMMA_P/N (J1 B11/B10) to J2 pin 2 / pin 1 | HB does this. Today the pair dead-ends at D1 | HB |
-| P2 | Tie Harness_GND (J3/J4.13) to board GND | HB ties harness GND to USB-C GND. CAN and the DG419s need a common reference | HB |
-| P3 | **Accepted:** also feed VIN from Harness_12v (and/or IGN) through Schottky OR-ing, as HB does with STPS2H100ZFY. This is what the README describes. It reverses the Phase 0 "single J2" call. Without it, the box only works when something powers J2 | HB, README | HB |
+| ~~P2~~ | **Withdrawn:** tie J3/J4.13 to board GND | VIDA: pin 13 is the VCU's sensor-ground *output* to 7/118, not chassis. Tying it would push the comma's return current into the VCU | VIDA 4/338.EB |
+| ~~P3~~ | **Withdrawn:** OR +30 / +15 into VIN | VIDA: 26 is the VCU's own +30 through fuse EF23 and 25 is +15, both 0.35 mm². The comma's 1–2 A there could blow the VCU's fuse. Upstream's J2-only power was right; the Phase 0 "single J2" call stands | VIDA 4/338.EB |
 | P4 | Clamp Q1's gate, e.g. a 5.6 V zener gate→GND, or retune R6/R8 | VGS ±8 V is reached at IGN = 16 V | DMN3200U DS31188 p2 |
 | P5 | **Accepted: series R + zener (about 15 V)** on V+/VL only, keeping the DG419LE. Rejected: the classic DG419 (Ron 40 Ω) and leaving it as-is | D9's clamp of 26 V is above the 18 V abs max | Vishay 76432 p2, Littelfuse SMAJ p2 |
 | P6 | 100 nF at each DG419 V+/VL | Review blocker 3 | recovered review |
@@ -153,7 +194,7 @@ VRWM 24 V, Cd 11 pF typ / 17 pF max per line. OK.
 | P8 | Put USB-C shell pads S2–S4 on GND | Only S1 is on GND now | DX07 footprint |
 | P9 | Fill MPN/LCSC on every BOM line (table below) | Review blocker 1 | |
 | P10 | Fix the README to match the built design | It describes parts that aren't there | |
-| P11 | **Accepted (Claude's call, delegated 2026-11-28):** K1's coil and CR1 move from VIN to IGN | With P3, VIN includes harness 12 V, so a coil on VIN would stay energized while parked (12.5 mA, about 0.3 Ah/day) and the copper bypass would only engage when the box is unplugged. On IGN, ignition off means copper, whatever harness 12 V turns out to be (O1). This is leaf-gw's rule. The coil sees raw IGN (not behind D9). It is rated 21.6 V continuous | K046-E1-06 p2 |
+| P11 | **Accepted (Claude's call, delegated 2026-11-28):** K1's coil and CR1 move from VIN to IGN (+15) | Comma power on J2 is likely always on, so a coil on VIN would stay energized while parked (12.5 mA, about 0.3 Ah/day), and the bus would be copper only with the box unplugged. On +15, ignition off means copper. This is leaf-gw's rule, and it still holds after P3 was withdrawn. The coil sees raw +15 (not behind D9); it is rated 21.6 V continuous | K046-E1-06 p2, VIDA |
 | — | D1 GND via, duplicate vias, silk off-edge, In2 stackup, fiducials | Layout blockers: Phase 3 | DRC, review |
 
 ## BOM / LCSC (queried 2026-11-28)
@@ -173,13 +214,11 @@ VRWM 24 V, Cd 11 pF typ / 17 pF max per line. OK.
 | R6–R8 | ESR03EZPJ102 (0603) | C253329 | Ext | 156463 |
 | R1 (P5) | ESR03EZPJ102 | C253329 | Ext | same line as R6–R8 |
 | R5 (P7) | ESR03EZPJ121 | C2846664 | Ext | same line as R2–R4 |
-| D4, D5 (P3) | SS210 (100 V 2 A, SMA) | C14996 | Basic | 790570 |
 | D6 (P5) | BZT52C16 (15.3–17.1 V) | C2105 | Ext | 1652 |
 | D7 (P4) | BZT52C5V6 | C2119 | Ext | 28861 |
 | C1, C2 (P6) | CC0603KRX7R9BB104 100 nF 50 V | C14663 | Basic | 43475251 |
 
-P3 uses SS210 in place of comma's STPS2H100ZFY. Both are 100 V / 2 A Schottkys;
-JLC had 4 genuine STPS2H100ZFY in stock. P5's 1 kΩ drops < 0.1 V at the
+P5's 1 kΩ drops < 0.1 V at the
 DG419LE's ≤ 10 µA static supply current (Vishay 76432 p3).
 
 **O5 decided:** J3/J4 stock covers one board, so they will come through JLC
@@ -188,27 +227,35 @@ dissipates 52 mW per resistor, within the ESR03's 250 mW.
 
 ## Open questions
 
-- **O1:** CMA camera-connector pinout, to confirm J3/J4 pin functions.
+- **O1:** resolved: VCU1 4/338.EB (VIDA).
 - **O2:** Molex 212528-0400 pin positions.
-- **O3:** resolved by P3 (the box no longer depends on J2 for power).
+- **O3:** resolved: comma power (OBD) on J2, mandatory.
 - **O4:** SBU1 voltage from the comma, intercept on and off (bench).
 - **O5:** resolved: JLC global sourcing.
-- **O6:** CMA camera bus bit rate, and CAN or CAN-FD. Upstream opendbc has no
+- **O6:** Mid 1 CAN bit rate, and CAN or CAN-FD. Upstream opendbc has no
   CMA port; one fork claims CMA support (`cschmittiey/openpilot`, unchecked).
   This decides whether the DG419LE's 20 pF / 11 Ω is fine. 500 kbit/s is
   expected to be fine; FD needs a bench test.
-- **O7 (car, your call):** what terminates the car-side bus when the camera is
-  cut out. This decides P7.
+- **O7 (car, your call):** what terminates the car side of Mid 1 CAN when the
+  VCU is cut out. This decides whether J4's side needs termination when split.
+  It has none now; R5 terminates the comma's VCU side.
+- **O8:** J3/J4 view vs the VCU header, for a pin-n-to-n pigtail.
+- **O9:** who builds the pigtail.
 
-## Automated checks (planned, Phase 2/3)
+## Automated checks
 
-Netlist checks:
-- K1 NC joins VCU↔CAMERA on both lines.
-- Nothing else bridges the two sides.
-- SBU1 low rejoins the bus through U1/U2.
-- Termination is present only when split.
-- Every BOM line has an LCSC number.
-- The netlist equals upstream except for the listed P-changes.
+Netlist checks (`board/checks`, Phase 2):
+- **bypass:** K1 NC joins J3↔J4 19/20.
+- **coil supply:** the coil is on +15 only.
+- **no bridge:** nothing else touches the VCU side.
+- **rejoin:** SBU1 low rejoins through U1/U2, and SBU1 has a path to GND.
+- **termination:** present only when split.
+- **pass-through:** includes 13 and 26, which never reach GND or VIN.
+- **protection:** D9; U1/U2 behind R1 + D6; the Q1 gate zener; no diode from
+  +15 into VIN.
+- **comma link.**
+- **BOM/footprints.**
+- **equivalence:** the netlist equals upstream plus P1, P4–P8 and P11.
 
 Layout checks: ported from leaf-gw. Each check gets a mutation that must make it
 fail.
@@ -217,7 +264,7 @@ fail.
 
 0. Scope: done (`port/BRIEF.md` §6).
 1. Facts: this file. Libraries extracted (DRC 32→12, ERC 83→10).
-2. Schematic as SKiDL code, with checks: done (`board/`, `./board/check.sh`, 34 tests).
+2. Schematic as SKiDL code, with checks: done (`board/`, `./board/check.sh`, 35 tests).
 3. Layout as code, with checks and fab outputs.
 4. Enclosure.
 5. Order docs and bring-up.

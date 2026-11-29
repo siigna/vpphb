@@ -18,15 +18,15 @@ def nc(pin, reason):
 def make():
     n = SimpleNamespace()
     names = [
-        "GND", "VIN", "VSW", "IGN", "Harness_12v",
-        # camera bus: car (VCU) side, camera side, and the comma's car side
+        "GND", "VIN", "VSW", "IGN",
+        # Mid 1 CAN (J3/J4 19/20): VCU side, car-harness side (upstream calls it CAMERA), and the comma's VCU side
         "VCU_P", "VCU_N", "CAMERA_P", "CAMERA_N", "VCU_P_C", "VCU_N_C",
         "RADAR_P", "RADAR_N", "COMMA_P", "COMMA_N",
         "SBU1", "SBU2", "SBU1_MID", "Q1_G", "Q1_D", "U1_NO", "U2_NO",
     ]
     for name in names:
         setattr(n, name, Net(name))
-    # fed from outside the board (harness, J2) or through the OR diodes / R1
-    for net in (n.GND, n.VIN, n.VSW, n.IGN, n.Harness_12v):
+    # fed from outside the board (harness, J2) or through R1
+    for net in (n.GND, n.VIN, n.VSW, n.IGN):
         net.drive = POWER
     return n

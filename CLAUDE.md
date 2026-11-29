@@ -5,7 +5,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## What this repo is
 
 A KiCad 10 hardware design (no firmware, no software yet): a passive comma-style
-harness box for Volvo/Polestar ADAS cameras. Upstream is
+harness box for Volvo/Polestar CMA, inline on the VCU1 connector. Upstream is
 `github.com/jericho-adler/volvo-polestar-passthrough-harness-box` (Jericho Adler).
 The user is reworking it on the **local-only `leaf-gw-port` branch** to the
 standard of their own project leaf-gw (`~/src/github/esc-argot/leaf-gw`, MIT).
@@ -30,13 +30,13 @@ plan with its "Ask" stop points, and the leaf-gw lessons from ordering at JLC.
 
 ## Layout
 
-- `SPEC.md`: the approved spec (Phase 1). Its "Proposed changes" P1-P8 and P11 are
+- `SPEC.md`: the approved spec (Phase 1). Its "Proposed changes" P1, P4-P8 and P11 are
   the only intended differences from upstream; `board/checks/equivalence.py`
   encodes them. A new design change means a SPEC entry plus a CHANGES entry.
 - `board/schematic/`: the schematic as SKiDL code. Parts and LCSC numbers are in
   `parts.py`, plus one file per block. Upstream parts keep upstream's refs.
   `board/out/` is the generated netlist/BOM and is committed.
-- `board/checks/`: `equivalence.py` (upstream netlist + P1-P8, P11), `safety.py`,
+- `board/checks/`: `equivalence.py` (upstream netlist + P1, P4-P8, P11), `safety.py`,
   `bom.py`, `test_mutations.py`. The checks are written from SPEC/datasheet pin
   numbers, never imported from the schematic code.
 - `PCB Files/`: upstream's KiCad project, kept as the baseline. Its footprints
@@ -46,7 +46,27 @@ plan with its "Ask" stop points, and the leaf-gw lessons from ordering at JLC.
 - `port/`: `BRIEF.md` (plan, decisions in §6) and `facts/` (upstream netlist,
   BOM, DRC/ERC summary, the recovered review).
 - `3D models/`: upstream STEP, render, and the case (`Case/*.3mf`).
-- The README still describes the old dual-input design (SPEC P10, not fixed yet).
+- The README still describes the old dual-input design and says "camera harness" (SPEC P10, not fixed yet).
+
+## Design in one paragraph
+
+The box sits on Volvo's **VCU1 connector 4/338.EB**; SPEC.md has the VIDA pin table.
+- **Connectors:** J4 (JAE MX34032NF4) takes the car harness plug. J3 reaches
+  the VCU through a plug-to-plug pigtail.
+- **Bus:** only Mid 1 CAN (pins 19/20) is intercepted.
+- **Bypass:** K1 (G5V-2-H1) has its coil on +15 (pin 25). Ignition off or no
+  power means its NC contacts join the bus in copper. With K1 energized, the
+  VCU side goes to the comma (J1 A2/A3) and to two DG419LE switches (IN =
+  SBU1). They rejoin the bus with SBU1 low, or split it with SBU1 high and
+  terminate each side.
+- **Ignition:** Q1 pulls SBU2 low on +15.
+- **Power and ground** come only from J2, which is comma power from the OBD
+  port.
+- **Pins 13 and 26 are copper only.** 13 is the VCU's sensor-ground output and
+  26 is the VCU's +30 feed. Never tie them to board GND or VIN. A safety check
+  enforces this. They are why SPEC P2/P3 were withdrawn.
+
+There is no MCU. The comma device does the man-in-the-middle in software.
 
 ## Commands
 
@@ -68,4 +88,4 @@ it is DRC 12 (8 silk-edge, 4 co-located vias) / ERC 10 (K1/CR1 pin types).
 
 Long builds (freerouting) run on `ssh steammachine`. Wait on a done-marker
 file, never on `pgrep -f`. Clone outside reference repos (e.g. `commaai/panda`)
-into `~/src/github/<owner>/<repo>`. Keep datasheet PDFs out of git.
+into `~/src/github/<owner>/<repo>`. Keep datasheet PDFs and the VIDA screenshots out of git (`~/src/datasheets/volvo-harness-box/`).

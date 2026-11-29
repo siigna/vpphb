@@ -59,7 +59,7 @@ class Mutations(unittest.TestCase):
         self.bites(safety.check_coil_supply, lambda nl: nl.move("K1", "16", nl.net_of("J2", "4")))
 
     def test_ign_shorted_to_vin(self):
-        def m(nl):  # IGN and VIN become one net (D5 shorted)
+        def m(nl):  # IGN and VIN become one net
             vin = nl.net_of("J2", "4")
             for r, p in list(nl.nodes("J3", "25")):
                 nl.move(r, p, vin)
@@ -104,10 +104,18 @@ class Mutations(unittest.TestCase):
     def test_passthrough_tapped(self):
         self.bites(safety.check_passthrough, lambda nl: nl.move("J1", "A5", nl.net_of("J3", "28")))
 
-    def test_harness_gnd_floating(self):
+    def test_sensor_gnd_tied_to_gnd(self):
         def m(nl):
-            nl.move("J3", "13", "HGND")
-            nl.move("J4", "13", "HGND")
+            gnd = nl.net_of("J2", "3")
+            nl.move("J3", "13", gnd)
+            nl.move("J4", "13", gnd)
+        self.bites(safety.check_passthrough, m)
+
+    def test_battery_feed_into_vin(self):
+        def m(nl):
+            vin = nl.net_of("J2", "4")
+            nl.move("J3", "26", vin)
+            nl.move("J4", "26", vin)
         self.bites(safety.check_passthrough, m)
 
     # protection
@@ -123,8 +131,8 @@ class Mutations(unittest.TestCase):
     def test_gate_zener_missing(self):
         self.bites(safety.check_protection, lambda nl: nl.move("D7", "1", None))
 
-    def test_or_diode_reversed(self):
-        self.bites(safety.check_protection, lambda nl: swap(nl, ("D4", "1"), ("D4", "2")))
+    def test_ign_or_diode_into_vin(self):
+        self.bites(safety.check_protection, lambda nl: nl.add_part("D99", "Diode_SMD:D_SMA", "SS210", {"1": nl.net_of("J2", "4"), "2": nl.net_of("J3", "25")}))
 
     def test_tvs_reversed(self):
         self.bites(safety.check_protection, lambda nl: swap(nl, ("D9", "1"), ("D9", "2")))
@@ -174,9 +182,9 @@ class Mutations(unittest.TestCase):
         for c in nl.comps.values():  # upstream carries part names in Value, no MPN field
             c["fields"].setdefault("MPN", c["fields"].get("MFG Part #") or c["value"].removeprefix("Vishay "))
         res = safety.run(nl)
-        for name in ("check_bypass", "check_no_bridge", "check_rejoin"):
+        for name in ("check_bypass", "check_no_bridge", "check_rejoin", "check_passthrough"):
             self.assertEqual(res[name], [], name)
-        for name in ("check_coil_supply", "check_termination", "check_passthrough", "check_protection", "check_comma_link"):
+        for name in ("check_coil_supply", "check_termination", "check_protection", "check_comma_link"):
             self.assertTrue(res[name], f"{name} passed on upstream, which lacks its fix")
 
 

@@ -1,7 +1,8 @@
 """Power in, and ignition to SBU2 (SPEC.md "Power", "Ignition to SBU2").
 
-VIN is J2.4 (comma power) OR'd with harness 12 V and IGN through Schottkys
-(SPEC.md P3, as comma's harness box), clamped by D9. VIN feeds the U1/U2
+VIN is J2.4 only (comma power from the OBD port, which also brings the box's
+only ground), clamped by D9. The VCU connector's +30 (26) and +15 (25) are
+the VCU's own 0.35 mm2 fused feeds: they don't power the comma (P3 withdrawn). VIN feeds the U1/U2
 supply (through R1/D6) and the comma's USB-C VBUS; K1's coil is on IGN
 (switching.py, SPEC.md P11).
 """
@@ -19,11 +20,6 @@ def build(n):
     tvs = part("TVS", "D9")  # pin 1 = cathode
     tvs[1] += n.VIN
     tvs[2] += n.GND
-
-    for ref, src in (("D4", n.Harness_12v), ("D5", n.IGN)):
-        d = part("D_SS210", ref)
-        d["K"] += n.VIN
-        d["A"] += src
 
     # IGN high -> Q1 on -> SBU2 to GND through R7 1 k ("ignition pulls signal low")
     r = part("R_1k", "R6")

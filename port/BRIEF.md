@@ -272,3 +272,6 @@ nix develop ~/src/github/esc-argot/leaf-gw#hardware --command bash -c '
   reason the box needs a second source.
   **Reversed at Phase 1 exit:** Phase 1 found that comma's harness box also feeds VIN
   from harness 12 V and IGN through STPS2H100ZFY, so the user accepted SPEC P3.
+  **Restored the same day:** the VIDA pinout showed the 32-pin connector is
+  VCU1 4/338.EB. Pin 26 is the VCU's own +30 feed and pin 13 is a sensor-ground
+  output, so P2 and P3 were withdrawn and J2 is again the only power and ground.

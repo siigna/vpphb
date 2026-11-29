@@ -19,7 +19,8 @@ K, A = "1", "2"  # diodes: pin 1 = cathode
 CAR_P, CAR_N, CAM_P, CAM_N = ("J3", "20"), ("J3", "19"), ("J4", "20"), ("J4", "19")
 COMMA_CAR_P, COMMA_CAR_N, SBU1, SBU2 = ("J1", "A2"), ("J1", "A3"), ("J1", "A8"), ("J1", "B8")
 GND, VIN = ("J2", "3"), ("J2", "4")
-PLAIN = [2, 4, 11, 12, 23, 24, 27, 28, 29, 30, 31, 32]  # J3.n <-> J4.n and nothing else
+PLAIN = [2, 4, 11, 12, 13, 23, 24, 26, 27, 28, 29, 30, 31, 32]  # J3.n <-> J4.n and nothing else
+SENSOR_GND, BATT_30, IGN_15 = ("J3", "13"), ("J3", "26"), ("J3", "25")  # VCU1 4/338.EB (VIDA)
 BUS_PINS = [CAR_P, CAR_N, CAM_P, CAM_N, COMMA_CAR_P, COMMA_CAR_N, ("J1", "B11"), ("J1", "B10"), ("J3", "22"), ("J3", "21")]
 
 
@@ -145,23 +146,24 @@ def check_termination(nl):
 
 
 def check_passthrough(nl):
-    """J3.n <-> J4.n: plain pins touch nothing else; ground is board GND (P2)."""
+    """J3.n <-> J4.n: plain pins touch nothing else. That includes 13 (the
+    VCU's sensor-ground output, not chassis) and 26 (+30, the VCU's own feed):
+    neither may reach board GND or VIN (SPEC.md: P2/P3 withdrawn)."""
     f = []
     for pin in PLAIN:
         nodes = nl.nodes("J3", str(pin))
         if nodes != {("J3", str(pin)), ("J4", str(pin))}:
             f.append(f"pin {pin}: expected only J3.{pin}-J4.{pin}, got {sorted(nodes)}")
-    for pin in (13, 21, 22, 25, 26):
+    for pin in (21, 22, 25):
         if not on(nl, ("J3", str(pin)), ("J4", str(pin))):
             f.append(f"pin {pin}: J3 and J4 not joined")
-    if not on(nl, ("J3", "13"), GND):
-        f.append("harness GND (J3/J4.13) is not board GND")
     return f
 
 
 def check_protection(nl):
     """Over-voltage: D9 on VIN; U1/U2 supply behind R + zener (P5); Q1 gate
-    zener-clamped (P4); harness 12 V and IGN reach VIN only through diodes (P3)."""
+    zener-clamped (P4). VIN comes from J2 only: the VCU's +15 feed must not
+    power the comma."""
     f = []
     if not (on(nl, ("D9", K), VIN) and on(nl, ("D9", A), GND)):
         f.append("D9 TVS is not cathode VIN / anode GND")
@@ -180,12 +182,9 @@ def check_protection(nl):
     if not any(r.startswith("D") and p == K and on(nl, (r, A), GND) and nl.comps[r]["fields"].get("MPN", "").startswith("BZT52C5V6")
                for r, p in nl.nets.get(gate, ())):
         f.append("Q1 gate has no 5.6 V zener to GND")
-    for src in (("J3", "26"), ("J3", "25")):
-        ds = [r for r, p in nl.nodes(*src) if r.startswith("D") and p == A and on(nl, (r, K), VIN)]
-        if not ds:
-            f.append(f"{src} does not feed VIN through a diode")
-        if on(nl, src, VIN):
-            f.append(f"{src} is on VIN directly")
+    ign_loads = {r for r, _ in nl.nodes(*IGN_15)} - {"J3", "J4"}
+    if any(r.startswith("D") and not r == "CR1" and not on(nl, (r, K), IGN_15) for r in ign_loads):
+        f.append(f"a diode feeds from IGN: {sorted(ign_loads)} (the VCU's +15 must not power VIN)")
     return f
 
 

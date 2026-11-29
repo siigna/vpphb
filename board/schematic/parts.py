@@ -41,10 +41,7 @@ PARTS = {
                "120", "C2846664", "ESR03EZPJ121", "Rohm", "extended", 67786),
     "R_1k": P("My_Components", "ESR03EZPJ102", "My_Components:Rohm ESR03EZPJ102",
               "1k", "C253329", "ESR03EZPJ102", "Rohm", "extended", 156463),
-    # added (SPEC.md P3-P6)
-    # 100 V 2 A Schottky; stands in for comma's STPS2H100ZFY (4 in stock), SMA, pad 1 = cathode
-    "D_SS210": P("Device", "D_Schottky", "Diode_SMD:D_SMA",
-                 "SS210", "C14996", "SS210", "MDD", "basic", 790570),
+    # added (SPEC.md P4-P6)
     # 15.3-17.1 V: above the 14.4 V running rail, below DG419LE's 18 V abs max (Vishay 76432 p2)
     "Z_16V": P("Device", "D_Zener", "Diode_SMD:D_SOD-123",
                "BZT52C16", "C2105", "BZT52C16", "CJ", "extended", 1652),

@@ -1,5 +1,5 @@
 """The generated netlist equals upstream's Final schematic plus SPEC.md's
-accepted changes (P1-P8, P11), and nothing else (SPEC.md "Automated checks").
+accepted changes (P1, P4-P8, P11), and nothing else (SPEC.md "Automated checks").
 
     python3 equivalence.py harness_box.net [upstream_netlist.txt]
 
@@ -17,17 +17,13 @@ from netlist import Netlist
 HERE = os.path.dirname(os.path.abspath(__file__))
 UPSTREAM = os.path.join(HERE, "..", "..", "port", "facts", "netlist.txt")
 
-NEW_PARTS = {"R1", "R5", "D4", "D5", "D6", "D7", "C1", "C2"}
+NEW_PARTS = {"R1", "R5", "D6", "D7", "C1", "C2"}
 
 # (tag, op, args): "join" puts pins onto the net of an anchor pin; "merge"
 # joins two nets; "new" makes a net from pins (moving them off their old net).
 CHANGES = [
     ("P1", "join", (("J1", "B11"), [("J2", "2")])),
     ("P1", "join", (("J1", "B10"), [("J2", "1")])),
-    ("P2", "merge", (("J3", "13"), ("J2", "3"))),
-    ("P3", "join", (("J2", "4"), [("D4", "1"), ("D5", "1")])),
-    ("P3", "join", (("J3", "26"), [("D4", "2")])),
-    ("P3", "join", (("J3", "25"), [("D5", "2")])),
     ("P4", "join", (("Q1", "1"), [("D7", "1")])),
     ("P4", "join", (("J2", "3"), [("D7", "2")])),
     ("P5", "new", [("U1", "4"), ("U1", "5"), ("U2", "4"), ("U2", "5"), ("R1", "2"), ("D6", "1"), ("C1", "1"), ("C2", "1")]),
@@ -105,7 +101,7 @@ def check_equivalence(nl, upstream=None, changes=CHANGES):
 
 def main(net, upstream=UPSTREAM):
     fails = check_equivalence(Netlist.load(net), load_upstream(upstream))
-    print(("FAIL " if fails else "ok   ") + "check_equivalence (upstream + P1-P8, P11)")
+    print(("FAIL " if fails else "ok   ") + "check_equivalence (upstream + P1, P4-P8, P11)")
     for m in fails:
         print("     " + m)
     return 1 if fails else 0

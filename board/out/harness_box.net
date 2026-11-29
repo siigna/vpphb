@@ -222,66 +222,6 @@
       (component_classes)
       (tstamps "a31abf81-24ee-5c50-91fe-d4cecac4e7dd"))
     (comp
-      (ref "D4")
-      (value "SS210")
-      (description "Schottky diode")
-      (footprint "Diode_SMD:D_SMA")
-      (fields
-        (field
-          (name "LCSC") "C14996")
-        (field
-          (name "MPN") "SS210")
-        (field
-          (name "Manufacturer") "MDD")
-        (field
-          (name "JLC") "basic")
-        (field
-          (name "Description") "Schottky diode")
-        (field
-          (name "Footprint") "Diode_SMD:D_SMA")
-        (field
-          (name "Datasheet"))
-        (field
-          (name "SKiDL Tag") "D4"))
-      (libsource
-        (lib "Device")
-        (part "D_Schottky"))
-      (sheetpath
-        (names "/")
-        (tstamps "/"))
-      (component_classes)
-      (tstamps "c682bab4-dac7-5b3c-8973-4e75b77a32cd"))
-    (comp
-      (ref "D5")
-      (value "SS210")
-      (description "Schottky diode")
-      (footprint "Diode_SMD:D_SMA")
-      (fields
-        (field
-          (name "LCSC") "C14996")
-        (field
-          (name "MPN") "SS210")
-        (field
-          (name "Manufacturer") "MDD")
-        (field
-          (name "JLC") "basic")
-        (field
-          (name "Description") "Schottky diode")
-        (field
-          (name "Footprint") "Diode_SMD:D_SMA")
-        (field
-          (name "Datasheet"))
-        (field
-          (name "SKiDL Tag") "D5"))
-      (libsource
-        (lib "Device")
-        (part "D_Schottky"))
-      (sheetpath
-        (names "/")
-        (tstamps "/"))
-      (component_classes)
-      (tstamps "68f6c72b-a475-524d-bd7b-c1b998873b90"))
-    (comp
       (ref "D6")
       (value "BZT52C16")
       (description "Zener diode")
@@ -1047,14 +987,6 @@
         (pin "3")
         (pintype "PASSIVE"))
       (node
-        (ref "J3")
-        (pin "13")
-        (pintype "PASSIVE"))
-      (node
-        (ref "J4")
-        (pin "13")
-        (pintype "PASSIVE"))
-      (node
         (ref "K1")
         (pin "1")
         (pintype "PASSIVE"))
@@ -1088,31 +1020,11 @@
         (pintype "POWER-IN")))
     (net
       (code 6)
-      (name "Harness_12v")
-      (class "Default")
-      (node
-        (ref "D4")
-        (pin "2")
-        (pintype "PASSIVE"))
-      (node
-        (ref "J3")
-        (pin "26")
-        (pintype "PASSIVE"))
-      (node
-        (ref "J4")
-        (pin "26")
-        (pintype "PASSIVE")))
-    (net
-      (code 7)
       (name "IGN")
       (class "Default")
       (node
         (ref "CR1")
         (pin "1")
-        (pintype "PASSIVE"))
-      (node
-        (ref "D5")
-        (pin "2")
         (pintype "PASSIVE"))
       (node
         (ref "J3")
@@ -1131,7 +1043,7 @@
         (pin "1")
         (pintype "PASSIVE")))
     (net
-      (code 8)
+      (code 7)
       (name "PASS_11")
       (class "Default")
       (node
@@ -1143,7 +1055,7 @@
         (pin "11")
         (pintype "PASSIVE")))
     (net
-      (code 9)
+      (code 8)
       (name "PASS_12")
       (class "Default")
       (node
@@ -1153,6 +1065,18 @@
       (node
         (ref "J4")
         (pin "12")
+        (pintype "PASSIVE")))
+    (net
+      (code 9)
+      (name "PASS_13")
+      (class "Default")
+      (node
+        (ref "J3")
+        (pin "13")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J4")
+        (pin "13")
         (pintype "PASSIVE")))
     (net
       (code 10)
@@ -1192,6 +1116,18 @@
         (pintype "PASSIVE")))
     (net
       (code 13)
+      (name "PASS_26")
+      (class "Default")
+      (node
+        (ref "J3")
+        (pin "26")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J4")
+        (pin "26")
+        (pintype "PASSIVE")))
+    (net
+      (code 14)
       (name "PASS_27")
       (class "Default")
       (node
@@ -1203,7 +1139,7 @@
         (pin "27")
         (pintype "PASSIVE")))
     (net
-      (code 14)
+      (code 15)
       (name "PASS_28")
       (class "Default")
       (node
@@ -1215,7 +1151,7 @@
         (pin "28")
         (pintype "PASSIVE")))
     (net
-      (code 15)
+      (code 16)
       (name "PASS_29")
       (class "Default")
       (node
@@ -1227,7 +1163,7 @@
         (pin "29")
         (pintype "PASSIVE")))
     (net
-      (code 16)
+      (code 17)
       (name "PASS_30")
       (class "Default")
       (node
@@ -1239,7 +1175,7 @@
         (pin "30")
         (pintype "PASSIVE")))
     (net
-      (code 17)
+      (code 18)
       (name "PASS_31")
       (class "Default")
       (node
@@ -1251,7 +1187,7 @@
         (pin "31")
         (pintype "PASSIVE")))
     (net
-      (code 18)
+      (code 19)
       (name "PASS_32")
       (class "Default")
       (node
@@ -1263,7 +1199,7 @@
         (pin "32")
         (pintype "PASSIVE")))
     (net
-      (code 19)
+      (code 20)
       (name "PASS_4")
       (class "Default")
       (node
@@ -1275,7 +1211,7 @@
         (pin "4")
         (pintype "PASSIVE")))
     (net
-      (code 20)
+      (code 21)
       (name "Q1_D")
       (class "Default")
       (node
@@ -1287,7 +1223,7 @@
         (pin "2")
         (pintype "PASSIVE")))
     (net
-      (code 21)
+      (code 22)
       (name "Q1_G")
       (class "Default")
       (node
@@ -1307,7 +1243,7 @@
         (pin "1")
         (pintype "PASSIVE")))
     (net
-      (code 22)
+      (code 23)
       (name "RADAR_N")
       (class "Default")
       (node
@@ -1327,7 +1263,7 @@
         (pin "21")
         (pintype "PASSIVE")))
     (net
-      (code 23)
+      (code 24)
       (name "RADAR_P")
       (class "Default")
       (node
@@ -1347,7 +1283,7 @@
         (pin "22")
         (pintype "PASSIVE")))
     (net
-      (code 24)
+      (code 25)
       (name "SBU1")
       (class "Default")
       (node
@@ -1367,7 +1303,7 @@
         (pin "6")
         (pintype "INPUT")))
     (net
-      (code 25)
+      (code 26)
       (name "SBU1_MID")
       (class "Default")
       (node
@@ -1379,7 +1315,7 @@
         (pin "1")
         (pintype "PASSIVE")))
     (net
-      (code 26)
+      (code 27)
       (name "SBU2")
       (class "Default")
       (node
@@ -1391,7 +1327,7 @@
         (pin "1")
         (pintype "PASSIVE")))
     (net
-      (code 27)
+      (code 28)
       (name "U1_NO")
       (class "Default")
       (node
@@ -1403,7 +1339,7 @@
         (pin "8")
         (pintype "PASSIVE")))
     (net
-      (code 28)
+      (code 29)
       (name "U2_NO")
       (class "Default")
       (node
@@ -1415,7 +1351,7 @@
         (pin "8")
         (pintype "PASSIVE")))
     (net
-      (code 29)
+      (code 30)
       (name "VCU_N")
       (class "Default")
       (node
@@ -1431,7 +1367,7 @@
         (pin "4")
         (pintype "PASSIVE")))
     (net
-      (code 30)
+      (code 31)
       (name "VCU_N_C")
       (class "Default")
       (node
@@ -1447,7 +1383,7 @@
         (pin "1")
         (pintype "PASSIVE")))
     (net
-      (code 31)
+      (code 32)
       (name "VCU_P")
       (class "Default")
       (node
@@ -1463,7 +1399,7 @@
         (pin "13")
         (pintype "PASSIVE")))
     (net
-      (code 32)
+      (code 33)
       (name "VCU_P_C")
       (class "Default")
       (node
@@ -1483,17 +1419,9 @@
         (pin "2")
         (pintype "PASSIVE")))
     (net
-      (code 33)
+      (code 34)
       (name "VIN")
       (class "Default")
-      (node
-        (ref "D4")
-        (pin "1")
-        (pintype "PASSIVE"))
-      (node
-        (ref "D5")
-        (pin "1")
-        (pintype "PASSIVE"))
       (node
         (ref "D9")
         (pin "1")
@@ -1523,7 +1451,7 @@
         (pin "1")
         (pintype "PASSIVE")))
     (net
-      (code 34)
+      (code 35)
       (name "VSW")
       (class "Default")
       (node

@@ -36,7 +36,7 @@ for f in out/*; do
   [ -f "$f" ] && [ ! -e "$tmp/out/$(basename "$f")" ] && { echo "$f is not produced by the schematic"; fail=1; }
 done
 
-stage "netlist equals upstream + SPEC.md P1-P8, P11"
+stage "netlist equals upstream + SPEC.md P1, P4-P8, P11"
 (cd checks && python3 equivalence.py "$here/out/harness_box.net") || fail=1
 
 stage "safety-net checks"

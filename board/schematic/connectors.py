@@ -1,9 +1,11 @@
-"""J1 USB-C to the comma, J3 (car / VCU side) and J4 (camera side), their ESD
+"""J1 USB-C to the comma, J3 (VCU side) and J4 (car harness side), their ESD
 diodes (SPEC.md "Connectors").
 
-J3.n joins J4.n in copper for every used pin except 19/20, which go through
-K1 / U1-U2 (switching.py). J3/J4 pin 13 is harness ground, tied to board GND
-(SPEC.md P2, as comma's harness box).
+J3 / J4 carry the Volvo VCU1 connector 4/338.EB (SPEC.md "J3 / J4"): J3 to the
+VCU through the pigtail, J4 to the car's harness plug. J3.n joins J4.n in
+copper for every used pin except 19/20 (Mid 1 CAN), which go through K1 /
+U1-U2 (switching.py). Pin 13 is the VCU's sensor-ground output and pin 26 its
++30 feed: copper only, never board GND or VIN (SPEC.md P2/P3 withdrawn).
 """
 
 from skidl import Net, Pin
@@ -12,19 +14,19 @@ from nets import nc
 from parts import part
 
 # J3 <-> J4 copper only (upstream's unnamed nets)
-PLAIN = [2, 4, 11, 12, 23, 24, 27, 28, 29, 30, 31, 32]
+PLAIN = [2, 4, 11, 12, 13, 23, 24, 26, 27, 28, 29, 30, 31, 32]
 UNUSED = [1, 3, 5, 6, 7, 8, 9, 10, 14, 15, 16, 17, 18]
 
 
 def build(n):
-    j3 = part("HARNESS32", "J3")  # car / VCU side
-    j4 = part("HARNESS32", "J4")  # camera side
+    j3 = part("HARNESS32", "J3")  # VCU side, through the pigtail
+    j4 = part("HARNESS32", "J4")  # car harness plug
     for pin in PLAIN:
         Net(f"PASS_{pin}") & j3[pin] & j4[pin]
     for pin in UNUSED:
         nc(j3[pin], "not connected upstream, either side")
         nc(j4[pin], "not connected upstream, either side")
-    for pin, net in ((13, n.GND), (21, n.RADAR_N), (22, n.RADAR_P), (25, n.IGN), (26, n.Harness_12v)):
+    for pin, net in ((21, n.RADAR_N), (22, n.RADAR_P), (25, n.IGN)):
         j3[pin] += net
         j4[pin] += net
     j3[19] += n.VCU_N
