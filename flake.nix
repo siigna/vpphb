@@ -28,7 +28,10 @@
     in {
       devShells = forAll (pkgs: {
         # Board design: `./board/check.sh`.
-        hardware = pkgs.mkShell ({ packages = [ (boardPython pkgs) ] ++ kicadTools pkgs; } // boardEnv pkgs);
+        # KICAD10_3DMODEL_DIR (~450 MB) only feeds layout/render.sh; the checks don't need it
+        hardware = pkgs.mkShell ({ packages = [ (boardPython pkgs) ] ++ kicadTools pkgs; } // boardEnv pkgs // {
+          KICAD10_3DMODEL_DIR = "${pkgs.kicad-small.libraries.packages3d}/share/kicad/3dmodels";
+        });
         default = self.devShells.${pkgs.system}.hardware;
       });
 

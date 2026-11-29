@@ -88,7 +88,13 @@ nix develop .#hardware --command ./board/check_layout.sh             # DRC, layo
 nix develop .#hardware --command ./board/check_layout.sh --update    # rewrite board/out/fab from the committed board
 nix develop .#hardware --command ./board/check_layout.sh --rebuild   # also a fresh freerouting build (~2-8 min)
 nix develop .#hardware --command bash -c 'cd board/layout && kicad-python build.py'   # rebuild board/layout/harness_box.kicad_pcb
+nix develop .#hardware --command ./board/layout/render.sh   # board/out/render: every JLC mask colour x top/bottom/angle, 2D plots (~4 min)
 ```
+
+Renders: `colors.py` writes one board copy per JLC mask/finish into the existing
+stackup and swaps KiCad stock 3D models in for upstream's (not in the repo).
+J2 uses Molex's STEP from `~/src/datasheets/volvo-harness-box/` if present
+(offset worked out from the STEP's own tail positions). J1/J3/J4 have no model.
 
 `build.py` patches upstream's hand-routed board instead of regenerating it:
 - `renet.py` re-nets upstream's copper onto the netlist.

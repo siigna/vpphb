@@ -30,7 +30,7 @@ for checking, not for upload.
 | Thickness | **1.6 mm** | the case clamps 1.65 mm between its seat and the lid's bosses (`checks/enclosure.py`) |
 | Specify stackup (impedance) | no | upstream's traces (0.2 mm) weren't drawn for a stackup; CAN at 500 kbit/s doesn't need one. FlexRay (pins 27–30, 10 Mbit/s) only passes through: see "Risks" |
 | Impedance control | no requirement | as above |
-| Solder mask / silkscreen | green / white (or any) | |
+| Solder mask / silkscreen | any; previews of every JLC colour in `out/render/colors/` | ENIG previews for each; green also as HASL |
 | Surface finish | **ENIG** | J1 (USB-C, 0.5 mm pitch) wants a flat pad; HASL can bridge or leave it uneven |
 | Outer / inner copper | 1 oz / **1 oz** | VIN to the comma (up to ~1.5 A) runs on In2. Its trunk narrows to 0.7 mm for 6 mm (a CAMERA_P via) and 0.4–0.5 mm at J1's VBUS fan-out: about 25–30 °C rise at 1.5 A on 0.5 oz, roughly half that on 1 oz (IPC-2152 estimate, review round 2) |
 | Via covering | tented | drawn tented; vias are 0.3 / 0.6 mm (the standard option) |
