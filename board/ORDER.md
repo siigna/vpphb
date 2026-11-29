@@ -47,7 +47,7 @@ for checking, not for upload.
 | Min track / spacing | standard | narrowest track 0.187 mm, clearance setting 0.14 mm, both inside JLC's 4-layer minimums |
 | Board outline tolerance | ±0.2 mm (regular) | the case leaves 0.4–0.9 mm round the board |
 | Mark on PCB (order number) | remove it (option fee), or let JLC place it | "specify a location" needs a `JLCJLCJLCJLC` text on the board, which it doesn't have |
-| Confirm production file | **yes** | approve JLC's processed files: catches a misread layer. Check that J1's 0.775 × 1.01 mm peg slot (Edge.Cuts, by J1.A12) survived; if JLC can only drill it round, check the USB-C connector still seats |
+| Confirm production file | **yes** | approve JLC's processed files: catches a misread layer. |
 | Electrical test | flying probe, full | |
 | Gold fingers, castellated, edge plating, etc. | no | not used |
 
@@ -76,9 +76,10 @@ for checking, not for upload.
   - **For a later order:** buy the shortfall into the private library first
     (JLCPCB Parts → Parts Manager / global sourcing). Otherwise, choose "do not
     place" and hand-solder, or order PCBA qty 1 using JLC's stock.
-- **CR1, D10:** C81598 (Semtech 1N4148W, Basic). The original C83528 read 0 in
-  JLC's assembly stock. JLC flags this line with "multiple types of parts, one
-  matched". The two prefixes (CR, D) are one part: confirm the match.
+- **CR1:** C81598 (Semtech 1N4148W, Basic). The original C83528 read 0 in
+  JLC's assembly stock.
+- **D10:** C21565 (CJ BAV21W, 200 V) and **Q2:** C78962 (Nexperia BSS123, 100 V),
+  both Extended, since the datasheet check (2026-11-29).
 - **J2 (Molex 212528-0400, C5354889):** 20 in stock.
 - Everything else was well stocked on 2026-11-28 (`out/parts.csv`).
 - If a part is out of stock, stop and swap it in `schematic/parts.py`. Don't
@@ -102,8 +103,9 @@ footprint. Every polarized part needs its mark checked:
 | J2 | Molex 212528-0400 | 0, offset to the pads' and pegs' box centre | latch side as the silkscreen outline |
 | J3, J4 | MX34032NF4 | 0, offset to the pads' and pegs' box centre (the body's centre) | mating face over the board edge, pegs in their holes |
 | K1 | G5V-2-H1 | 0, offset to the pads' box centre | pin-1 mark on our pad 1 |
-| Q2, Q3, Q4 | 2N7002, SOT-23 | 180 | single lead (drain, pin 3) on our pad 3 |
-| D10 | 1N4148W, SOD-123 | 0 | cathode band on pad 1 (COIL_P) |
+| Q2 | BSS123, SOT-23 | 180 | single lead (drain, pin 3) on our pad 3 |
+| Q3, Q4 | 2N7002, SOT-23 | 180 | single lead (drain, pin 3) on our pad 3 |
+| D10 | BAV21W, SOD-123 | 0 | cathode band on pad 1 (COIL_P) |
 
 C1, C2 and the resistors are unpolarized. When a part is wrong, ask JLC to
 correct it in the confirmation. Then add the fix to `layout/fab.py`
@@ -116,7 +118,7 @@ This is not from JLC. It's a plug-to-plug cable, pin n to pin n (SPEC.md
 
 - 2 × JAE MX34032SF4
 - 38 × M34S75C4F2 crimps
-- 19 wires: 16 × 0.35 mm², 3 × 0.5 mm² (positions 11–13)
+- 19 wires, all 0.5 mm² (M34S75C4F2 takes 0.5–0.75 mm²); no cavity plugs (the series has none)
 
 The used positions are 2, 4, 11–13 and 19–32 (19 of the 32). Crimp to the cavity numbers on
 JAE's SF4 drawing (SJ114408). Keep the cable short, and twist 19/20, 21/22,

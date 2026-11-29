@@ -63,7 +63,7 @@ VCU's sensor-ground output, not ground.
 | measure | pass | why |
 |---|---|---|
 | K1 | clicks | |
-| IGN current | 10–14 mA | coil (12 V − D10's ≤ 0.86 V) / 960 Ω ± 10 %, plus 0.13 mA through R6 + R8 |
+| IGN current | 10–14 mA | coil (12 V − D10's ≤ 0.9 V) / 960 Ω ± 10 %, plus 0.13 mA through R6 + R8 |
 | Q1 gate (D7 cathode) | 4.3–6.0 V, and ≤ IGN/2 | IGN/2 through 47k/47k; D7 (5.6 V) only bends it at µA, below its 5 mA tolerance band (P4, P13) |
 | J1.B8 (SBU2) ↔ GND | about 1 kΩ | R7 through Q1: "ignition pulls SBU2 low" |
 | J3.20 ↔ J4.20 | 10–25 Ω | the bus rejoined through K1 NO and U1 NC (Ron 11–18 Ω), with SBU1 low |
@@ -98,7 +98,7 @@ Plug the comma into J1 (J2 and IGN on).
 | measure | pass |
 |---|---|
 | J1.A8 (SBU1) while not intercepting | < 0.8 V (the bus joined) |
-| J1.A8 while openpilot intercepts | > 2.6 V (DG419LE's threshold at VL = 12 V, typical curve). R11 adds 10 kΩ in series to IN, with no load behind it |
+| J1.A8 while openpilot intercepts | ≥ 3.1 V in the car (2.6 V is DG419LE's typical threshold at VL = 12 V; the datasheet has no guaranteed figure there, so keep margin). R11 adds 10 kΩ in series to IN, with no load behind it |
 | the comma reports the harness and ignition | as in its logs |
 
 Write down the SBU1 voltages: they close SPEC.md O4.

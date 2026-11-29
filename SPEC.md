@@ -123,7 +123,7 @@ suggests this BOM per cable (inferred, verify against the JAE drawings):
 |---|---|
 | 2 | JAE MX34032SF4 (plug) |
 | 38 | JAE M34S75C4F2 crimp (19 positions × 2 ends) |
-| 19 | wire: 16 × 0.35 mm², 3 × 0.5 mm² (positions 11–13), as short as the mounting allows |
+| 19 | wire: all 0.5 mm² (M34S75C4F2 takes 0.5–0.75 mm²), as short as the mounting allows. No cavity plugs (the non-waterproof series has none) |
 
 The used positions are 2, 4, 11–13 and 19–32: 19 of the 32. Upstream's
 community found this cable hard to build; one builder had a cable supplier make
@@ -152,6 +152,7 @@ Datasheet K046-E1-06 p2/p4.
 - **Coil:** 960 Ω, 12.5 mA, about 150 mW. Must-operate 9 V, must-release
   0.6 V, max 21.6 V.
 - **Contacts:** 1 A at 24 VDC.
+- **Ambient:** −25 to 70 °C operating. A parked cabin in sun can pass 70 °C; K1 is then out of rating (it only has to hold or release, not switch load).
 - **Pinout:** coil 1–16, COM 4/13, NC 6/11, NO 8/9. It matches the netlist.
 - **Coil supply:** +15 (pin 25) through D10, returning through Q2, which is
   gated by VIN/2 (P11, P12). So ignition off, or comma power off, means copper.
@@ -214,9 +215,9 @@ VRWM 24 V, Cd 11 pF typ / 17 pF max per line. OK.
 | P9 | Fill MPN/LCSC on every BOM line (table below) | Review blocker 1 | |
 | P10 | **Done:** README describes the built design | It described parts that aren't there | |
 | P11 | **Accepted (Claude's call, delegated 2026-11-28):** K1's coil and CR1 move from VIN to IGN (+15) | Comma power on J2 is likely always on, so a coil on VIN would stay energized while parked (12.5 mA, about 0.3 Ah/day), and the bus would be copper only with the box unplugged. On +15, ignition off means copper. This is leaf-gw's rule, and it still holds after P3 was withdrawn. The coil sees raw +15 (not behind D9). Its 180 % maximum (21.6 V) is not a continuous rating and derates with temperature; 16 V running is 127 %, which is fine | K046-E1-06 p2, VIDA |
-| P12 | **Accepted (review round 1):** D10 in series from +15 to coil+; coil− returns through Q2 (2N7002), gated by VIN/2 (R9/R10); CR1 across the coil only | J2 is the box's only ground. With J2 off and +15 on, the coil's 12.5 mA had no way home except out through the DG419LE clamp diodes into the CAN lines. Now only R6/R8's ≤ 0.15 mA does (round 2). CR1 also sat straight across the VCU's +15; now a shorted CR1 loads +15 only through D10 and Q2, with J2 on (a double fault) | review rounds 1–2; Vishay 76432 p2 |
+| P12 | **Accepted (review round 1):** D10 in series from +15 to coil+; coil− returns through Q2 (BSS123; 100 V, and D10 is a 200 V BAV21W: both sit on raw +15 and its transients), gated by VIN/2 (R9/R10); CR1 across the coil only | J2 is the box's only ground. With J2 off and +15 on, the coil's 12.5 mA had no way home except out through the DG419LE clamp diodes into the CAN lines. Now only R6/R8's ≤ 0.17 mA (16 V / 94 kΩ) does (round 2). CR1 also sat straight across the VCU's +15; now a shorted CR1 loads +15 only through D10 and Q2, with J2 on (a double fault) | review rounds 1–2; Vishay 76432 p2 |
 | P13 | **Accepted:** R6/R8 47k/47k | 0.13 mA from +15 instead of 6 mA (DMN3200U VGS(th) ≤ 1.0 V) | DS31188 p2 |
-| P14 | **Accepted:** U1/U2 IN = SBU1 through R11 (10k), held low by Q3 (gate VIN/2, R12/R13) unless +15 turns Q4 on (gate on Q1's clamped IGN/2) | Ignition off released K1, but a comma still holding SBU1 high would have switched R4 onto the stock bus (three 120 Ω, about 40 Ω). **Limit (round 2, accepted):** IN follows +15, not K1's actual state. With +15 on but too low for K1 to pick up, a third terminator can still appear while the comma splits. That is +15 < 10 V cold or < 11 V hot (D10 + Q2 drop 0.9 V, must-operate 9 V); cranking dropout is the same case. Only ICE CMA cars crank; the Polestar 2 doesn't. Fixing it would need a contact on a third relay pole | review |
+| P14 | **Accepted:** U1/U2 IN = SBU1 through R11 (10k), held low by Q3 (gate VIN/2, R12/R13) unless +15 turns Q4 on (gate on Q1's clamped IGN/2) | Ignition off released K1, but a comma still holding SBU1 high would have switched R4 onto the stock bus (three 120 Ω, about 40 Ω). **Limit (round 2, accepted):** IN follows +15, not K1's actual state. With +15 on but too low for K1 to pick up, a third terminator can still appear while the comma splits. That is +15 < 10 V cold or < 11 V hot (D10 + Q2 drop about 1 V, must-operate 9 V); cranking dropout is the same case. Only ICE CMA cars crank; the Polestar 2 doesn't. Fixing it would need a contact on a third relay pole | review |
 | P15 | **Accepted:** D6 BZT52C13 (12.4–14.1 V) | BZT52C16's 17.1 V max, plus its dynamic resistance and drift, reached the DG419LE's 18 V abs max | review; BZT52 tables |
 | — | D1 GND via, duplicate vias, silk off-edge, In2 stackup, fiducials | Layout blockers: Phase 3 | DRC, review |
 
@@ -238,8 +239,9 @@ VRWM 24 V, Cd 11 pF typ / 17 pF max per line. OK.
 | R5 (P7) | ESR03EZPJ121 | C2846664 | Ext | same line as R2–R4 |
 | R6, R8 (P13), R9, R10 (P12), R12, R13 (P14) | 0603WAF4702T5E 47k | C25819 | Basic | 4465217 |
 | R11 (P14) | 0603WAF1002T5E 10k | C25804 | Basic | 38740498 |
-| Q2, Q3, Q4 (P12, P14) | 2N7002 (CJ; VGS ±20 V, VGS(th) 1.0–2.5 V) | C8545 | Basic | 5594113 |
-| D10 (P12) | 1N4148W (Semtech) | C81598 | Basic | same line as CR1 |
+| Q2 (P12) | BSS123,215 (Nexperia; 100 V, VGS ±20 V) | C78962 | Ext | 182126 |
+| Q3, Q4 (P14) | 2N7002 (CJ; VGS ±20 V, VGS(th) 1.0–2.5 V) | C8545 | Basic | 5594113 |
+| D10 (P12) | BAV21W (CJ; 200 V) | C21565 | Ext | 83985 |
 | D6 (P15) | BZT52C13 (12.4–14.1 V) | C21570 | Ext | 6208 |
 | D7 (P4) | BZT52C5V6 | C2119 | Ext | 28861 |
 | C1, C2 (P6) | CC0603KRX7R9BB104 100 nF 50 V | C14663 | Basic | 43475251 |
@@ -334,7 +336,7 @@ suite) ran before ordering.
     "SGND VCU". Final: "+30" kept; the "GND" by pin 13 deleted, because
     "SGND" doesn't fit between J3's pads.
   - Silk text at least 0.15 mm.
-  - J1's peg slot is flagged for JLC's file confirmation.
+  - J1's Edge.Cuts peg slot removed: JAE's drawing (SJ116123) has round locator holes only.
 - **Check gaps closed:**
   - exact part per ref (`bom.check_parts`);
   - footprint pad geometry against the drawings;

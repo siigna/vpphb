@@ -10,9 +10,8 @@ position is wired pin n to pin n.**
 | item | part | qty | note |
 |---|---|---|---|
 | plug housing | JAE MX34032SF4 | 2 | the mate of MX34032NF4 (JAE drawing SJ114408 / SJ114407) |
-| terminal | JAE M34S75C4F2 | 38 | 19 positions × 2 ends. **Supplier: confirm this terminal for the wire sizes below, from JAE's MX34 catalogue** |
-| wire | automotive thin-wall (FLRY-B or equivalent), sizes below | 19 | 16 × 0.35 mm², 3 × 0.5 mm² |
-| cavity plugs | per JAE MX34, if the series uses them | 13 per end | for the unused positions |
+| terminal | JAE M34S75C4F2 | 38 | 19 positions × 2 ends. Takes 0.5–0.75 mm² wire (JAE MX34 catalogue); 0.35 mm² needs a different terminal, so every wire is 0.5 mm² |
+| wire | automotive thin-wall (FLRY-B or equivalent), sizes below | 19 | all 0.5 mm² (the car's 0.35 mm² wires are fused upstream, so a heavier extension is safe) |
 
 ### Sourcing (checked 2026-11-29)
 
@@ -32,27 +31,27 @@ ends.** Another colour scheme is fine if this table is marked up to match.
 
 | pos | signal | wire | colour | pair |
 |---|---|---|---|---|
-| 2 | LIN | 0.35 mm² | VT/WH | |
-| 4 | LIN | 0.35 mm² | GN | |
+| 2 | LIN | 0.5 mm² | VT/WH | |
+| 4 | LIN | 0.5 mm² | GN | |
 | 11 | sensor supply | 0.5 mm² | OG/WH | |
 | 12 | sensor signal | 0.5 mm² | YE | |
 | 13 | sensor ground | 0.5 mm² | GY | |
-| 19 | Mid 1 CAN L | 0.35 mm² | BN/GN | A (twisted with 20) |
-| 20 | Mid 1 CAN H | 0.35 mm² | BN/WH | A |
-| 21 | Front 1 CAN L | 0.35 mm² | BN/GN | B (twisted with 22) |
-| 22 | Front 1 CAN H | 0.35 mm² | BN/WH | B |
-| 23 | Chassis CAN H | 0.35 mm² | GN/YE | |
-| 24 | Front 3 CAN H | 0.35 mm² | WH/GN | |
-| 25 | +15 (ignition) | 0.35 mm² | BU/GN | |
-| 26 | +30 (battery) | 0.35 mm² | RD | |
-| 27 | FlexRay BP | 0.35 mm² | GN | C (twisted with 28) |
-| 28 | FlexRay BM | 0.35 mm² | WH | C |
-| 29 | FlexRay BP | 0.35 mm² | GN | D (twisted with 30) |
-| 30 | FlexRay BM | 0.35 mm² | WH | D |
-| 31 | sensor supply | 0.35 mm² | BU/BN | |
-| 32 | sensor ground | 0.35 mm² | GN/YE | |
+| 19 | Mid 1 CAN L | 0.5 mm² | BN/GN | A (twisted with 20) |
+| 20 | Mid 1 CAN H | 0.5 mm² | BN/WH | A |
+| 21 | Front 1 CAN L | 0.5 mm² | BN/GN | B (twisted with 22) |
+| 22 | Front 1 CAN H | 0.5 mm² | BN/WH | B |
+| 23 | Chassis CAN H | 0.5 mm² | GN/YE | |
+| 24 | Front 3 CAN H | 0.5 mm² | WH/GN | |
+| 25 | +15 (ignition) | 0.5 mm² | BU/GN | |
+| 26 | +30 (battery) | 0.5 mm² | RD | |
+| 27 | FlexRay BP | 0.5 mm² | GN | C (twisted with 28) |
+| 28 | FlexRay BM | 0.5 mm² | WH | C |
+| 29 | FlexRay BP | 0.5 mm² | GN | D (twisted with 30) |
+| 30 | FlexRay BM | 0.5 mm² | WH | D |
+| 31 | sensor supply | 0.5 mm² | BU/BN | |
+| 32 | sensor ground | 0.5 mm² | GN/YE | |
 
-Positions 1, 3, 5–10 and 14–18 are empty; plug them if the series has plugs.
+Positions 1, 3, 5–10 and 14–18 are empty. The non-waterproof MX34 series has no cavity plugs; leave them open.
 
 ## Construction
 
