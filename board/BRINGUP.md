@@ -12,6 +12,10 @@ What you need:
 Pin names are as in SPEC.md. J3 is the VCU side, J4 the car-harness side.
 "Red on X" means the meter's + lead is on X.
 
+**Grounds:** every supply's −, the meter's black lead and every CAN adapter's
+GND go to **J2.3**, the box's only ground. Never use J3/J4.13: that is the
+VCU's sensor-ground output, not ground.
+
 ## 1. Look before power
 
 | check | pass |
@@ -31,8 +35,8 @@ Pin names are as in SPEC.md. J3 is the VCU side, J4 the car-harness side.
 | J3.13 ↔ GND (J2.3), J3.26 ↔ J2.4 | open | the VCU's sensor ground and +30 never touch the box's GND/VIN (P2/P3 withdrawn) |
 | J1.B11 ↔ J2.2, J1.B10 ↔ J2.1 | < 0.5 Ω | CAN3 to comma power (P1) |
 | J1.A8 (SBU1) ↔ GND | 240 Ω ± 5 % | R2 + R3 |
-| red on J3.25 (IGN), black on GND | about 650 Ω | K1's coil (960 Ω) in parallel with R6 + R8 (2 kΩ) |
-| red on J2.4 (VIN), black on GND | > 100 kΩ | D9, D6 only leak |
+| red on J3.25 (IGN), black on GND | > 50 kΩ | D10 blocks the coil path until Q2 is on; R6 + R8 = 94 kΩ |
+| red on J2.4 (VIN), black on GND | 44–50 kΩ | R9 + R10 and R12 + R13 (94 kΩ each) in parallel; D9, D6 only leak |
 
 ## 3. Power on J2 only (12.0 V, limit 100 mA, IGN open)
 
@@ -40,17 +44,26 @@ Pin names are as in SPEC.md. J3 is the VCU side, J4 the car-harness side.
 |---|---|---|
 | supply current | < 1 mA | DG419LE µA, D9/D6 leakage |
 | J1 A4/A9/B4/B9 (VBUS) | 12.0 V | VIN to the comma |
-| U1/U2 pin 4 (VSW) | 11.9–12.0 V | R1 drops < 0.1 V |
+| U1/U2 pin 4 (VSW) | 11.9–12.0 V | R1 drops < 0.1 V (D6, 12.4–14.1 V, conducts only above about 12.4 V) |
+| U1/U2 pin 6 (IN), SBU1 open | < 0.2 V | Q3 holds IN low with IGN off (P14) |
 | K1 | stays released (no click) | the coil is on IGN, not VIN (P11) |
 | J3.20 ↔ J4.20 | < 0.5 Ω | still copper (K1 released) |
 | reverse J2 briefly (limit 100 mA) | supply limits, nothing warms | D9 conducts forward: the polarity check |
+
+## 3b. Ignition on, J2 off (J3.25 = 12.0 V, limit 50 mA; J2 unplugged)
+
+| measure | pass | why |
+|---|---|---|
+| IGN current | < 0.3 mA | with comma power off, Q2 is off: no coil current; only R6 + R8 (P12, P13) |
+| K1 | stays released | |
+| J3.20 ↔ J4.20 | < 0.5 Ω | copper |
 
 ## 4. Ignition on (J3.25 = 12.0 V from a second channel, limit 50 mA; J2 still 12 V)
 
 | measure | pass | why |
 |---|---|---|
 | K1 | clicks | |
-| IGN current | 17–21 mA | coil 12.5 mA + R6 into the D7/R8 gate clamp, about 6 mA |
+| IGN current | 11–15 mA | coil (12 V − D10's 0.7 V) / 960 Ω ≈ 11.8 mA, plus 0.13 mA through R6 + R8 |
 | Q1 gate (D7 cathode) | 5.2–6.0 V | D7 clamps IGN/2 (P4) |
 | J1.B8 (SBU2) ↔ GND | about 1 kΩ | R7 through Q1: "ignition pulls SBU2 low" |
 | J3.20 ↔ J4.20 | 10–25 Ω | the bus rejoined through K1 NO and U1 NC (Ron 11–18 Ω), with SBU1 low |
@@ -60,11 +73,11 @@ Pin names are as in SPEC.md. J3 is the VCU side, J4 the car-harness side.
 
 | measure | pass | why |
 |---|---|---|
-| SBU1 current | 19–23 mA | 5 V into 240 Ω |
+| SBU1 current | 19–24 mA | 5 V into 240 Ω, plus 0.5 mA into R11 |
 | J3.20 ↔ J4.20 | > 10 kΩ | split |
 | J4.19 ↔ J4.20 | 125–140 Ω | R4 + U1's Ron: the car-harness side terminated |
 | J1.A2 ↔ J1.A3 | 125–140 Ω | R5 + U2's Ron: the comma's VCU side terminated (P7) |
-| drop IGN | K1 releases; J3.20 ↔ J4.20 < 0.5 Ω | ignition off = copper, even while split |
+| drop IGN, SBU1 still 5 V | K1 releases; J3.20 ↔ J4.20 < 0.5 Ω; **J4.19 ↔ J4.20 > 1 kΩ** | ignition off = copper and no termination, whatever SBU1 does (P14) |
 
 ## 6. CAN through the box
 
@@ -85,7 +98,7 @@ Plug the comma into J1 (J2 and IGN on).
 | measure | pass |
 |---|---|
 | J1.A8 (SBU1) while not intercepting | < 0.8 V (the bus joined) |
-| J1.A8 while openpilot intercepts | > 2.6 V (DG419LE's threshold at VL = 12 V, typical curve) |
+| J1.A8 while openpilot intercepts | > 2.6 V (DG419LE's threshold at VL = 12 V, typical curve). R11 adds 10 kΩ in series to IN, with no load behind it |
 | the comma reports the harness and ignition | as in its logs |
 
 Write down the SBU1 voltages: they close SPEC.md O4.

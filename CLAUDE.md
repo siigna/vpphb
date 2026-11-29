@@ -7,7 +7,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 A KiCad 10 hardware design (no firmware, no software yet): a passive comma-style
 harness box for Volvo/Polestar CMA, inline on the VCU1 connector. Upstream is
 `github.com/jericho-adler/volvo-polestar-passthrough-harness-box` (Jericho Adler).
-The user is reworking it on the **local-only `leaf-gw-port` branch** to the
+The user is reworking it on the **`board-as-code` branch** (pushed by the user to
+their fork, remote `origin` = `siigna/vpphb`; `upstream` = Jericho's repo) to the
 standard of their own project leaf-gw (`~/src/github/esc-argot/leaf-gw`, MIT).
 
 **Read `port/BRIEF.md` in full before doing anything.** It holds the measured
@@ -16,8 +17,8 @@ plan with its "Ask" stop points, and the leaf-gw lessons from ordering at JLC.
 
 ## Ground rules (from the brief)
 
-- Never push to upstream. Push, fork, PR, ordering, or contacting the upstream
-  author only when the user says so. Committing on the branch is fine.
+- Never push to `upstream`. Push (even to `origin`), PR, ordering, or contacting
+  the upstream author only when the user says so. Committing on the branch is fine.
 - License is **CERN-OHL-S-2.0** (strongly reciprocal): derived designs stay
   CERN-OHL-S with sources. Code copied from leaf-gw keeps its MIT notice;
   credit upstream in an `ATTRIBUTION.md`.

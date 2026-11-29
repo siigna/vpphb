@@ -51,11 +51,11 @@ NAME = "harness_box"
 CORRECTIONS = [
     (r"DG419LEDY", 270, (0, 0),
      "SOIC-8, KiCad's standard zero orientation: matthewlai/JLCKicadTools cpl_rotations_db '^SOIC-' 270; verify"),
-    (r"^(DMN3200U-7|PESD1CAN)$", 180, (0, 0),
+    (r"^(DMN3200U-7|PESD1CAN|SOT-23)$", 180, (0, 0),
      "SOT-23, KiCad's standard zero orientation: kicad-jlcpcb-tools truth.csv SOT-23 0 -> 180; verify"),
     (r"^(SMAJ16A|SOD123_DIO|D_SOD-123)$", 0, (0, 0),
      "two-pad diode, pad 1 = cathode at -x as KiCad's D_SMA / D_SOD-123; verify the cathode band in the preview"),
-    (r"^(Rohm ESR03|C_0603)", 0, (0, 0), "0603 two-terminal, unpolarized"),
+    (r"^(Rohm ESR03|C_0603|R_0603)", 0, (0, 0), "0603 two-terminal, unpolarized"),
     (r"^Omron G5V-2", 0, "centroid", "THT relay, origin at pin 16: offset to the pad centroid; verify (pin 1 mark)"),
     (r"^(JAE |Molex )", 0, "centroid", "connector, origin at a pin: offset to the pad centroid; verify"),
 ]

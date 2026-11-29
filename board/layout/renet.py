@@ -46,6 +46,15 @@ def endpoints(t):
     return [(t.GetStart(), t.GetLayer()), (t.GetEnd(), t.GetLayer())]
 
 
+def along(t, step=K.FromMM(0.1)):
+    """Points every 0.1 mm along a track (with its layer); a via's centre on every layer."""
+    if t.GetClass() == "PCB_VIA":
+        return endpoints(t)
+    a, e = t.GetStart(), t.GetEnd()
+    n = max(1, int(((e.x - a.x) ** 2 + (e.y - a.y) ** 2) ** 0.5 / step))
+    return [(K.VECTOR2I(a.x + (e.x - a.x) * k // n, a.y + (e.y - a.y) * k // n), t.GetLayer()) for k in range(n + 1)]
+
+
 def links(b):
     """(tracks, pads, adjacency): which tracks/vias touch which tracks/vias/pads."""
     tracks = list(b.GetTracks())
@@ -58,8 +67,11 @@ def links(b):
                 if u is not t and touches(u, pt, lay):
                     adj[id(t)].add(id(u))
                     adj[id(u)].add(id(t))
+        # pads the copper touches anywhere along it, not only at its ends (a track
+        # can end just outside a pad and still overlap it: that's a short)
+        for pt, lay in along(t):
             for p in pads:
-                if p.IsOnLayer(lay) and p.HitTest(pt, 0):
+                if p.IsOnLayer(lay) and p.HitTest(pt, t.GetWidth() // 2 if t.GetClass() != "PCB_VIA" else 0):
                     pad_of[id(t)][(p.GetParentFootprint().GetReference(), p.GetNumber())] = p
     return tracks, adj, pad_of
 
@@ -101,10 +113,14 @@ def retag(b, log):
     for group in clusters(tracks, adj):
         nets = Counter(p.GetNetname() for t in group for p in pad_of[id(t)].values() if p.GetNetCode() > 0)
         if not nets:
-            # pad-less copper (zone stitching vias): keep its own net, renamed
             old = group[0].GetNetname().lstrip("/").replace("SBU ", "SBU")
-            for t in group:
-                t.SetNet(net_item(b, old))
+            if old == "GND":  # zone stitching vias: keep
+                for t in group:
+                    t.SetNet(net_item(b, old))
+            else:  # an island left by a dropped branch (it touches no pad): delete
+                for t in group:
+                    b.Delete(t)
+                dropped += len(group)
             continue
         major = nets.most_common(1)[0][0]
         if len(nets) > 1:
@@ -128,11 +144,28 @@ def prune(b):
             if t.GetClass() == "PCB_VIA":
                 continue
             for pt, lay in endpoints(t):
-                ok = any(touches(u, pt, lay) for u in tracks if u is not t) or any(
-                    p.IsOnLayer(lay) and p.HitTest(pt, 0) for fp in b.GetFootprints() for p in fp.Pads())
+                net = t.GetNetCode()  # only its own net's copper holds an end up
+                ok = any(u.GetNetCode() == net and touches(u, pt, lay) for u in tracks if u is not t) or any(
+                    p.GetNetCode() == net and p.IsOnLayer(lay) and p.HitTest(pt, 0) for fp in b.GetFootprints() for p in fp.Pads())
                 if not ok:
                     dead.append(t)
                     break
+        pads_all = [p for fp in b.GetFootprints() for p in fp.Pads()]
+        for v in tracks:
+            if v.GetClass() != "PCB_VIA" or not v.GetNetCode():
+                continue
+            # a via is a dead end when its own net's copper meets it on fewer than two layers
+            # (zones aren't tracks: GND stitching vias have none, so GND is skipped below)
+            # a track reaches the via anywhere along it, not only at an end (upstream has
+            # tracks that pass through a via's pad mid-span)
+            layers = {u.GetLayer() for u in tracks
+                      if u is not v and u.GetNetCode() == v.GetNetCode() and u.GetClass() != "PCB_VIA"
+                      and any(v.HitTest(pt, u.GetWidth() // 2) for pt, _l in along(u))}
+            if any(p.GetNetCode() == v.GetNetCode() and p.HitTest(v.GetPosition(), 0) for p in pads_all):
+                continue
+            if len(layers) < 2:
+                dead.append(v)
+        dead = [t for t in dead if not (t.GetClass() == "PCB_VIA" and t.GetNetname() == "GND")]
         if not dead:
             return removed
         for t in dead:

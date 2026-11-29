@@ -4,7 +4,7 @@ A small automotive harness pass-through box designed in KiCad, built for **Volvo
 
 ![Assembled board render, showing the VCU and CAR Harness connectors](3D%20models/Passthrough_HarnessBox_Final.png)
 
-> This branch (`leaf-gw-port`) reworks the design. The schematic is code (`board/schematic`), the board is built from upstream's layout (`board/layout`), and every check is mutation-tested. See [`SPEC.md`](SPEC.md) for the design and its sources, [`board/ORDER.md`](board/ORDER.md) for ordering, and [`board/BRINGUP.md`](board/BRINGUP.md) for the bench steps. The render above is upstream's.
+> This branch (`board-as-code`) reworks the design. The schematic is code (`board/schematic`), the board is built from upstream's layout (`board/layout`), and every check is mutation-tested. See [`SPEC.md`](SPEC.md) for the design and its sources, [`board/ORDER.md`](board/ORDER.md) for ordering, and [`board/BRINGUP.md`](board/BRINGUP.md) for the bench steps. The render above is upstream's.
 
 - **Board:** 82.2 × 43.2 mm, 4-layer (F.Cu / In1 GND / In2 GND + power / B.Cu).
 - **Connectors:**

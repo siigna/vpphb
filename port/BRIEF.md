@@ -6,7 +6,8 @@ from its README), what is wrong or unverified in it, what "like leaf-gw"
 means concretely, and the order to work in.
 
 Written 2026-11-28 from upstream commit `1fdde83`. Working branch:
-`leaf-gw-port` (local only).
+`leaf-gw-port` (local only). Renamed `board-as-code` by the user on 2026-11-29
+and pushed to their fork, `siigna/vpphb` (remote `origin`).
 
 ## Ground rules
 

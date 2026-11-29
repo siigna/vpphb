@@ -25,19 +25,19 @@ for checking, not for upload.
 |---|---|---|
 | Base material | FR-4, TG155 if offered | margin for a hot cabin |
 | Layers | 4 | F.Cu / In1 GND plane / In2 GND pour + power / B.Cu |
-| Dimensions | 82.2 × 43.2 mm (read from the Gerbers) | |
+| Dimensions | 82.0 × 43.0 mm (the outline's centreline; JLC reads it from the Gerbers) | |
 | PCB qty | 5 | bring-up and spares |
 | Thickness | **1.6 mm** | the case clamps 1.65 mm between its seat and the lid's bosses (`checks/enclosure.py`) |
 | Specify stackup (impedance) | no | upstream's traces (0.2 mm) weren't drawn for a stackup; CAN at 500 kbit/s doesn't need one. FlexRay (pins 27–30, 10 Mbit/s) only passes through: see "Risks" |
 | Impedance control | no requirement | as above |
 | Solder mask / silkscreen | green / white (or any) | |
 | Surface finish | **ENIG** | J1 (USB-C, 0.5 mm pitch) wants a flat pad; HASL can bridge or leave it uneven |
-| Outer / inner copper | 1 oz / 0.5 oz | |
+| Outer / inner copper | 1 oz / **1 oz** if offered, else 0.5 oz | VIN to the comma (up to ~1.5 A) and +15 run partly on In2; the widened VIN (1.5 mm) is fine at 0.5 oz, and 1 oz gives margin |
 | Via covering | tented | drawn tented; vias are 0.3 / 0.6 mm (the standard option) |
 | Min track / spacing | standard | narrowest track 0.187 mm, clearance setting 0.14 mm, both inside JLC's 4-layer minimums |
 | Board outline tolerance | ±0.2 mm (regular) | the case leaves 0.4–0.9 mm round the board |
-| Mark on PCB (order number) | remove it, or specify a location | |
-| Confirm production file | **yes** | approve JLC's processed files: catches a misread layer |
+| Mark on PCB (order number) | remove it (option fee), or let JLC place it | "specify a location" needs a `JLCJLCJLCJLC` text on the board, which it doesn't have |
+| Confirm production file | **yes** | approve JLC's processed files: catches a misread layer. Check that J1's 0.775 × 1.01 mm peg slot (Edge.Cuts, by J1.A12) survived; if JLC can only drill it round, check the USB-C connector still seats |
 | Electrical test | flying probe, full | |
 | Gold fingers, castellated, edge plating, etc. | no | not used |
 
@@ -79,10 +79,12 @@ footprint. Every polarized part needs its mark checked:
 | CR1 | 1N4148W, SOD-123 | 0 | cathode band on the top pad (pad 1, IGN, level with K1.16) |
 | D6 | BZT52C16, SOD-123 | 0 | cathode band on the bottom pad (pad 1, VSW, toward C1) |
 | D7 | BZT52C5V6, SOD-123 | 0 | cathode band on the top pad (pad 1, Q1 gate) |
-| J1 | USB-C DX07 | 0, offset to pad centre | body over its pads, opening at the board edge |
-| J2 | Molex 212528-0400 | 0, offset to pad centre | latch side as the silkscreen outline |
-| J3, J4 | MX34032NF4 | 0, offset to pad centre | mating face over the board edge, pegs in their holes |
-| K1 | G5V-2-H1 | 0, offset to pad centre | pin-1 mark on our pad 1 |
+| J1 | USB-C DX07 | 0, offset to the pads' and pegs' box centre | body over its pads, opening at the board edge |
+| J2 | Molex 212528-0400 | 0, offset to the pads' and pegs' box centre | latch side as the silkscreen outline |
+| J3, J4 | MX34032NF4 | 0, offset to the pads' and pegs' box centre (the body's centre) | mating face over the board edge, pegs in their holes |
+| K1 | G5V-2-H1 | 0, offset to the pads' box centre | pin-1 mark on our pad 1 |
+| Q2, Q3, Q4 | 2N7002, SOT-23 | 180 | single lead (drain, pin 3) on our pad 3 |
+| D10 | 1N4148W, SOD-123 | 0 | cathode band on pad 1 (COIL_P) |
 
 C1, C2 and the resistors are unpolarized. When a part is wrong, ask JLC to
 correct it in the confirmation. Then add the fix to `layout/fab.py`

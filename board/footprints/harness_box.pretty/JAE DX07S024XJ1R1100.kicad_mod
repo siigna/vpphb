@@ -324,6 +324,8 @@
 		(layers "F.Cu" "F.Mask" "F.Paste")
 		(solder_mask_margin 0)
 		(uuid "d377f4c2-62f5-4589-80ce-406665ecc98e")
+	
+		(zone_connect 2)
 	)
 	(pad "A2" smd rect
 		(at 1.35 -0.66)
@@ -401,6 +403,8 @@
 		(layers "F.Cu" "F.Mask" "F.Paste")
 		(solder_mask_margin 0)
 		(uuid "13682761-90e9-4502-adbd-8dc57d28e2cb")
+	
+		(zone_connect 2)
 	)
 	(pad "B1" thru_hole circle
 		(at 6.4 0.65)
@@ -410,6 +414,8 @@
 		(remove_unused_layers no)
 		(solder_mask_margin 0)
 		(uuid "c6274aa3-28e1-447f-a4c9-3ea6e4bdca1c")
+	
+		(zone_connect 2)
 	)
 	(pad "B2" thru_hole circle
 		(at 6 1.35)
@@ -509,6 +515,8 @@
 		(remove_unused_layers no)
 		(solder_mask_margin 0)
 		(uuid "4bfde0a4-f945-45c4-a021-fe83ee6d8ceb")
+	
+		(zone_connect 2)
 	)
 	(pad "S1" thru_hole oval
 		(at -1 1.4)

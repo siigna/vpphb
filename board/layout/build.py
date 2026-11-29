@@ -34,6 +34,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "checks"))
 from netlist import Netlist  # noqa: E402
 
 import placement  # noqa: E402
+import link  # noqa: E402
 import renet  # noqa: E402
 import routes  # noqa: E402
 from fplib import PCB_FILES, load_footprint  # noqa: E402
@@ -76,8 +77,10 @@ def swap_footprints(b, nl):
         b.Delete(old)
 
 
-def place(b, nl):
+def place(b, nl, only=None):
     for ref, (x, y, rot) in placement.PLACED.items():
+        if only is not None and ref not in only:
+            continue
         lib, name, _c, _n = placement.NEW[ref]
         fp = load_footprint(lib, name)
         fp.SetReference(ref)
@@ -100,6 +103,8 @@ def dsn_prepare(txt):
     txt = re.sub(r"(\(class \S+[^(]*?) GND\b", r"\1", txt)
     txt = re.sub(r"\(wire \(path [^)]*\)\(net GND\)\(type protect\)\)", lambda m: m.group(0).replace("(net GND)", ""), txt)
     txt = re.sub(r"(\(class Power[^)]*\(circuit\s*\(use_via [^)]*\)\s*\)\s*\(rule\s*\(width )2000", r"\g<1>600", txt)
+    # ... and the Power class's 2.0/1.0 mm via fits nowhere near the new 0603 parts
+    txt = re.sub(r'(\(class Power[^(]*\(circuit\s*\(use_via )"Via\[0-3\]_2000:1000_um"', r'\1"Via[0-3]_600:300_um"', txt)
     # In1 is the GND plane: freerouting routes on "power" layers too, so a
     # board-sized keepout on In1 is what actually keeps it off
     m = re.search(r"\(boundary\s*\(path pcb 0\s+([-\d.\s]+)\)", txt)
@@ -143,7 +148,7 @@ def restore(b, net, items):
             b.Add(t)
 
 
-def autoroute(b, work, passes=20):
+def autoroute(b, work, passes=40):
     """DSN -> freerouting -> SES. Upstream's (and every existing) wire is
     protected, so freerouting only adds copper for what is still open.
     freerouting isn't deterministic: validity is what must reproduce."""
@@ -164,6 +169,12 @@ def autoroute(b, work, passes=20):
     if not K.ImportSpecctraSES(b, ses):
         raise SystemExit("SES import failed")
     restore(b, "GND", gnd)
+    # the import re-creates every via and takes its drill from the netclass
+    # (upstream's Power class: a 1.0 mm drill), so VIN vias came back 0.6 / 1.0
+    for v in b.GetTracks():
+        if v.GetClass() == "PCB_VIA" and (v.GetDrill() != mm(VIA[1]) or v.GetWidth(K.F_Cu) != mm(VIA[0])):
+            v.SetWidth(mm(VIA[0]))
+            v.SetDrill(mm(VIA[1]))
 
 
 def lay_routes(b):
@@ -188,7 +199,9 @@ def lay_routes(b):
 GND_LAYERS = (K.F_Cu, K.In1_Cu, K.In2_Cu, K.B_Cu)
 # GND pads that get a via of their own: D1's (review blocker 4) and the new
 # decoupling / clamp returns (SPEC.md P4-P6)
-# (C1's is a fixed route: routes.py)
+# (C1's is a fixed route: routes.py). return_vias adds every other SMD GND pad
+# of the parts SPEC.md added: a pad walled in by traces otherwise leaves its
+# patch of pour isolated (review round 1 parts Q2-Q4, R10, R13)
 RETURN_VIAS = [("D1", "3"), ("C2", "2"), ("D6", "2"), ("D7", "2")]
 
 
@@ -198,6 +211,9 @@ def gnd_zone(b):
     ls.AddLayer(K.In2_Cu)  # review blocker 5: B.Cu signals get a reference next door
     z.SetLayerSet(ls)
     z.SetIslandRemovalMode(K.ISLAND_REMOVAL_MODE_ALWAYS)  # no floating GND fragments
+    # thermal reliefs on through-hole pads only: four solid planes on a THT pad
+    # starve the joint of heat (review round 1); SMD pads stay solid
+    z.SetPadConnection(K.ZONE_CONNECTION_THT_THERMAL)
     return z
 
 
@@ -228,6 +244,7 @@ def via_spot(z, centre, radius, step=0.2, link_from=None):
     and off every pad (no via-in-pad: solder wicks down it)."""
     r = mm(VIA[0] / 2 + 0.05)
     pads = pad_boxes(z.GetBoard(), mm(VIA[0] / 2 + 0.1))
+    vias = [t.GetPosition() for t in z.GetBoard().GetTracks() if t.GetClass() == "PCB_VIA"]
     n = int(radius / step)
     cands = sorted(((i * step) ** 2 + (j * step) ** 2, i, j) for i in range(-n, n + 1) for j in range(-n, n + 1))
     for d2, i, j in cands:
@@ -236,6 +253,8 @@ def via_spot(z, centre, radius, step=0.2, link_from=None):
         p = K.VECTOR2I(centre.x + mm(i * step), centre.y + mm(j * step))
         if any(x0 < p.x < x1 and y0 < p.y < y1 for x0, y0, x1, y1 in pads):
             continue
+        if any((v.x - p.x) ** 2 + (v.y - p.y) ** 2 < mm(VIA[0] + 0.3) ** 2 for v in vias):
+            continue  # hole to hole: keep apart from every other via
         if all(in_fill(z, lay, p, r) for lay in GND_LAYERS) and (link_from is None or link_ok(z, link_from, p)):
             return p
     return None
@@ -290,11 +309,19 @@ def add_via(b, net, p):
 
 def return_vias(b, z):
     pads = {(f.GetReference(), p.GetNumber()): p for f in b.GetFootprints() for p in f.Pads()}
-    for ref, num in RETURN_VIAS:
+    gvias = [t.GetPosition() for t in b.GetTracks() if t.GetClass() == "PCB_VIA" and t.GetNetname() == "GND"]
+    want = list(RETURN_VIAS) + sorted(
+        k for k, p in pads.items() if k[0] in placement.PLACED and k[0] != "C1" and p.GetNetname() == "GND"
+        and p.GetAttribute() == K.PAD_ATTRIB_SMD and k not in RETURN_VIAS)
+    for ref, num in want:
         pad = pads[(ref, num)]
+        q = pad.GetPosition()
+        if any((v.x - q.x) ** 2 + (v.y - q.y) ** 2 <= mm(1.6) ** 2 for v in gvias):
+            continue  # a GND via already sits next to it (D1: upstream's, 1.37 mm away)
         p = via_spot(z, pad.GetPosition(), 3.0, link_from=pad)
         if p is None:
             raise SystemExit(f"no room for a GND via by {ref}.{num}")
+        gvias.append(p)
         add_via(b, "GND", p)
         t = K.PCB_TRACK(b)  # short F.Cu link pad -> via
         t.SetStart(pad.GetPosition())
@@ -405,6 +432,90 @@ def write_lib_table(out):
         f.write(")\n")
 
 
+# upstream's board texts: the back-side labels by J3.26/J3.13 named the VCU's
+# +30 feed "12v" and its sensor-ground output "GND", inviting exactly the tie
+# SPEC.md P2/P3 withdrew (review round 1)
+RELABEL = {"12v": "+30", "GND\n": None}  # None: delete (no room for "SGND" between J3's pads)
+MIN_SILK = 0.15  # mm, JLC's printable silkscreen line
+# upstream's vertical labels run along J3/J4, where the review-round-1 parts now
+# sit on the front: they move to the back, mirrored, in the same place
+TO_BACK = {"Connect to VCU", "Connect to CAR Harness"}
+
+
+def board_texts(b):
+    for d in list(b.GetDrawings()):
+        if d.GetClass() != "PCB_TEXT":
+            continue
+        if d.GetLayer() == K.B_SilkS and d.GetText() in RELABEL:
+            if RELABEL[d.GetText()] is None:
+                b.Delete(d)
+                continue
+            d.SetText(RELABEL[d.GetText()])
+        if d.GetLayer() == K.F_SilkS and d.GetText() in TO_BACK:
+            d.SetLayer(K.B_SilkS)
+            d.SetMirrored(True)
+            # mirrored, the text grows the other way: bring it back inside the outline
+            e, bb, m = b.GetBoardEdgesBoundingBox(), d.GetBoundingBox(), mm(0.5)
+            dx = max(0, e.GetLeft() + m - bb.GetLeft()) - max(0, bb.GetRight() - (e.GetRight() - m))
+            dy = max(0, e.GetTop() + m - bb.GetTop()) - max(0, bb.GetBottom() - (e.GetBottom() - m))
+            d.Move(K.VECTOR2I(dx, dy))
+        if d.GetLayer() in (K.F_SilkS, K.B_SilkS) and d.GetTextThickness() < mm(MIN_SILK):
+            d.SetTextThickness(mm(MIN_SILK))
+
+
+WIDEN = [("VIN", 1.5)]  # (net, target mm): the comma's supply, J2 -> J1 (review round 1)
+# clearance to other nets: link.clearance, i.e. the larger netclass clearance (VIN's is 0.3)
+
+
+def widen(b):
+    """Each segment of a WIDEN net gets the widest width up to the target (in
+    0.1 mm steps, never narrower than it is) that keeps WIDEN_CLEAR from other
+    nets' copper on its layer."""
+    u = K.ToMM
+    out = {}
+    for net, target in WIDEN:
+        for t in [t for t in b.GetTracks() if t.GetClass() == "PCB_TRACK" and t.GetNetname() == net]:
+            a = (u(t.GetStart().x), u(t.GetStart().y))
+            e = (u(t.GetEnd().x), u(t.GetEnd().y))
+            room = 99.0
+            for o in b.GetTracks():
+                if o.GetNetname() == net:
+                    continue
+                cl = link.clearance(b, net, o.GetNetname()) + 0.02
+                if o.GetClass() == "PCB_VIA":
+                    q = o.GetPosition()
+                    d = placement.seg_dist(u(q.x), u(q.y), *a, *e) - u(o.GetWidth(t.GetLayer())) / 2 - cl
+                elif o.GetLayer() == t.GetLayer():
+                    s0, s1 = (u(o.GetStart().x), u(o.GetStart().y)), (u(o.GetEnd().x), u(o.GetEnd().y))
+                    d = (0.0 if placement.crosses(a, e, s0, s1) else min(
+                        placement.seg_dist(*a, *s0, *s1), placement.seg_dist(*e, *s0, *s1),
+                        placement.seg_dist(*s0, *a, *e), placement.seg_dist(*s1, *a, *e))) - u(o.GetWidth()) / 2 - cl
+                else:
+                    continue
+                room = min(room, d)
+            for f in b.GetFootprints():
+                for p in f.Pads():
+                    if p.GetNetname() == net or not p.IsOnLayer(t.GetLayer()):
+                        continue
+                    bb = p.GetBoundingBox()
+                    r = (u(bb.GetLeft()), u(bb.GetTop()), u(bb.GetRight()), u(bb.GetBottom()))
+                    cl = link.clearance(b, net, p.GetNetname()) + 0.02
+                    for g in (x / 20 for x in range(0, 41)):  # how far until the grown box touches the segment
+                        if placement.rect_seg_dist((r[0] - g, r[1] - g, r[2] + g, r[3] + g), a, e) == 0.0:
+                            room = min(room, g - cl)
+                            break
+            # room is now the free distance from the centreline after clearance
+            for d in b.GetDrawings():  # the board's own holes (Edge.Cuts circles)
+                if d.GetLayer() == K.Edge_Cuts and d.GetShapeStr() == "Circle":
+                    c = (u(d.GetCenter().x), u(d.GetCenter().y))
+                    room = min(room, placement.seg_dist(*c, *a, *e) - u(d.GetRadius()) - 0.3)
+            w = max(u(t.GetWidth()), min(target, int(2 * room * 10) / 10))
+            if w > u(t.GetWidth()):
+                t.SetWidth(mm(w))
+                out[(net, b.GetLayerName(t.GetLayer()), round(w, 1))] = out.get((net, b.GetLayerName(t.GetLayer()), round(w, 1)), 0) + 1
+    return out
+
+
 def save(b, out):
     os.makedirs(out, exist_ok=True)
     b.Save(os.path.join(out, "harness_box.kicad_pcb"))
@@ -420,9 +531,13 @@ def build(out, work, route=True):
     swap_footprints(b, nl)
     place(b, nl)
     lay_routes(b)
+    for ref, num in routes.LINKS:
+        print("  link", link.link(b, ref, num))
     z = gnd_zone(b)
     if route:
         autoroute(b, work)
+    print(f"  widened: {widen(b)}")
+    board_texts(b)
     fill(b)
     return_vias(b, z)
     left = stitch(b, z)
@@ -430,6 +545,38 @@ def build(out, work, route=True):
     print(f"  GND groups not joined by vias/THT (DRC judges track links): {left}")
     save(b, out)
     return b
+
+
+def drop_stubs(pcb, js):
+    """Delete exactly the tracks DRC called dangling, when they are under 0.1 mm."""
+    with open(js) as fh:
+        d = json.load(fh)
+    spots = [(i["pos"]["x"], i["pos"]["y"]) for x in d["violations"] if x["type"] == "track_dangling" for i in x["items"]]
+    b = K.LoadBoard(pcb)
+    n = 0
+    vias = [v for v in b.GetTracks() if v.GetClass() == "PCB_VIA"]
+    for t in list(b.GetTracks()):
+        if t.GetClass() == "PCB_TRACK" and t.GetLength() < mm(0.1):
+            p = t.GetStart()
+            if not any(abs(K.ToMM(p.x) - x) < 0.01 and abs(K.ToMM(p.y) - y) < 0.01 for x, y in spots):
+                continue
+            # the stub bridged a same-net track end that stops just off a via's centre:
+            # snap those ends onto the centre, then drop the stub
+            for v in vias:
+                if v.GetNetCode() == t.GetNetCode() and v.HitTest(t.GetStart(), 0):
+                    c = v.GetPosition()
+                    for o in b.GetTracks():
+                        if o.GetClass() != "PCB_TRACK" or o is t or o.GetNetCode() != t.GetNetCode():
+                            continue
+                        for get, put in ((o.GetStart, o.SetStart), (o.GetEnd, o.SetEnd)):
+                            q = get()
+                            if (q.x - c.x) ** 2 + (q.y - c.y) ** 2 <= mm(0.1) ** 2:
+                                put(c)
+            b.Delete(t)
+            n += 1
+    fill(b)
+    b.Save(pcb)
+    return n
 
 
 def build_valid(out, tries=4):
@@ -440,7 +587,12 @@ def build_valid(out, tries=4):
     stage = os.path.join(work, "board")
     for i in range(1, tries + 1):
         build(stage, work)
-        v, unconnected = drc(os.path.join(stage, "harness_box.kicad_pcb"), os.path.join(work, "drc.json"))
+        pcb = os.path.join(stage, "harness_box.kicad_pcb")
+        v, unconnected = drc(pcb, os.path.join(work, "drc.json"))
+        if v.get("track_dangling"):  # freerouting leaves the odd sub-0.1 mm stub in a via
+            n = drop_stubs(pcb, os.path.join(work, "drc.json"))
+            print(f"  removed {n} dangling stubs under 0.1 mm, re-checking")
+            v, unconnected = drc(pcb, os.path.join(work, "drc.json"))
         print(f"try {i}: DRC {dict(v) or 0}, unconnected {unconnected}")
         if not v and not unconnected:
             os.makedirs(out, exist_ok=True)

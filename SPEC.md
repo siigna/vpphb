@@ -60,8 +60,8 @@ for pin positions.
 
 | pin | comma name | this box's net | goes to |
 |---|---|---|---|
-| A2 / A3 | CAN0_H / L (car) | VCU_P_C / VCU_N_C | K1 NO (9 / 8), U1 NC / U2 COM |
-| B2 / B3 | CAN2_H / L (camera) | CAMERA_P / CAMERA_N | J4.20 / 19, K1 NC, U1 COM / U2 NC |
+| A2 / A3 | CAN0_H / L (comma calls it "car"; here **the VCU side**, O11) | VCU_P_C / VCU_N_C | K1 NO (9 / 8), U1 NC / U2 COM |
+| B2 / B3 | CAN2_H / L (comma calls it "camera"; here **the car harness**, O11) | CAMERA_P / CAMERA_N | J4.20 / 19, K1 NC, U1 COM / U2 NC |
 | A11 / A10 | CAN1_H / L (radar) | RADAR_P / RADAR_N | J3/J4.22 / 21 pass-through |
 | B11 / B10 | CAN3_H / L (comma power) | COMMA_P / COMMA_N | J2.2 / J2.1 (P1) |
 | A8 | SBU1 (relay) | SBU 1 | U1/U2 IN, 240 Ω to GND |
@@ -204,6 +204,10 @@ VRWM 24 V, Cd 11 pF typ / 17 pF max per line. OK.
 | P9 | Fill MPN/LCSC on every BOM line (table below) | Review blocker 1 | |
 | P10 | **Done:** README describes the built design | It described parts that aren't there | |
 | P11 | **Accepted (Claude's call, delegated 2026-11-28):** K1's coil and CR1 move from VIN to IGN (+15) | Comma power on J2 is likely always on, so a coil on VIN would stay energized while parked (12.5 mA, about 0.3 Ah/day), and the bus would be copper only with the box unplugged. On +15, ignition off means copper. This is leaf-gw's rule, and it still holds after P3 was withdrawn. The coil sees raw +15 (not behind D9); it is rated 21.6 V continuous | K046-E1-06 p2, VIDA |
+| P12 | **Accepted (review round 1):** D10 in series from +15 to coil+; coil− returns through Q2 (2N7002), gated by VIN/2 (R9/R10); CR1 across the coil only | J2 is the box's only ground. With J2 off and +15 on, the coil's current had no way home except out through the DG419LE clamp diodes into the CAN lines. CR1 also sat straight across the VCU's +15 | review; Vishay 76432 p2 |
+| P13 | **Accepted:** R6/R8 47k/47k | 0.13 mA from +15 instead of 6 mA (DMN3200U VGS(th) ≤ 1.0 V) | DS31188 p2 |
+| P14 | **Accepted:** U1/U2 IN = SBU1 through R11 (10k), held low by Q3 (gate VIN/2, R12/R13) unless +15 turns Q4 on (gate on Q1's clamped IGN/2) | Ignition off released K1, but a comma still holding SBU1 high would have switched R4 onto the stock bus (three 120 Ω, about 40 Ω) | review |
+| P15 | **Accepted:** D6 BZT52C13 (12.4–14.1 V) | BZT52C16's 17.1 V max, plus its dynamic resistance and drift, reached the DG419LE's 18 V abs max | review; BZT52 tables |
 | — | D1 GND via, duplicate vias, silk off-edge, In2 stackup, fiducials | Layout blockers: Phase 3 | DRC, review |
 
 ## BOM / LCSC (queried 2026-11-28)
@@ -245,9 +249,18 @@ dissipates 52 mW per resistor, within the ESR03's 250 mW.
   CMA port; one fork claims CMA support (`cschmittiey/openpilot`, unchecked).
   This decides whether the DG419LE's 20 pF / 11 Ω is fine. 500 kbit/s is
   expected to be fine; FD needs a bench test.
-- **O7 (car, your call):** what terminates the car side of Mid 1 CAN when the
-  VCU is cut out. This decides whether J4's side needs termination when split.
-  It has none now; R5 terminates the comma's VCU side.
+- **O7 (car, your call):** whether R4 is right. When split, R4 terminates J4's
+  side (the car harness) and R5 the comma's VCU side. R4 is only right if the
+  VCU was an end node of Mid 1. VIDA shows Mid 1 going to 94/322, a splice; if
+  the VCU isn't an end, splitting leaves about 40 Ω on the car side. Measure
+  J4 19 ↔ 20 on the car's plug with the VCU unplugged: 120 Ω means R4 is
+  right, 60 Ω means remove R4. (Correction, review round 1: this item used to
+  say J4's side had no termination.)
+- **O11 (software):** the USB-C bus mapping is upstream's, which is the reverse
+  of comma's convention. The VCU (the module openpilot replaces) is on A2/A3
+  (comma's CAN0, "car"), and the car harness is on B2/B3 (CAN2). Decision
+  (2026-11-29): keep upstream's mapping and document it for the opendbc /
+  panda-safety port, which must use VCU = bus 0 and car = bus 2.
 - **O8:** resolved: the footprint matches SJ114407; the pigtail is pin n to n.
 - **O9:** resolved: a cable supplier, from `board/PIGTAIL.md` (the length is yours to measure in the car).
 - **O10:** resolved: the lid boss is relieved over D9 (`Top_relief.3mf`).
@@ -269,6 +282,36 @@ Netlist checks (`board/checks`, Phase 2):
 
 Layout checks: ported from leaf-gw. Each check gets a mutation that must make it
 fail.
+
+## Design review, round 1 (2026-11-29)
+
+Three independent reviews (electrical; layout and manufacturing; the check
+suite) ran before ordering.
+
+- **Schematic:** P12–P15 above.
+- **Layout fixes:**
+  - VIN to the comma widened from 0.5 mm. Most of J2 → J1 is now 1.0–1.5 mm
+    on In2; about 7 mm at J1's VBUS fan-out stays 0.4–0.5 mm, between pins.
+    ORDER.md asks for 1 oz inner copper for margin.
+  - New parts kept off the lid's screw bosses (the enclosure check caught
+    Q2/R9/R10 and Q3/R13 under them), and every new GND pad has its own via.
+  - Upstream's vertical "Connect to …" labels moved to the back silk, where
+    the new parts don't cover them.
+  - Thermal reliefs on through-hole GND pads.
+  - Upstream's back-silk "12v"/"GND" labels by J3.26/J3.13 renamed "+30 VCU" /
+    "SGND VCU". Final: "+30" kept; the "GND" by pin 13 deleted, because
+    "SGND" doesn't fit between J3's pads.
+  - Silk text at least 0.15 mm.
+  - J1's peg slot is flagged for JLC's file confirmation.
+- **Check gaps closed:**
+  - exact part per ref (`bom.check_parts`);
+  - footprint pad geometry against the drawings;
+  - the full J1 table and ESD per pair;
+  - the coil and IN gating;
+  - mutations that assert why they fail.
+- **Open, as data we don't have:** the VCU's current on pin 26 (+30). It
+  passes through on upstream's 0.2 mm track, which is fine to about 0.7 A at
+  a 10 °C rise.
 
 ## Enclosure (Phase 4)
 

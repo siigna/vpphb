@@ -18,11 +18,29 @@ NEW = {
     "R1": ("My_Components", "Rohm ESR03EZPJ102", (145.0, 92.0), {"1": [("D9", "1")], "2": [("U2", "4")]}),
     "D7": ("Diode_SMD", "D_SOD-123", (137.0, 97.5), {"1": [("Q1", "1")]}),                            # Q1 gate clamp
     "R5": ("My_Components", "Rohm ESR03EZPJ121", (134.5, 90.8), {"1": [("U2", "8")], "2": [("U1", "2")]}),
+    # review round 1 (SPEC.md P12, P14)
+    # the courtyard-free strip between K1 and J4, below CR1 (which is on both coil nets)
+    "D10": ("Footprints", "SOD123_DIO", (161.0, 81.5), {"1": [("CR1", "1")]}),               # +15 -> coil+
+    "Q2": ("Package_TO_SOT_SMD", "SOT-23", (150.0, 104.0), {"3": [("K1", "1")]}),            # coil- switch (linked over In2)
+    "R9": ("Resistor_SMD", "R_0603_1608Metric", (161.0, 99.0), {"2": [("Q2", "1")]}),
+    "R10": ("Resistor_SMD", "R_0603_1608Metric", (161.0, 105.5), {"1": [("Q2", "1")]}),
+    "R11": ("Resistor_SMD", "R_0603_1608Metric", (135.5, 78.5), {"1": [("R2", "1")], "2": [("U1", "6")]}),
+    "Q3": ("Package_TO_SOT_SMD", "SOT-23", (133.0, 78.0), {"3": [("R11", "2")]}),
+    "R12": ("Resistor_SMD", "R_0603_1608Metric", (131.0, 76.5), {"2": [("Q3", "1")]}),
+    "R13": ("Resistor_SMD", "R_0603_1608Metric", (130.5, 85.0), {"1": [("Q3", "1")]}),  # off the J3 traces (ALLOW)
+    "Q4": ("Package_TO_SOT_SMD", "SOT-23", (133.0, 97.0), {"1": [("Q1", "1")]}),             # gate on Q1's IGN/2
 }
 
 # --search on the re-netted board, 2026-11-28 (before the search avoided silk),
 # except C2. Kept over the silk-aware search's answer, which moved R1/D7/R5
 # 9-18 mm from their pads; text that lands on them goes to F.Fab (build.silk_cleanup).
+# optional: a part's centre must stay inside this box (x0, y0, x1, y1), mm
+ALLOW = {
+    # right of the trace pocket beside J3, where their GND pads' vias have room
+    "Q3": (130.0, 70.0, 184.0, 112.0),
+    "R13": (130.0, 70.0, 184.0, 112.0),
+}
+
 PLACED = {
     "C1": (140.7, 77.6, 0),
     # the silk-aware search's spot: between U1 and U2 there is no room clear of
@@ -32,9 +50,26 @@ PLACED = {
     "R1": (146.5, 96.5, 180),
     "D7": (136.0, 99.0, 270),
     "R5": (134.5, 89.3, 90),
+    # review round 1 (SPEC.md P12, P14): --search, 2026-11-29, with the parts above,
+    # routes.py and the lid's screw bosses (BOSS_R) as obstacles. Near K1's coil only the K1-J4 strip and below K1
+    # are free of courtyards; the coil carries 15 mA, so the longer runs don't matter
+    "D10": (161.5, 89.0, 270),
+    # re-placed 2026-11-29 after enclosure.py found them under the lid's bosses
+    "Q2": (161.0, 102.5, 90),
+    "R9": (160.0, 106.0, 90),
+    "R10": (162.0, 106.0, 270),
+    "Q3": (130.0, 87.5, 90),    # ALLOW: out of the trace pocket by J3
+    "R13": (134.5, 76.5, 90),   # ALLOW: same
+    "R11": (137.5, 77.5, 0),
+    "R12": (137.5, 75.0, 180),
+    "Q4": (130.5, 92.0, 180),
 }
 
 CLEAR = 0.3  # mm from a new part's pads/courtyard to other nets' F-side copper
+SPAN = 24  # search +-SPAN * 0.5 mm round each centre
+# keep every part off the lid's screw bosses: Ø7.0 round each board hole
+# (board/checks/enclosure.py measures them) plus its 0.3 mm margin
+BOSS_R = 3.5 + 0.3
 
 
 def seg_dist(px, py, ax, ay, bx, by):
@@ -73,6 +108,9 @@ def search(board_path, net_path):
     mm = K.ToMM
     b = K.LoadBoard(board_path)
     nl = Netlist.load(net_path)
+    import build  # parts already placed, and the fixed routes, are obstacles
+    build.place(b, nl, only=[r for r in PLACED if r in NEW])
+    build.lay_routes(b)
     edge = b.GetBoardEdgesBoundingBox()
     ex0, ey0 = mm(edge.GetX()) + 1.0, mm(edge.GetY()) + 1.0
     ex1, ey1 = ex0 + mm(edge.GetWidth()) - 2.0, ey0 + mm(edge.GetHeight()) - 2.0
@@ -98,29 +136,39 @@ def search(board_path, net_path):
             if it.GetLayer() == K.F_SilkS:
                 bb = it.GetBoundingBox()
                 silk.append((mm(bb.GetLeft()), mm(bb.GetTop()), mm(bb.GetRight()), mm(bb.GetBottom())))
-    for h in b.GetDrawings():  # mounting holes are Edge.Cuts circles
+    for h in b.GetDrawings():  # the screw holes are Edge.Cuts circles; the lid's bosses press round them
         if h.GetLayer() == K.Edge_Cuts and h.GetShapeStr() == "Circle":
-            c, r = h.GetCenter(), mm(h.GetRadius())
-            rects.append(("-", (mm(c.x) - r, mm(c.y) - r, mm(c.x) + r, mm(c.y) + r)))
+            c, r = h.GetCenter(), BOSS_R
+            crt.append((mm(c.x) - r, mm(c.y) - r, mm(c.x) + r, mm(c.y) + r))
     pad_at = {(fp.GetReference(), p.GetNumber()): (mm(p.GetPosition().x), mm(p.GetPosition().y))
               for fp in b.GetFootprints() for p in fp.Pads()}
     placed = []
     out = {}
     for ref, (lib, name, (ax, ay), near) in NEW.items():
+        if ref in PLACED:
+            continue
         fp = load_footprint(lib, name)
         pins = {p: n for n, nodes in nl.nets.items() for r, p in nodes if r == ref}
         best = None
+        why = {"edge": 0, "courtyard": 0, "silk": 0, "copper": 0}
         for rot in (0, 90, 180, 270):
             fp.SetOrientationDegrees(rot)
-            for ix in range(-16, 17):
-                for iy in range(-16, 17):
+            for ix in range(-SPAN, SPAN + 1):
+                for iy in range(-SPAN, SPAN + 1):
                     x, y = ax + ix * 0.5, ay + iy * 0.5
+                    if ref in ALLOW and not (ALLOW[ref][0] <= x <= ALLOW[ref][2] and ALLOW[ref][1] <= y <= ALLOW[ref][3]):
+                        continue
                     fp.SetPosition(K.VECTOR2I(K.FromMM(x), K.FromMM(y)))
                     cb = fp.GetCourtyard(K.F_CrtYd).BBox() if fp.GetCourtyard(K.F_CrtYd).OutlineCount() else fp.GetBoundingBox(False)
                     c = (mm(cb.GetLeft()), mm(cb.GetTop()), mm(cb.GetRight()), mm(cb.GetBottom()))
                     if c[0] < ex0 or c[1] < ey0 or c[2] > ex1 or c[3] > ey1:
+                        why["edge"] += 1
                         continue
-                    if any(c[0] < o[2] and o[0] < c[2] and c[1] < o[3] and o[1] < c[3] for o in crt + placed + silk):
+                    if any(c[0] < o[2] and o[0] < c[2] and c[1] < o[3] and o[1] < c[3] for o in crt + placed):
+                        why["courtyard"] += 1
+                        continue
+                    if any(c[0] < o[2] and o[0] < c[2] and c[1] < o[3] and o[1] < c[3] for o in silk):
+                        why["silk"] += 1
                         continue
                     ok, score = True, 0.0
                     for p in fp.Pads():
@@ -133,14 +181,23 @@ def search(board_path, net_path):
                             break
                         q = p.GetPosition()
                         for t in near.get(p.GetNumber(), ()):
-                            score += math.hypot(mm(q.x) - pad_at[t][0], mm(q.y) - pad_at[t][1])
+                            if t in pad_at:  # a target not placed yet doesn't count
+                                score += math.hypot(mm(q.x) - pad_at[t][0], mm(q.y) - pad_at[t][1])
+                    if not ok:
+                        why["copper"] += 1
                     if ok and (best is None or score < best[0]):
                         best = (score, round(x, 2), round(y, 2), rot, c)
         if best is None:
-            print(f"{ref}: no free spot near ({ax}, {ay})")
+            print(f"{ref}: no free spot near ({ax}, {ay}); rejected by {why}")
             continue
         placed.append(best[4])
         out[ref] = best[1:4]
+        fp.SetOrientationDegrees(best[3])  # its pads become targets for the parts after it
+        fp.SetPosition(K.VECTOR2I(K.FromMM(best[1]), K.FromMM(best[2])))
+        for p in fp.Pads():
+            pad_at[(ref, p.GetNumber())] = (mm(p.GetPosition().x), mm(p.GetPosition().y))
+            bb = p.GetBoundingBox()
+            rects.append((pins.get(p.GetNumber(), "-") or "-", (mm(bb.GetLeft()), mm(bb.GetTop()), mm(bb.GetRight()), mm(bb.GetBottom()))))
         print(f'    "{ref}": ({best[1]}, {best[2]}, {best[3]}),  # score {best[0]:.1f} mm')
     return out
 
