@@ -10,7 +10,7 @@ position is wired pin n to pin n.**
 | item | part | qty | note |
 |---|---|---|---|
 | plug housing | JAE MX34032SF4 | 2 | the mate of MX34032NF4 (JAE drawing SJ114408 / SJ114407) |
-| terminal | JAE M34S75C4F2 | 38 | 19 positions × 2 ends. Takes 0.5–0.75 mm² wire (JAE MX34 catalogue); 0.35 mm² needs a different terminal, so every wire is 0.5 mm² |
+| terminal | JAE M34S75C4F2 | 38 | 19 positions × 2 ends. Takes 0.5–0.75 mm² wire (JAE MX34 catalogue); 0.35 mm² (22 AWG) would need M34S75C4F1 (0.22–0.35 mm²) instead, so every wire is 0.5 mm². Never put 22 AWG in an F2 |
 | wire | automotive thin-wall (FLRY-B or equivalent), sizes below | 19 | all 0.5 mm² (the car's 0.35 mm² wires are fused upstream, so a heavier extension is safe) |
 
 ### Sourcing (checked 2026-11-29)
@@ -55,7 +55,8 @@ Positions 1, 3, 5–10 and 14–18 are empty. The non-waterproof MX34 series has
 
 ## Construction
 
-- **Length L (plug face to plug face): ____ mm.** Measure in the car. Keep it
+- **Length L (plug face to plug face): ____ mm.** About 200 mm has worked in
+  installs (comma Discord, 2026-11-29); measure in the car to confirm. Keep it
   as short as the box's mounting allows, because FlexRay (27–30) runs through
   it.
 - **Twisted pairs:** A, B, C, D, about 30–40 twists per metre, untwisted
