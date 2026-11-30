@@ -47,7 +47,7 @@ for checking, not for upload.
 | Min track / spacing | standard | narrowest track 0.187 mm, clearance setting 0.14 mm, both inside JLC's 4-layer minimums |
 | Board outline tolerance | ±0.2 mm (regular) | the case leaves 0.4–0.9 mm round the board |
 | Mark on PCB (order number) | remove it (option fee), or let JLC place it | "specify a location" needs a `JLCJLCJLCJLC` text on the board, which it doesn't have |
-| Confirm production file | **yes** | approve JLC's processed files: catches a misread layer. |
+| Confirm production file | **yes** | approve JLC's processed files: catches a misread layer. JLC may ask to drill J1's twelve 0.45 mm holes (B1–B12) larger: their ring is 0.10 mm (Ø0.65 lands, JAE SJ116123), and the 0.8 mm stagger leaves no room for bigger lands. **Accept up to +0.05 mm** (0.50 mm): the pins still seat and solder fills it (Xile's boards, comma Discord 2026-11-30) |
 | Electrical test | flying probe, full | |
 | Gold fingers, castellated, edge plating, etc. | no | not used |
 
