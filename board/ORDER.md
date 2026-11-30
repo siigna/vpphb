@@ -47,7 +47,7 @@ for checking, not for upload.
 | Min track / spacing | standard | narrowest track 0.187 mm, clearance setting 0.14 mm, both inside JLC's 4-layer minimums |
 | Board outline tolerance | ±0.2 mm (regular) | the case leaves 0.4–0.9 mm round the board |
 | Mark on PCB (order number) | remove it (option fee), or let JLC place it | "specify a location" needs a `JLCJLCJLCJLC` text on the board, which it doesn't have |
-| Confirm production file | **yes** | approve JLC's processed files: catches a misread layer. JLC may ask to drill J1's twelve 0.45 mm holes (B1–B12) larger: their ring is 0.10 mm (Ø0.65 lands, JAE SJ116123), and the 0.8 mm stagger leaves no room for bigger lands. **Accept up to +0.05 mm** (0.50 mm): the pins still seat and solder fills it (Xile's boards, comma Discord 2026-11-30) |
+| Confirm production file | **yes** | approve JLC's processed files: catches a misread layer. JLC may ask to drill J1's twelve 0.45 mm holes (B1–B12) at 0.50 mm: its capabilities page recommends plated holes ≥ 0.5 mm. **Accept it.** Checked 2026-11-30: the pins are 0.15 × 0.12 mm (≤ 0.20 × 0.15, about 0.25 mm across; JAE SJ116123), so even JLC's −0.08 mm hole tolerance leaves room, and Xile's JLC boards worked at 0.50. Known and accepted: the ring is 0.10 mm (0.075 mm at 0.50) against JLC's 0.15 mm multilayer minimum, and the holes are 0.35 mm apart edge to edge (0.30 at 0.50) against JLC's 0.45 mm pad-hole spacing. The 0.8 mm pitch and JAE's Ø0.65 lands leave no room to change either. The full electrical test catches a broken-out ring |
 | Electrical test | flying probe, full | |
 | Gold fingers, castellated, edge plating, etc. | no | not used |
 
