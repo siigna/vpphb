@@ -9,7 +9,7 @@ A small automotive harness pass-through box designed in KiCad, built for **Volvo
 - **Board:** 82.2 × 43.2 mm, 4-layer (F.Cu / In1 GND / In2 GND + power / B.Cu).
 - **Connectors:**
   - J3 / J4 are JAE MX34032NF4, for the VCU side through a plug-to-plug pigtail and the car-harness side.
-  - J1 is USB-C to the comma device.
+  - J1 is USB-C to the comma device. **Use comma's cable, or a full-featured USB-C (USB 3.x) cable with SBU wired:** the CAN pairs ride the SuperSpeed pins (A2/A3, A10/A11, B10/B11) and the relay and ignition signals the SBU pins, which USB 2.0 and charge-only cables don't wire.
   - J2 is a Molex 212528-0400 for comma power from the OBD port. It is the box's only power and ground; the VCU connector has no chassis ground.
 - **Fail-safe passthrough:** a DPDT relay (Omron G5V-2-H1 DC12) with its coil on ignition (+15). With the ignition off or the box unpowered, its normally-closed contacts join the Mid 1 CAN pair in copper.
 - **Signal switching:** with the ignition on, two DG419LE switches (IN = SBU1) either rejoin the bus or split it and terminate each side with 120 Ω, as comma's own harness box does.

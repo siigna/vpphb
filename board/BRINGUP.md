@@ -93,7 +93,9 @@ it is FD).
 
 ## 7. With the comma (O4)
 
-Plug the comma into J1 (J2 and IGN on).
+Plug the comma into J1 (J2 and IGN on), with comma's cable or a full-featured
+USB 3.x cable with SBU wired. A USB 2.0 or charge-only cable has no SuperSpeed
+or SBU wires, so CAN and the relay signal never reach the comma.
 
 | measure | pass |
 |---|---|
