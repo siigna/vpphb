@@ -604,6 +604,57 @@ def edge_trim(b, clear=EDGE_CLEARANCE):
     return n
 
 
+def load_upstream(work):
+    """Upstream's board, loaded beside a copy of its project with EDGE_CLEARANCE
+    in it. The zone filler takes its rules from the project at load time, so
+    setting the clearance on the loaded board doesn't reach the fill."""
+    d = os.path.join(work, "upstream")
+    os.makedirs(d, exist_ok=True)
+    base = os.path.splitext(os.path.basename(UPSTREAM))[0]
+    shutil.copy(UPSTREAM, os.path.join(d, base + ".kicad_pcb"))
+    with open(os.path.join(PCB_FILES, base + ".kicad_pro")) as fh:
+        pro = json.load(fh)
+    pro["board"]["design_settings"]["rules"]["min_copper_edge_clearance"] = EDGE_CLEARANCE
+    with open(os.path.join(d, base + ".kicad_pro"), "w") as fh:
+        json.dump(pro, fh, indent=2)
+    return K.LoadBoard(os.path.join(d, base + ".kicad_pcb"))
+
+
+def edge_gap(b, p, r):
+    """Clearance (IU) from a disc (centre p, radius r) to the Edge.Cuts rectangle
+    and circles (the screw holes), measured as DRC does, to their centre lines."""
+    gaps = []
+    for d in b.GetDrawings():
+        if d.GetLayer() != K.Edge_Cuts:
+            continue
+        if d.GetShapeStr() == "Rect":
+            s0, s1 = d.GetStart(), d.GetEnd()
+            gaps.append(min(p.x - min(s0.x, s1.x), max(s0.x, s1.x) - p.x, p.y - min(s0.y, s1.y), max(s0.y, s1.y) - p.y) - r)
+        elif d.GetShapeStr() == "Circle":
+            c = d.GetCenter()
+            gaps.append(math.hypot(p.x - c.x, p.y - c.y) - d.GetRadius() - r)
+    return min(gaps)
+
+
+def relocate_edge_vias(b, z, clear=EDGE_CLEARANCE):
+    """Re-place each GND via closer than `clear` to the board edge or a screw
+    hole (upstream had a row 0.40 mm off the bottom edge) at the nearest
+    via_spot, which sits wholly in the GND fill and so clears the edge. Needs
+    a fresh fill. Returns the count; a non-GND via that close is an error."""
+    bad = [t for t in b.GetTracks() if t.GetClass() == "PCB_VIA" and edge_gap(b, t.GetPosition(), t.GetWidth(K.F_Cu) / 2) < mm(clear)]
+    assert all(t.GetNetname() == "GND" for t in bad), [t.GetNetname() for t in bad if t.GetNetname() != "GND"]
+    spots = [K.VECTOR2I(t.GetPosition().x, t.GetPosition().y) for t in bad]  # copy out before deleting
+    for t in bad:
+        b.Delete(t)
+    for p in spots:
+        q = via_spot(z, p, 1.0)
+        assert q is not None, f"relocate_edge_vias: no spot near ({K.ToMM(p.x):.2f}, {K.ToMM(p.y):.2f})"
+        add_via(b, "GND", q)
+    if bad:
+        fill(b)
+    return len(bad)
+
+
 def save(b, out):
     os.makedirs(out, exist_ok=True)
     b.Save(os.path.join(out, "harness_box.kicad_pcb"))
@@ -618,8 +669,7 @@ def save(b, out):
 
 
 def build(out, work, route=True):
-    b = K.LoadBoard(UPSTREAM)
-    b.GetDesignSettings().m_CopperEdgeClearance = mm(EDGE_CLEARANCE)  # fills and via spots honour it
+    b = load_upstream(work)
     nl = Netlist.load(NET)
     r = renet.renet(b, NET)
     print({k: v for k, v in r.items() if k != "log"}, *r["log"], sep="\n  ")
@@ -638,6 +688,7 @@ def build(out, work, route=True):
     board_texts(b)
     print(f"  tracks narrowed off the edge: {edge_trim(b)}")
     fill(b)
+    print(f"  GND vias moved off the edge: {relocate_edge_vias(b, z)}")
     return_vias(b, z)
     left = stitch(b, z)
     print(f"  grid stitching vias: {stitch_grid(b, z)}")
@@ -724,6 +775,15 @@ def _edge_trim_selftest():
     w = sorted(round(K.ToMM(t.GetWidth()), 3) for t in b.GetTracks())
     assert n == 1 and w == [0.19, 0.2], (n, w)
     print("edge_trim self-test ok")
+    # a GND via 0.40 mm off the committed board's bottom edge moves to a legal spot
+    b = K.LoadBoard(os.path.join(HERE, "harness_box.kicad_pcb"))
+    z = [z for z in b.Zones() if z.GetNetname() == "GND"][0]
+    assert relocate_edge_vias(b, z) == 0
+    add_via(b, "GND", K.VECTOR2I(mm(117.2), mm(111.8005)))
+    assert relocate_edge_vias(b, z) == 1
+    assert all(edge_gap(b, v.GetPosition(), v.GetWidth(K.F_Cu) / 2) >= mm(EDGE_CLEARANCE)
+               for v in b.GetTracks() if v.GetClass() == "PCB_VIA")
+    print("relocate_edge_vias self-test ok")
 
 
 if __name__ == "__main__" and sys.argv[1:2] == ["--selftest"]:
