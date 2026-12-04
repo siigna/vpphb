@@ -99,9 +99,9 @@ footprint. Every polarized part needs its mark checked:
 | CR1 | 1N4148W, SOD-123 | 0 | cathode band on the top pad (pad 1, COIL_P, level with K1.16) |
 | D6 | BZT52C13, SOD-123 (C21570, Extended) | 0 | cathode band on the bottom pad (pad 1, VSW, toward C1) |
 | D7 | BZT52C5V6, SOD-123 | 0 | cathode band on the top pad (pad 1, Q1 gate) |
-| J1 | USB-C DX07 | 0, offset to the pads' and pegs' box centre | body over its pads, opening at the board edge |
-| J2 | Molex 212528-0400 | 0, offset to the pads' and pegs' box centre | latch side as the silkscreen outline |
-| J3, J4 | MX34032NF4 | 0, offset to the pads' and pegs' box centre (the body's centre) | mating face over the board edge, pegs in their holes |
+| J1 | USB-C DX07 | 0, offset to the plated pins' box centre (pegs left out) | body over its pads, opening at the board edge |
+| J2 | Molex 212528-0400 | 0, offset to the plated pins' box centre (pegs left out) | latch side as the silkscreen outline |
+| J3, J4 | MX34032NF4 | 0, offset to the plated pins' box centre (pegs left out) | mating face over the board edge, pegs in their holes |
 | K1 | G5V-2-H1 | 0, offset to the pads' box centre | pin-1 mark on our pad 1 |
 | Q2 | BSS123, SOT-23 | 180 | single lead (drain, pin 3) on our pad 3 |
 | Q3, Q4 | 2N7002, SOT-23 | 180 | single lead (drain, pin 3) on our pad 3 |

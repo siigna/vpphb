@@ -46,8 +46,10 @@ OUT = os.path.join(HERE, "..", "out", "fab")
 NAME = "harness_box"
 
 # footprint name regex -> (degrees CCW added to KiCad's rotation, offset, source).
-# offset "centroid": the CPL point is the pads' bounding-box centre (JLC's
+# offset "centroid": the CPL point is the plated pads' bounding-box centre (JLC's
 # package origin), for footprints whose KiCad origin is a pin, not the body.
+# NPTH pegs are left out: with them, JLC's viewer drew J3/J4 2.9 mm and J2
+# 2.1 mm toward the board edge (2026-12-03 placement preview).
 CORRECTIONS = [
     (r"DG419LEDY", 270, (0, 0),
      "SOIC-8, KiCad's standard zero orientation: matthewlai/JLCKicadTools cpl_rotations_db '^SOIC-' 270; verify"),
@@ -140,6 +142,8 @@ def offset(fp, off):
     o, t = fp.GetPosition(), math.radians(fp.GetOrientationDegrees())
     xs, ys = [], []
     for p in fp.Pads():
+        if p.GetAttribute() == K.PAD_ATTRIB_NPTH:
+            continue
         q = p.GetPosition()
         x, y = K.ToMM(q.x - o.x), K.ToMM(q.y - o.y)
         xs.append(x * math.cos(t) - y * math.sin(t))
