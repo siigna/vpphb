@@ -41,6 +41,18 @@ Sources:
    - Find frames that change with brake, speed and ACC state.
    - Look for CRC-8/counter bytes and MAC-looking random bytes.
 
+**Cheap checks that need no FlexRay hardware**:
+- **Termination:** with the car off and the box out, measure BP↔BM on the
+  car's plug (the CEM end, pins 29/30) and on the VCU1 header. About 100 Ω
+  means that end terminates; a few kΩ or more means it doesn't. That tells
+  whether a MITM needs termination on one side or both.
+- **Bit rate:** scope BP−BM on the box with ignition on (VIDA says "1–3 V,
+  preferably measured with an oscilloscope"). The shortest bit is 100 ns at
+  10 Mbit/s, 200 ns at 5 and 400 ns at 2.5.
+- **Tap point:** J3/J4's pins are through-hole, so a sniffer can be soldered
+  straight to the back of J4.29/J4.30 with a short twisted pair, no board
+  change. Keep the stub short; there's no Volvo figure for it.
+
 **Not before then:** any transmit mode, any work on the 27/28 (SRS) branch, or
 a MITM board.
 
@@ -121,6 +133,7 @@ follows it.
 | cabana-flexray (`dynm/openpilot`, branch `cabana-flexray`) | MIT (openpilot) | viewing captures; demuxed signals must be plotted by hand |
 | Saleae decoders (`I-CAN-hack/flexray-analyzer`, `robbederks/FlexRayAnalyzer`) | see repos | decode a transceiver's RXD from a logic analyzer, as a cross-check |
 | sigrok-dumps `flexray/` | see repo | sample captures for testing a decoder on the bench |
+| Paper's CMA opendbc (`paper5590/opendbc`, `master-cma`) | MIT | the Mid 1 CAN DBCs and port; its FlexRay TODOs are the targets |
 | `Duet3D/CoreN2G` `CanFD2040.cpp` | unchecked | software CAN-FD on RP2040, for a FlexRay ↔ CAN-FD bridge to the comma |
 
 GPLv3 and CERN-OHL-S don't mix, so a Pi_Flex-derived board stays a separate
@@ -199,6 +212,16 @@ CzokNorris's v3 board is a more complete development board (community):
   - branch `codex/inject-frame-build-demo` builds whole frames and re-syncs
     the local clock each cycle; it could be extended to the dynamic segment
     by tracking minislots.
+
+**Capture method** (pico-flexray discussion #3, an unfinished guide):
+- Buy spare parts; a bad cable can damage ECUs. Disconnect the 12 V battery
+  before connecting the MITM.
+- The car should start with no warnings.
+- Record routes in a safe place, with a fixed camera to line video up with
+  the logs.
+- Frames can be **cycle-multiplexed**: one slot ID carries different content
+  depending on the cycle count (the "cycle base"). Demux by cycle before
+  mapping bits. Cabana-flexray has demux and bit-demux views.
 
 **Finding the control path**
 - Look for any module that already commands or adds torque to the steering,
