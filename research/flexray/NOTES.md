@@ -19,8 +19,8 @@ Sources:
 - Nobody has published Volvo frame IDs or a DBC.
 
 **Before spending money, ask tfife:**
-1. Which pair he taps (VCU1 27/28 to BCM2, or 29/30 to the CEM) and with what
-   hardware.
+1. Which network he taps (the backbone, VCU1 29/30, or Front 2, 27/28 to
+   BCM2) and with what hardware.
 2. The frame ID and layout of the accel/brake frame. Does it have a CRC-8 and
    counter, and is there a SecOC-style MAC?
 3. His car's model and year (SecOC may differ by year), and whether he'd
@@ -32,8 +32,8 @@ Sources:
    - Sniffing needs no cluster configuration: PiFlex-FW decodes every frame
      on its own, at a fixed 10 Mbit/s (`FR_BITRATE_HZ`). If Volvo's bus runs
      slower, captures come out as garbage; check that first.
-2. **Tap:** a short stub at this box's J3/J4 pins 27/28 (to BCM2) and 29/30
-   (to the CEM); see the topology hypothesis. The box passes them
+2. **Tap:** a short stub at this box's J3/J4 pins 29/30 (the backbone, with
+   the ASDM's traffic) first, then 27/28 (Front 2, to BCM2). The box passes them
    through in copper, so no car wires are cut.
 3. **Recordings:** ignition on and idle; a drive with ACC off; a drive with
    ACC on, including speed-up and slow-down.
@@ -45,9 +45,9 @@ Sources:
 
 **Cheap checks that need no FlexRay hardware**:
 - **Termination:** with the car off and the box out, measure BP↔BM on the
-  car's plug (the CEM end, pins 29/30) and on the VCU1 header. About 100 Ω
-  means that end terminates; a few kΩ or more means it doesn't. That tells
-  whether a MITM needs termination on one side or both.
+  VCU1 header and on the car's plug, for 27/28 and 29/30. The schematics
+  show termination at VCU1 and at the far ends (BCM2, ASDM). Measuring gives
+  the values the MITM must replace.
 - **Bit rate:** scope BP−BM on the box with ignition on (VIDA says "1–3 V,
   preferably measured with an oscilloscope"). The shortest bit is 100 ns at
   10 Mbit/s, 200 ns at 5 and 400 ns at 2.5.
@@ -55,8 +55,8 @@ Sources:
   straight to the back of J4.27–30 with a short twisted pair, no board
   change. Keep the stub short; there's no Volvo figure for it.
 
-**Not before then:** any transmit mode (27/28 goes to the brake module), or a
-MITM board.
+**Not before then:** any transmit mode (Front 2 carries braking), or a MITM
+board.
 
 ## What the CAN port already covers (Paper's opendbc)
 
@@ -94,79 +94,62 @@ has the HV battery, BECM, ECM and the exterior sound module.
 
 ## What VCU1's FlexRay pins connect to
 
-VCU1 is 4/338, the "Vehicle Computational Unit 1". It has two FlexRay
-branches, and each is a point-to-point link to one module (VIDA 4/338.EB for
-the pins. Module numbers from the Polestar 2 wiring diagram "Electronic
-stability control", whose subject BCM2 is 4/17, and loopybunny's module list):
+Primary source: Volvo's network schematics for the XC40 / Polestar 2 (MY24
+set, pages 33 "1E_Backbone_FlexRay BEV|48V KERS" and 35 "1E_FlexRay_Front_2";
+Volvo doc 33445458, 2023). They're published in NHTSA service bulletins and
+mirrored at <https://loopybunny.co.uk/polestar/schematics.html>. Kept outside
+git in `~/src/datasheets/volvo-harness-box/nhtsa-schematics/`, with an XC40
+set alongside.
 
-| VCU1 pins | to | module |
-|---|---|---|
-| 27 BP / 28 BM | 4/17.A : 35 / 19 | 4/17 = BCM2 (Brake Control Module 2: ABS/ESC) |
-| 29 BP / 30 BM | 4/56.EN : 27 / 28 | 4/56 = CEM (central electronics module) |
+VCU1 (4/338, "Vehicle Computational Unit 1") is on **two separate FlexRay
+networks**:
 
-All four wires are 0.35 mm², GN (BP) / WH (BM). VIDA gives 1–3 V on each.
+| VCU1 pins | network | other end | topology |
+|---|---|---|---|
+| EB 27 FR_FRONT2_BP / EB 28 FR_FRONT2_BM | **Front 2 FlexRay** | BCM2 4/17 (Brake Control Module 2: ABS/ESC) A1:35 BP / A1:19 BM | two nodes, point to point, a termination symbol at both ends |
+| EB 29 FR_BACKBONE_BP / EB 30 FR_BACKBONE_BM | **Backbone FlexRay** | daisy-chained: ASDM 4/184 → VGM 4/314 → SRS 4/176 → DIM 5/1 → IHU 4/185 → CEM 4/56 (IP21/IP20 in, EN27/EN28 out) → VCU1 | one linear bus through each module, **terminated at the two ends: the ASDM and VCU1** |
+
+Wires near VCU1 (BEV, LHD): GN (BP) / WH (BM), 0.35 mm², matching VIDA.
+The backbone elsewhere is GY/VT. RHD cars route both networks through inline
+connectors (Front 2 through 94/304:21/22, the backbone through 94/303:2/3).
+ICE/PHEV (N_HEV) cars use different VCU1 pins (EB2 27/28, EB2 29/30) and add
+a second VCU1 ↔ BCM2 pair. This box assumes the BEV pinout.
 
 What this means:
-- Point-to-point branches suit a man-in-the-middle: splitting one link affects
-  only VCU1 and that one module.
-- **The 27/28 branch is VCU1 ↔ the brake module.** It's the likely home of
-  brake and decel requests, and of tfife's accel/brake frame (not confirmed).
-  It is also a braking link, so any injection there is bench-first and
+- **The backbone runs from the driver-assist master (ASDM) at one end to
+  VCU1 at the other.** Everything the ASDM says crosses this box's pins
+  29/30.
+- **VCU1 is the arbiter.** It takes driver-assist requests from the
+  backbone, steers the EPAS over Mid 1 CAN (Paper's port intercepts that),
+  reaches propulsion over Front 1/3 and Rear 1 CAN, and **brakes over its
+  own Front 2 FlexRay to BCM2**. It's BMW's "find the arbitrating module"
+  pattern, and this box sits on all of it.
+- **tfife's accel/brake frame** is then either ASDM → VCU1 on the backbone,
+  or VCU1 → BCM2 on Front 2. Ask him which.
+- **Termination:** VCU1 terminates both networks inside itself. A MITM that
+  splits either pair at this box takes that termination away from the car
+  side. So the MITM must terminate its car-side transceiver, and its VCU1
+  side faces VCU1's own termination.
+- **Two networks means two separate clusters,** each with its own schedule.
+  A MITM on both needs two transceiver pairs (pico-flexray's FR3/FR4, or the
+  v3 board's second pair). Pi_Flex V1 has one pair.
+- The Front 2 link carries braking. Any transmit there is bench first and
   extreme care.
-- **The 29/30 branch to the CEM** carries the rest of the car's FlexRay
-  traffic (the CEM links on to the IHU, DIM, SRS, VGM and ASDM; see the
-  topology below). Volvo keeps the car configuration in the CEM, which
-  matters if steering acceptance is a configuration flag.
 - Still unknown:
-  - which end of each link terminates it;
-  - whether VCU1 is an active star;
-  - the cluster timing (cycle length, static slots);
+  - the cluster timing (cycle length, static slots, bit rate);
   - whether any frames are SecOC-authenticated. No public source was found.
 
-## Polestar 2 FlexRay topology (loopybunny.co.uk)
+The schematics also show **Mid 2 FlexRay** (page 36): ASDM ↔ the forward
+looking camera 4/318. It doesn't reach VCU1.
 
-Trevor Cook's interactive block diagram
-(<https://loopybunny.co.uk/wiring/diagram.php>; 2021 Polestar 2 Pilot Plus
-AWD; "for clarity not all modules are shown") draws these FlexRay links:
+### Other sources
 
-| link | note |
-|---|---|
-| VCU1 4/338 ↔ CEM 4/56 | matches VIDA's 29/30 |
-| CEM ↔ IHU 4/185 (infotainment head unit) | |
-| IHU ↔ DIM 5/1 (driver information) | |
-| DIM ↔ SRS 4/176 | |
-| VGM 4/314 (gateway) ↔ SRS | |
-| ASDM 4/184 (Active Safety Domain Master) ↔ VGM | |
-
-VIDA adds VCU1 27/28 ↔ BCM2 (4/17), which the diagram doesn't draw; it shows
-BCM2 only on CAN_ABS_Braking (to the IEM and IHFA). An earlier version of
-these notes read 4/17 as the SRS; the SRS is 4/176.
-
-His CAN table (<https://loopybunny.co.uk/polestar/canbus_overview.html>,
+Trevor Cook's block diagram (<https://loopybunny.co.uk/wiring/diagram.php>,
+2021 Polestar 2) agrees with the backbone but draws its links as
+point-to-point. His CAN table (<https://loopybunny.co.uk/polestar/canbus_overview.html>,
 "still validating") puts VCU1 on Mid 1 (with EGSM, SWM, SCL and EPAS),
 Front 1, Front 3, Rear 1, and Diagnostics & Connectivity CAN. The forward
-radar (FLR) reaches the ASDM over "Front CAN Exposed".
-
-**Hypothesis: VCU1 is the arbiter between driver assist and the actuators.**
-- The ASDM (driver-assist master) reaches the rest of the car only over
-  FlexRay (to the VGM, then on via the SRS/DIM/IHU/CEM links) to VCU1's
-  29/30 pair.
-- VCU1 sends steering to the EPAS on Mid 1 CAN (Paper's DBC: LCA 0x58 "TX
-  from VCU1 to PSCM"). It reaches propulsion (ECM/IHFA/IEM) on Front 1/3 and
-  Rear 1 CAN, and **brakes over its own FlexRay pair to BCM2** (27/28).
-- So:
-  - ADAS requests probably come in on 29/30, from the CEM side.
-  - Brake requests probably go out on 27/28 to BCM2.
-  - This box sits on both. That's BMW's "find the module that arbitrates"
-    pattern, and VCU1 is where openpilot's port already sits.
-- Capture both pairs, read-only.
-
-**Cheap check: is VCU1 a pass-through node?** With VCU1 unplugged, measure
-on its header pins 27↔29 and 28↔30.
-- About 0 Ω means VCU1 joins the two pairs internally (a pass-through node
-  between BCM2 and the CEM). A MITM at VCU1 would then have to split both
-  pairs.
-- Open means two separate branches (or channels A and B).
+radar reaches the ASDM over "Front CAN Exposed".
 
 **Wiring rule (Volvo):** the untwisted length of a FlexRay pair must not
 exceed **10 mm**. That's from the service procedure "Joining cables": "Ensure

@@ -94,7 +94,7 @@ in the code, but J4's side is the car harness (Mid 1 CAN), not a camera.
 | 24 | Front 3 CAN H | 0.35 WH/GN | copper |
 | 25 | +15 (ignition relay), in | 0.35 BU/GN | copper, plus K1 coil and the R6/R8 → Q1 sense |
 | 26 | +30 battery feed (fuse EF23), in | 0.35 RD | copper only |
-| 27 / 28, 29 / 30 | FlexRay BP / BM (two point-to-point branches: 27/28 to BCM2 4/17, the brake control module; 29/30 to the CEM 4/56) | 0.35 GN, WH | copper: route as pairs (Phase 3). See `research/flexray/NOTES.md` |
+| 27 / 28, 29 / 30 | FlexRay BP / BM (two networks: 27/28 Front 2, point to point to BCM2 4/17, the brake module; 29/30 the Backbone, a daisy chain ASDM … CEM → VCU1, terminated at the ASDM and VCU1) | 0.35 GN, WH | copper: route as pairs (Phase 3). See `research/flexray/NOTES.md` |
 | 31 / 32 | sensor supply / sensor ground (out), to 94/303 | 0.35 | copper |
 | 1, 3, 5–10, 14–18 | (not in the VIDA table) | | not connected |
 
