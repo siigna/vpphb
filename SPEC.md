@@ -94,7 +94,7 @@ in the code, but J4's side is the car harness (Mid 1 CAN), not a camera.
 | 24 | Front 3 CAN H | 0.35 WH/GN | copper |
 | 25 | +15 (ignition relay), in | 0.35 BU/GN | copper, plus K1 coil and the R6/R8 → Q1 sense |
 | 26 | +30 battery feed (fuse EF23), in | 0.35 RD | copper only |
-| 27 / 28, 29 / 30 | FlexRay BP / BM (two branches) | 0.35 GN, WH | copper: route as pairs (Phase 3) |
+| 27 / 28, 29 / 30 | FlexRay BP / BM (two point-to-point branches: 27/28 to the SRS 4/17, 29/30 to the CEM 4/56) | 0.35 GN, WH | copper: route as pairs (Phase 3). See `research/flexray/NOTES.md` |
 | 31 / 32 | sensor supply / sensor ground (out), to 94/303 | 0.35 | copper |
 | 1, 3, 5–10, 14–18 | (not in the VIDA table) | | not connected |
 
@@ -279,6 +279,19 @@ dissipates 52 mW per resistor, within the ESR03's 250 mW.
 - **O8:** resolved: the footprint matches SJ114407; the pigtail is pin n to n.
 - **O9:** resolved: a cable supplier, from `board/PIGTAIL.md` (the length is yours to measure in the car).
 - **O10:** resolved: the lid boss is relieved over D9 (`Top_relief.3mf`).
+- **O12 (future, unconfirmed):** a ground that isn't comma power's. Community
+  probing (tfife, comma Discord, 2026-12): on the grey connector "F" next to
+  VCU1, the unpopulated positions (about a third) are the VCU's
+  diode-protected sensor ground, the same as 4/338.EB pin 13, so **never use
+  them as ground**. Only F pin 28 measured as chassis ground. Nobody has
+  probed F for power. Polestar's wiring diagram ("Electronic stability control:
+  power feed and ground", Polestar 2 2022 dual motor) agrees and adds to it:
+  VCU1 F_IP28 **and** F_IP29 are 0.35 BK, spliced to a 2.0 BK chassis ground,
+  and F_IP21 is a 0.35 RD fused feed (a different fuse from EB26). That is the
+  VCU's own ground and supply, not spare pins. Not checked on the car. Before any design
+  uses F.28, confirm it in VIDA and on the car. A 12 V feed would still have to
+  come from outside the VCU, because 4/338.EB pin 26 is the VCU's own fused
+  +30 (P3).
 
 ## Automated checks
 

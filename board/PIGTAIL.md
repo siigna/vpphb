@@ -60,7 +60,7 @@ Positions 1, 3, 5–10 and 14–18 are empty. The non-waterproof MX34 series has
   as short as the box's mounting allows, because FlexRay (27–30) runs through
   it.
 - **Twisted pairs:** A, B, C, D, about 30–40 twists per metre, untwisted
-  for no more than 20 mm at each end.
+  for no more than 10 mm at each end (Volvo's own limit for FlexRay wire repairs).
 - **Covering:** fabric tape or convoluted tube. Strain relief at both
   plugs.
 - **Labels:** "VCU" on the end for the module and "BOX" on the other. The
