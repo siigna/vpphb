@@ -122,7 +122,7 @@ This is not from JLC. It's a plug-to-plug cable, pin n to pin n (SPEC.md
 
 The used positions are 2, 4, 11–13 and 19–32 (19 of the 32). Crimp to the cavity numbers on
 JAE's SF4 drawing (SJ114408). Keep the cable short, and twist 19/20, 21/22,
-27/28 and 29/30 as pairs. A cable supplier builds it from `PIGTAIL.md`, which
+23/24, 27/28 and 29/30 as pairs. A cable supplier builds it from `PIGTAIL.md`, which
 is self-contained: send that file, with the length filled in.
 
 ## Other cables

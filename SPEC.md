@@ -84,18 +84,17 @@ Footprint: JAE drawing SJ114407 (2.2 mm pitch, 1.1 mm row offset, pegs all
 match). Upstream named 19/20 "VCU" on J3 and "CAMERA" on J4. The names are kept
 in the code, but J4's side is the car harness (Mid 1 CAN), not a camera.
 
-| pin | VIDA signal | wire | on the box |
+| pin | signal (VIDA; Volvo network schematics where they differ) | wire | on the box |
 |---|---|---|---|
 | 2, 4 | LIN | 0.35 VT/WH, GN | copper |
-| 11 / 12 / 13 | sensor supply / sensor signal / **sensor ground (out)**, to 7/118 | 0.5 | copper only; **13 is not chassis ground** |
+| 11 / 12 / 13 | headlamp levelling sensor (7/118): 5 V supply (P5V0_LEVELLING) / signal (SIG_LEVEL_FRONT) / **signal ground (GND_SIG_LEVEL_FRONT)**, all outputs | 0.5 | copper only; **13 is not chassis ground** |
 | 19 / 20 | Mid 1 CAN L / H | 0.35 BN/GN, BN/WH | **intercepted:** K1 / U1-U2 |
 | 21 / 22 | Front 1 CAN L / H | 0.35 | copper, plus comma CAN1 (J1 A10/A11) |
-| 23 | Chassis CAN H | 0.35 GN/YE | copper |
-| 24 | Front 3 CAN H | 0.35 WH/GN | copper |
-| 25 | +15 (ignition relay), in | 0.35 BU/GN | copper, plus K1 coil and the R6/R8 → Q1 sense |
-| 26 | +30 battery feed (fuse EF23), in | 0.35 RD | copper only |
+| 23 / 24 | **Front 3 CAN L / H** (CAN_1_L / CAN_1_H; VIDA labels 23 "Chassis CAN H" and 24 "Front 3 CAN H") | 0.35 GN/YE, WH/GN | copper; a pair, twist it in the pigtail |
+| 25 | +15 (ignition relay, KL15), in | 0.35 BU/GN | copper, plus K1 coil and the R6/R8 → Q1 sense |
+| 26 | +30 battery feed (KL30B, fuse EF23), in | 0.35 RD | copper only |
 | 27 / 28, 29 / 30 | FlexRay BP / BM (two networks: 27/28 Front 2, point to point to BCM2 4/17, the brake module; 29/30 the Backbone, a daisy chain ASDM … CEM → VCU1, terminated at the ASDM and VCU1) | 0.35 GN, WH | copper: route as pairs (Phase 3). See `research/flexray/NOTES.md` |
-| 31 / 32 | sensor supply / sensor ground (out), to 94/303 | 0.35 | copper |
+| 31 / 32 | coolant level sensor (expansion tank 7/276): return (RETURN_SIG_COOLANT_LEVEL) / signal (SIG_COOLANT_LEVEL); VIDA calls them sensor supply / ground | 0.35 | copper |
 | 1, 3, 5–10, 14–18 | (not in the VIDA table) | | not connected |
 
 The VIDA table gives only the H line for pins 23 and 24.
@@ -289,8 +288,11 @@ dissipates 52 mW per resistor, within the ESR03's 250 mW.
   probed F for power. Polestar's wiring diagram ("Electronic stability control:
   power feed and ground", Polestar 2 2022 dual motor) agrees and adds to it:
   VCU1 F_IP28 **and** F_IP29 are 0.35 BK, spliced to a 2.0 BK chassis ground,
-  and F_IP21 is a 0.35 RD fused feed (a different fuse from EB26). That is the
-  VCU's own ground and supply, not spare pins. Not checked on the car. Before any design
+  and F_IP21 is a 0.35 RD fused feed (a different fuse from EB26). Volvo's
+  network schematics name them: F28/F29 = KL31_1/KL31_2 (ground), F21 =
+  KL30A. F also carries CAN_5 (Diagnostics & Connectivity, F22 L / F23 H),
+  CAN_3 (Rear 1, F25 L / F26 H) and the rear levelling sensor (F3–F5). That is
+  the VCU's own ground and supply, not spare pins. Not checked on the car. Before any design
   uses F.28, confirm it in VIDA and on the car. A 12 V feed would still have to
   come from outside the VCU, because 4/338.EB pin 26 is the VCU's own fused
   +30 (P3).

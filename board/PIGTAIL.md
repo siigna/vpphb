@@ -33,23 +33,23 @@ ends.** Another colour scheme is fine if this table is marked up to match.
 |---|---|---|---|---|
 | 2 | LIN | 0.5 mm² | VT/WH | |
 | 4 | LIN | 0.5 mm² | GN | |
-| 11 | sensor supply | 0.5 mm² | OG/WH | |
-| 12 | sensor signal | 0.5 mm² | YE | |
-| 13 | sensor ground | 0.5 mm² | GY | |
+| 11 | levelling sensor 5 V | 0.5 mm² | OG/WH | |
+| 12 | levelling sensor signal | 0.5 mm² | YE | |
+| 13 | levelling sensor ground | 0.5 mm² | GY | |
 | 19 | Mid 1 CAN L | 0.5 mm² | BN/GN | A (twisted with 20) |
 | 20 | Mid 1 CAN H | 0.5 mm² | BN/WH | A |
 | 21 | Front 1 CAN L | 0.5 mm² | BN/GN | B (twisted with 22) |
 | 22 | Front 1 CAN H | 0.5 mm² | BN/WH | B |
-| 23 | Chassis CAN H | 0.5 mm² | GN/YE | |
-| 24 | Front 3 CAN H | 0.5 mm² | WH/GN | |
+| 23 | Front 3 CAN L | 0.5 mm² | GN/YE | E (twisted with 24) |
+| 24 | Front 3 CAN H | 0.5 mm² | WH/GN | E |
 | 25 | +15 (ignition) | 0.5 mm² | BU/GN | |
 | 26 | +30 (battery) | 0.5 mm² | RD | |
 | 27 | FlexRay BP | 0.5 mm² | GN | C (twisted with 28) |
 | 28 | FlexRay BM | 0.5 mm² | WH | C |
 | 29 | FlexRay BP | 0.5 mm² | GN | D (twisted with 30) |
 | 30 | FlexRay BM | 0.5 mm² | WH | D |
-| 31 | sensor supply | 0.5 mm² | BU/BN | |
-| 32 | sensor ground | 0.5 mm² | GN/YE | |
+| 31 | coolant level return | 0.5 mm² | BU/BN | |
+| 32 | coolant level signal | 0.5 mm² | GN/YE | |
 
 Positions 1, 3, 5–10 and 14–18 are empty. The non-waterproof MX34 series has no cavity plugs; leave them open.
 
@@ -59,7 +59,7 @@ Positions 1, 3, 5–10 and 14–18 are empty. The non-waterproof MX34 series has
   installs (comma Discord, 2026-11-29); measure in the car to confirm. Keep it
   as short as the box's mounting allows, because FlexRay (27–30) runs through
   it.
-- **Twisted pairs:** A, B, C, D, about 30–40 twists per metre, untwisted
+- **Twisted pairs:** A, B, C, D, E, about 30–40 twists per metre, untwisted
   for no more than 10 mm at each end (Volvo's own limit for FlexRay wire repairs).
 - **Covering:** fabric tape or convoluted tube. Strain relief at both
   plugs.
