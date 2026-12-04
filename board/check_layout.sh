@@ -44,6 +44,7 @@ drc_ok "$pcb" "$tmp/drc.json" || fail=1
 
 stage "layout checks: parity, plane + In2 pour, return vias, VIN width, thermals, new GND vias, silk"
 (cd checks && kicad-python layout.py "$here/$pcb") || fail=1
+(cd layout && kicad-python build.py --selftest && kicad-python placement.py --selftest) || fail=1
 
 stage "mutation tests (the layout checks bite)"
 (cd checks && kicad-python test_layout_mutations.py "$here/$pcb" 2>&1 | grep -v "Debug:" | tail -3; exit "${PIPESTATUS[0]}") || fail=1

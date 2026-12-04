@@ -572,15 +572,54 @@ def widen(b, keys):
     return out
 
 
+# copper to board edge, mm. JLC's V-cut rule is 0.4 mm, and batch 1 came back
+# panelised with V-cut rails on the top and bottom edges (upstream's 0.2 left the
+# GND pours 0.25 mm from the cut).
+EDGE_CLEARANCE = 0.5
+
+
+def edge_trim(b, clear=EDGE_CLEARANCE):
+    """Narrow (never move) any track closer than `clear` to the board outline,
+    in 0.01 mm steps until it clears, to no less than 0.15 mm. Only
+    upstream's hand-routed PASS_24 run along the top edge needs it (0.498 mm,
+    with PASS_26 at exactly the 0.2 mm clearance beside it). Returns the count."""
+    # DRC measures to the outline's centre line: the Edge.Cuts rectangle itself
+    r = [d for d in b.GetDrawings() if d.GetLayer() == K.Edge_Cuts and d.GetShapeStr() == "Rect"]
+    assert len(r) == 1, "edge_trim expects one Edge.Cuts rectangle"
+    s0, s1 = r[0].GetStart(), r[0].GetEnd()
+    x0, y0, x1, y1 = min(s0.x, s1.x), min(s0.y, s1.y), max(s0.x, s1.x), max(s0.y, s1.y)
+    n = 0
+    for t in b.GetTracks():
+        if t.GetClass() == "PCB_VIA":
+            continue
+        s, f = t.GetStart(), t.GetEnd()
+        gap = min(min(s.x, f.x) - x0, x1 - max(s.x, f.x), min(s.y, f.y) - y0, y1 - max(s.y, f.y)) - t.GetWidth() / 2
+        short = mm(clear) - gap
+        if short > 0:
+            step = mm(0.01)
+            w = t.GetWidth() - (2 * int(short) // step + 1) * step  # 0.01 mm steps, strictly clear
+            assert w >= mm(0.15), f"edge_trim: {t.GetNetname()} would go below 0.15 mm"
+            t.SetWidth(w)
+            n += 1
+    return n
+
+
 def save(b, out):
     os.makedirs(out, exist_ok=True)
     b.Save(os.path.join(out, "harness_box.kicad_pcb"))
-    shutil.copy(os.path.join(PCB_FILES, "Passthrough_HarnessBox_Final.kicad_pro"), os.path.join(out, "harness_box.kicad_pro"))
+    pro = os.path.join(out, "harness_box.kicad_pro")
+    shutil.copy(os.path.join(PCB_FILES, "Passthrough_HarnessBox_Final.kicad_pro"), pro)
+    with open(pro) as fh:
+        d = json.load(fh)
+    d["board"]["design_settings"]["rules"]["min_copper_edge_clearance"] = EDGE_CLEARANCE
+    with open(pro, "w") as fh:
+        json.dump(d, fh, indent=2)
     write_lib_table(out)
 
 
 def build(out, work, route=True):
     b = K.LoadBoard(UPSTREAM)
+    b.GetDesignSettings().m_CopperEdgeClearance = mm(EDGE_CLEARANCE)  # fills and via spots honour it
     nl = Netlist.load(NET)
     r = renet.renet(b, NET)
     print({k: v for k, v in r.items() if k != "log"}, *r["log"], sep="\n  ")
@@ -597,6 +636,7 @@ def build(out, work, route=True):
         autoroute(b, work)
     print(f"  widened: {widen(b, keys)}")
     board_texts(b)
+    print(f"  tracks narrowed off the edge: {edge_trim(b)}")
     fill(b)
     return_vias(b, z)
     left = stitch(b, z)
@@ -665,5 +705,28 @@ def build_valid(out, tries=4):
     return False
 
 
-if __name__ == "__main__":
+def _edge_trim_selftest():
+    """A 0.2 mm track 0.498 mm from the outline (upstream's PASS_24 case) narrows
+    to 0.19 mm; one 1 mm in is untouched."""
+    b = K.BOARD()
+    r = K.PCB_SHAPE(b, K.SHAPE_T_RECT)
+    r.SetLayer(K.Edge_Cuts)
+    r.SetStart(K.VECTOR2I(0, 0))
+    r.SetEnd(K.VECTOR2I(mm(80), mm(40)))
+    b.Add(r)
+    for y in (0.598, 1.6):
+        t = K.PCB_TRACK(b)
+        t.SetStart(K.VECTOR2I(mm(10), mm(y)))
+        t.SetEnd(K.VECTOR2I(mm(30), mm(y)))
+        t.SetWidth(mm(0.2))
+        b.Add(t)
+    n = edge_trim(b)
+    w = sorted(round(K.ToMM(t.GetWidth()), 3) for t in b.GetTracks())
+    assert n == 1 and w == [0.19, 0.2], (n, w)
+    print("edge_trim self-test ok")
+
+
+if __name__ == "__main__" and sys.argv[1:2] == ["--selftest"]:
+    _edge_trim_selftest()
+elif __name__ == "__main__":
     sys.exit(0 if build_valid(sys.argv[1] if len(sys.argv) > 1 else HERE) else 1)
