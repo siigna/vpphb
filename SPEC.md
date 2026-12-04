@@ -84,7 +84,7 @@ Footprint: JAE drawing SJ114407 (2.2 mm pitch, 1.1 mm row offset, pegs all
 match). Upstream named 19/20 "VCU" on J3 and "CAMERA" on J4. The names are kept
 in the code, but J4's side is the car harness (Mid 1 CAN), not a camera.
 
-| pin | signal (VIDA; Volvo network schematics where they differ) | wire | on the box |
+| pin | signal (VIDA; Volvo network schematics where they differ: the XC40 and Polestar MY24 sets agree) | wire | on the box |
 |---|---|---|---|
 | 2, 4 | LIN | 0.35 VT/WH, GN | copper |
 | 11 / 12 / 13 | headlamp levelling sensor (7/118): 5 V supply (P5V0_LEVELLING) / signal (SIG_LEVEL_FRONT) / **signal ground (GND_SIG_LEVEL_FRONT)**, all outputs | 0.5 | copper only; **13 is not chassis ground** |
