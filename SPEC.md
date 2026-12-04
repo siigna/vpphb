@@ -276,6 +276,8 @@ dissipates 52 mW per resistor, within the ESR03's 250 mW.
   (comma's CAN0, "car"), and the car harness is on B2/B3 (CAN2). Decision
   (2026-11-29): keep upstream's mapping and document it for the opendbc /
   panda-safety port, which must use VCU = bus 0 and car = bus 2.
+  Paper's port (`paper5590/opendbc` `master-cma`, `safety/modes/volvo.h`)
+  uses exactly that: bus 0 = VCU1 side, 1 = PT (Front 1), 2 = PSCM side.
 - **O8:** resolved: the footprint matches SJ114407; the pigtail is pin n to n.
 - **O9:** resolved: a cable supplier, from `board/PIGTAIL.md` (the length is yours to measure in the car).
 - **O10:** resolved: the lid boss is relieved over D9 (`Top_relief.3mf`).

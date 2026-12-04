@@ -44,6 +44,40 @@ Sources:
 **Not before then:** any transmit mode, any work on the 27/28 (SRS) branch, or
 a MITM board.
 
+## What the CAN port already covers (Paper's opendbc)
+
+`paper5590/opendbc`, branch `master-cma` (a fork of commaai/opendbc, MIT;
+cloned to `~/src/github/paper5590/opendbc`), is the CAN side of the CMA port:
+- **Cars:** XC40 Recharge 2021–23 (CMA), S60 Recharge 2024 (SPA), and
+  Polestar 2 2020+ ("technically CMA, but appears to use SPA DBC for CAN 1
+  bus").
+- **DBCs:** `volvo_mid_1` (17 messages), `volvo_cma` (28),
+  `volvo_front_1_cma` (4) and `volvo_front_1_spa` (3).
+- **Lateral control works over Mid 1 CAN**, angle-based at 100 Hz:
+  - LCA 0x58 and LCA_3 0x57 go from VCU1 to the PSCM;
+  - LCA_2/4/5/6/7 are status messages, some spoofed;
+  - each message has its own counters and checksums (custom, not AUTOSAR
+    CRC-8).
+- **Hands-on-wheel is already handled:** the PSCM message is spoofed to say
+  hands on (an optional toggle with Pilot Assist), so no LIN emulation is
+  needed.
+- **FlexRay gaps in the code:** `carstate.py` has "blinkers TODO FlexRay"
+  and "lock info TODO FlexRay". Longitudinal control isn't implemented, and
+  cruise set speed and availability are TODOs. So the first FlexRay targets
+  are turn signals, door/lock state and the accel/brake path (tfife's frame).
+- **Bus mapping** (`safety/modes/volvo.h`):
+  - bus 0 = the VCU1 side;
+  - bus 1 = PT, the ECM side (Front 1 CAN);
+  - bus 2 = the PSCM/BCM2/SAS/EGSM side, where steering commands are sent.
+
+  This matches this board's J1 (VCU on CAN0, car harness on CAN2, Front 1
+  on CAN1; SPEC O11).
+
+**Polestar 2 bus list** (loopybunny.co.uk, passive listening, "still being
+validated"): 11 CAN networks. Mid 1 CAN (500 kHz) has the gear selector,
+steering wheel, steering column lock, power steering and VCU1. Front 2 CAN
+has the HV battery, BECM, ECM and the exterior sound module.
+
 ## What VCU1's FlexRay pins connect to
 
 VCU1 is 4/338, the "Vehicle Computational Unit 1". It has two FlexRay
