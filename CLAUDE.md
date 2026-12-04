@@ -54,6 +54,7 @@ plan with its "Ask" stop points, and the leaf-gw lessons from ordering at JLC.
   and symbols were extracted into `My_Components.pretty`, `Footprints.pretty`
   and `*.kicad_sym` (with `port/tools/`), and the new board code uses them.
   `.kicad_prl` is per-user editor state; don't commit it.
+- `research/flexray/NOTES.md`: FlexRay research (VCU1's branches, tools, plan). Not part of the board.
 - `port/`: `BRIEF.md` (plan, decisions in §6) and `facts/` (upstream netlist,
   BOM, DRC/ERC summary, the recovered review).
 - `3D models/`: upstream STEP, render, and the case (`Case/*.3mf`), which is kept (the lid as `Top_relief.3mf`, upstream's with one boss relieved by `board/enclosure/notch_lid.py`) and checked against the board by `board/checks/enclosure.py`. A stdlib 3MF reader is in `m3f.py`; the meshes are in different frames, and the check registers them on the two screw holes.
